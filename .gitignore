@@ -1,2 +1,6 @@
 .zig-cache/
 zig-out/
+
+# UI / TypeScript
+ui/node_modules/
+ui/package-lock.json

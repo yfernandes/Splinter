@@ -1,19 +1,30 @@
 # M02 — Web Runtime
 
-> The web half becomes a real authoring environment, and one core learns to drive many
-> surfaces. After this, building a widget is a pure front-end activity against the M01 bus.
+> The daemon learns to serve a shell author's UI bundle and drive many surfaces. After this,
+> writing a widget for zig-shell is a pure front-end activity against the M01 bus.
 
 ## Goal
 
-Serve the UI bundle to the WebView, support fast iteration (hot reload + browser dev),
-establish the widget/state conventions UI authors follow, and have the output manager spawn
-the right surfaces on the right monitors.
+Deliver a user-supplied UI bundle to the WebView, support fast iteration (hot reload +
+browser dev against mock fixtures), establish the widget/state conventions shell authors
+follow, and have the output manager spawn the right surfaces on the right monitors.
+
+## Context
+
+zig-shell is a **framework**: shell authors run `zig-shell <path-to-bundle>`, where
+`<path-to-bundle>` is their own UI bundle (HTML/CSS/TypeScript). The `ui/` directory in
+this repo is the **reference/test bundle** used to develop and exercise the runtime — not
+the end-user shell.
 
 ## Scope
 
-- **Asset delivery:** how `ui/` reaches the WebView (custom URI scheme vs local HTTP).
-- **Hot reload:** edit-save-see-it loop, plus the browser-dev story leaning on M01 mock mode.
-- **Widget conventions:** the blessed way to wire a widget to a channel; theming hooks.
+- **Asset delivery:** how a shell author's UI bundle reaches the WebView (custom URI scheme
+  pointing at the user-supplied path, vs local HTTP). `ui/` is the reference bundle used
+  for testing this mechanism.
+- **Hot reload:** edit-save-see-it loop for shell authors, plus the browser-dev story
+  leaning on M01 mock mode (develop with no daemon/compositor running).
+- **Widget conventions:** the recommended way for shell authors to wire a widget to a
+  channel; theming hooks.
 - **Output manager:** map `GdkMonitor`s to surface sets; handle hotplug.
 - **Surface roles:** generalise the single bar into configurable roles (bar/overlay/etc.).
 
@@ -28,10 +39,12 @@ the right surfaces on the right monitors.
 
 ## Exit criteria
 
-- [ ] The bar's HTML/CSS/JS loads from `ui/` via the chosen scheme (no more `data:` URI).
-- [ ] Editing a UI file and reloading shows the change without rebuilding the daemon.
-- [ ] A widget can be authored entirely in `ui/` against the M01 client and a documented
-      convention, with no Zig changes.
+- [ ] The daemon accepts a bundle path argument and serves it to the WebView via the chosen
+      scheme (no more hardcoded `data:` URI); the reference bundle in `ui/` is used to
+      verify this.
+- [ ] Editing a bundle file and reloading shows the change without rebuilding the daemon.
+- [ ] A widget can be authored against the M01 SDK and a documented convention, with no
+      Zig changes required.
 - [ ] Plugging/unplugging a monitor adds/removes its surface set correctly.
 - [ ] A surface's role/anchor/size/layer is config-driven, not hardcoded in `shell.c`.
 

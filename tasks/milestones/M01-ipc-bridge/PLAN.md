@@ -91,4 +91,4 @@ in-process (WebKit bridge) — but the *semantics* are always message passing.
 - [x] M01-T02 — Zig broker (pub/sub + request/reply + last-value cache)
 - [x] M01-T03 — WebKit message-handler transport (the seam relay)
 - [x] M01-T04 — Typed schema registry & TypeScript codegen
-- [ ] M01-T05 — TypeScript client library
+- [x] M01-T05 — TypeScript client library

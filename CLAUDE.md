@@ -4,10 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Wayland/Hyprland desktop shell (bars, overlays, lock screen) with a **web-technology UI**,
-a **Zig core**, and a **thin C seam** to GTK4. Conceptually QuickShell, but the UI is
-HTML/CSS/TypeScript instead of QML and the logic is Zig instead of C++. Early-stage: a
-working POC plus a detailed plan in `tasks/`.
+A **Wayland shell framework** — not a single shell, but the platform other people build
+shells on. Think of the relationship between QuickShell (framework) and Caelestia (shell
+built on it): zig-shell is the framework; end users write their own UI bundles and launch
+them with `zig-shell <path-to-bundle>`.
+
+The framework has three parts: a **Zig core** (daemon — all logic, state, subsystem I/O),
+a **thin C seam** to GTK4/WebKitGTK, and a **TypeScript SDK** (`ui/lib/`) that shell
+authors import into their UI bundles to get a typed, reactive IPC client.
+
+The `ui/` directory in this repo is the **reference/test harness** — a minimal bundle used
+to exercise the IPC and surface machinery during development. It is not "the shell".
+
+Early-stage: a working POC plus a detailed plan in `tasks/`.
 
 ## Look up APIs — do not infer them
 
@@ -83,8 +92,10 @@ Four layers, top to bottom — the boundaries between them are the whole design:
 Web UI (TS, in WebKitGTK)  --typed JSON IPC-->  Zig core  --narrow C ABI-->  C seam --> GTK4
 ```
 
-1. **Web UI** (`ui/`, TypeScript): widgets + theming. Has **zero** knowledge of GTK or any
-   Linux subsystem. Talks to the core **only** through message-passing IPC.
+1. **Shell author's UI bundle** (TypeScript, any framework): the user-provided bundle that
+   zig-shell loads into the WebView. Has **zero** knowledge of GTK or any Linux subsystem.
+   Talks to the core **only** through the TypeScript SDK and message-passing IPC. The `ui/`
+   directory in this repo is the reference/test bundle — not "the shell".
 2. **Zig core** (`src/core/`, `src/services/`): owns all logic, state, and subsystem I/O. An
    IPC broker routes events up / commands down; each service module turns one noisy
    subsystem (Hyprland, PipeWire, D-Bus, sysfs…) into clean reactive state on a channel.
@@ -95,12 +106,15 @@ Web UI (TS, in WebKitGTK)  --typed JSON IPC-->  Zig core  --narrow C ABI-->  C s
 
 Load-bearing principles (violating these is almost always wrong):
 
-- **IPC, not FFI, is the Zig↔UI boundary.** The UI exchanges JSON envelopes, never calls a
-  Zig function or sees a GObject. This is what lets the UI run in a plain browser against
-  mock fixtures, and lets either half be rewritten independently.
+- **IPC, not FFI, is the Zig↔UI boundary.** The UI bundle exchanges JSON envelopes, never
+  calls a Zig function or sees a GObject. This is what lets shell authors develop their UI
+  in a plain browser against mock fixtures, and lets either half be rewritten independently.
 - **The IPC boundary is fully type-safe.** One schema is the source of truth (leaning: Zig
   types canonical, generate TypeScript via comptime reflection). A wrong channel/payload
   must fail to compile in the UI and be rejected at the Zig broker.
+- **The TypeScript SDK is a public library.** `ui/lib/` is distributed so shell authors can
+  import it into their own bundles. Its API is a stable public surface — design changes
+  there are breaking changes for downstream shell authors.
 - **Adding a feature = adding a Zig service module + a channel.** It should not touch
   `src/c/`. Service modules follow the shape documented in `src/services/README.md`.
 - **Threading:** GTK/WebKit calls happen on the GLib main loop; service threads marshal onto
@@ -121,6 +135,9 @@ places status lives). Task/milestone IDs are zero-padded two digits (`M01-T04`).
 
 ## Project-wide directions (settled; don't relitigate)
 
+- **Framework, not a single shell.** zig-shell is the platform; shell authors supply the UI
+  bundle. The `ui/` directory in this repo is the reference/test harness. Don't conflate
+  "the product" with the reference bundle or design the API around our own test widgets.
 - **Wayland-only, by design.** No Windows/macOS ever; no X11 now or likely ever — don't add
   X11 abstractions or fallbacks. Target wlroots-style compositors (Hyprland first).
 - **Static config is YAML** (chosen for readability — not JSON/ZON). JSON is only the IPC

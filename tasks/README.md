@@ -1,8 +1,10 @@
 # zig-shell — Task Master
 
-> A Wayland/Hyprland desktop shell with a **web-technology UI**, a **Zig core**, and a
-> **thin C seam** to GTK4. Conceptually QuickShell, but the declarative layer is
-> HTML/CSS/JS instead of QML, and the logic layer is Zig instead of C++.
+> A **Wayland shell framework** — not a single shell, but the platform other people build
+> shells on. The relationship to end-user shells is the same as QuickShell to Caelestia:
+> zig-shell is the framework; shell authors write their own UI bundles and run them with
+> `zig-shell <path-to-bundle>`. The declarative layer is HTML/CSS/TypeScript (instead of
+> QML), and the logic layer is Zig (instead of C++).
 
 This folder is the single source of truth for **what we are building and in what order**.
 The code is the *what is*; this folder is the *what next*.
@@ -14,12 +16,18 @@ The code is the *what is*; this folder is the *what next*.
 QuickShell proved that a compositor shell is really an aggregation problem: read a dozen
 Linux subsystems (Hyprland IPC, PipeWire, D-Bus, sysfs, Wayland protocols), normalise them
 into reactive state, and paint that state onto layer-shell surfaces. QuickShell paints with
-QML. We paint with a **WebView**.
+QML. zig-shell paints with a **WebView** — and crucially, it's a **framework** that others
+paint with too.
+
+The product is the **Zig daemon + TypeScript SDK**: a typed, reactive IPC bus that turns raw
+Linux subsystem noise into clean channel events, and a client library shell authors drop
+into their own UI bundles. The reference bundle in `ui/` is a minimal harness for developing
+and testing the framework — not the shell itself.
 
 The bet: web tech is the most productive, most hireable, most theme-able UI stack in
-existence. If we can feed it clean, reactive desktop state over a message bus, we get the
-QuickShell experience with the web's authoring ergonomics (HTML/CSS/JS, hot reload,
-component libraries, devtools).
+existence. If we expose clean, reactive desktop state over a typed message bus, any shell
+author can build a bar, overlay, or lock screen in plain HTML/CSS/TypeScript with hot
+reload, devtools, and their component library of choice — without touching Zig or GTK.
 
 **Hard non-goals (not "for now" — by design):**
 
@@ -40,10 +48,12 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  WEB UI  (HTML / CSS / JS, runs inside WebKitGTK)              │
+│  SHELL AUTHOR'S UI BUNDLE  (HTML / CSS / TypeScript)           │
+│  • user-supplied; loaded via  zig-shell <path-to-bundle>       │
 │  • declarative widgets, reactive state, theming                │
 │  • zero direct knowledge of GTK or of any Linux subsystem      │
-│  • talks to the core ONLY through the IPC client library       │
+│  • talks to the core ONLY through the IPC SDK (ui/lib/)        │
+│  (ui/ in this repo = reference/test harness, not "the shell")  │
 └───────────────────────────┬──────────────────────────────────┘
                             │  IPC  (typed JSON message envelopes)
                             │  subscribe / command / event / reply
@@ -73,10 +83,11 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 
 ### Load-bearing decisions
 
-1. **IPC, not FFI, is the Zig↔JS boundary.** The web UI never calls a Zig function and
-   never sees a GObject. It exchanges JSON message envelopes over a transport. This keeps
-   the UI a swappable, independently-developable, hot-reloadable artifact, and lets us run
-   it in a plain browser against a mock core during development. See `M01`.
+1. **IPC, not FFI, is the Zig↔JS boundary.** A shell author's UI bundle never calls a Zig
+   function and never sees a GObject. It exchanges JSON message envelopes via the TypeScript
+   SDK. This keeps each UI bundle a swappable, independently-developable artifact, and lets
+   shell authors develop in a plain browser against mock fixtures with no daemon running.
+   See `M01`.
 
 2. **The IPC boundary is fully type-safe.** There is one source of truth for every channel
    and command — what messages exist and the type of each payload. From it we generate

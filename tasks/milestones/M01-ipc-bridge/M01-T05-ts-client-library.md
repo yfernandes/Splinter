@@ -2,7 +2,7 @@
 id: M01-T05
 title: TypeScript client library
 milestone: M01
-status: todo
+status: done
 priority: P0
 estimate: M
 depends_on: [M01-T03, M01-T04]
@@ -11,16 +11,21 @@ tags: [ipc, frontend, typescript]
 
 ## Objective
 
-The single **TypeScript** module the web UI imports to talk to the core. It hides the
-transport, the envelope, and correlation bookkeeping behind a clean, **fully-typed** API
-(using the generated types from M01-T04), and includes a mock mode so the UI can be developed
-in a plain browser with no core attached.
+The **TypeScript SDK** that shell authors import into their own UI bundles to talk to the
+zig-shell core. It hides the transport, the envelope, and correlation bookkeeping behind a
+clean, **fully-typed**, framework-agnostic API (using the generated types from M01-T04),
+and includes a mock mode so shell authors can develop their UI in a plain browser with no
+daemon running. This is a **public library** — its API surface is a stability contract for
+downstream shell authors.
 
 ## Context
 
-- Every widget in M02+ builds on this. Its API shapes how UI authors think, so it should feel
-  native to web devs (promises, callbacks/observables, no GObject smell) — and give them
-  autocomplete + compile-time errors on channels and payloads.
+- Every shell author's widget builds on this. Its API shapes how shell authors think about
+  the bus, so it must feel native to web developers (promises, callbacks, no GObject smell)
+  and give them autocomplete + compile-time errors on channels and payloads.
+- zig-shell is a **framework**: shell authors run `zig-shell <path-to-bundle>` with their
+  own UI bundle. This library is what those bundles import. The `ui/` directory in this repo
+  is the reference/test harness, not "the shell".
 - The transport underneath is the WebKit relay (M01-T03): JS→core via
   `webkit.messageHandlers.core.postMessage`, core→JS via a global dispatch hook
   (`window.__zigShellInbound`).
@@ -29,20 +34,20 @@ in a plain browser with no core attached.
 
 ## Acceptance criteria
 
-- [ ] Generic-typed API: `subscribe<C>(channel: C, cb: (p: PayloadOf<C>) => void)` and
+- [x] Generic-typed API: `subscribe<C>(channel: C, cb: (p: PayloadOf<C>) => void)` and
       `command<C>(channel: C, payload: ArgsOf<C>): Promise<ReplyOf<C>>`, where `C` is a
       channel literal from the generated types — wrong channel or payload is a compile error.
-- [ ] `subscribe` callback fires on each event and once immediately with the cached
+- [x] `subscribe` callback fires on each event and once immediately with the cached
       last-value (delivered by the core on subscribe).
-- [ ] `command` resolves on `reply`, rejects on `error` or timeout, using correlation ids.
-- [ ] Prefix subscriptions (`hyprland.*`) supported, mirroring the broker (typed as a union).
-- [ ] Inbound dispatch hook installed (`window.__zigShellInbound`) that demuxes events vs
+- [x] `command` resolves on `reply`, rejects on `error` or timeout, using correlation ids.
+- [x] Prefix subscriptions (`hyprland.*`) supported, mirroring the broker (typed as a union).
+- [x] Inbound dispatch hook installed (`window.__zigShellInbound`) that demuxes events vs
       replies and routes them.
-- [ ] **Mock mode:** when no core transport is present (running in a browser), the client
+- [x] **Mock mode:** when no core transport is present (running in a browser), the client
       loads a fixtures module so widgets render with fake data. Toggle via env/flag.
-- [ ] Reconnection/handshake: a `ready` exchange so the UI knows the bus is live; document
+- [x] Reconnection/handshake: a `ready` exchange so the UI knows the bus is live; document
       behaviour if the relay isn't ready at first paint.
-- [ ] Shipped as a TypeScript ES module under `ui/lib/`; the build/typecheck step is
+- [x] Shipped as a TypeScript ES module under `ui/lib/`; the build/typecheck step is
       documented (and must stay light — see M02-T02 dev workflow).
 
 ## Implementation notes
