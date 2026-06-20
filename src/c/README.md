@@ -5,8 +5,10 @@ GTK4 / gtk4-layer-shell / WebKitGTK. It is plumbing, not application logic.
 
 - `shell.h` — the narrow, **GTK-free** C API surface the Zig core calls. Zig
   may `@cImport` this header (it has no `_Pragma`-bearing GTK includes).
-- `shell.c` — GTK app + window lifecycle, layer-shell surface config, WebKit
-  embed, and (later) the IPC message relay across the seam.
+- `shell.c` — GTK app + window lifecycle, layer-shell surface config, and WebKit embed.
+- `ipc.c` / `ipc.h` — WebKit message-handler transport. Generic JSON relay only; no
+  channel or payload knowledge.
+- `log.c` / `log.h` — GLib log forwarding into Zig's logger.
 - `main.c` — **temporary** C entry point. `M00-T02` flips the entry to
   `src/main.zig` (Zig owns `main`, calls `shell_run()`); this file goes away then.
 

@@ -2,7 +2,7 @@
 id: M01-T03
 title: WebKit message-handler transport (the seam relay)
 milestone: M01
-status: todo
+status: done
 priority: P0
 estimate: L
 depends_on: [M01-T02]
@@ -24,16 +24,18 @@ port or socket, making it the right default for the shipped bar.
 
 ## Acceptance criteria
 
-- [ ] **JS→core:** `shell.c` registers a user-content script message handler (e.g. name
+- [x] **JS→core:** `shell.c` registers a user-content script message handler (e.g. name
       `core`); JS `window.webkit.messageHandlers.core.postMessage(jsonString)` arrives in
       Zig as a `[]const u8` via a Zig-exported callback.
-- [ ] **core→JS:** a seam fn `shell_post_to_webview(const char *json)` calls
-      `webkit_web_view_evaluate_javascript` to invoke a JS dispatch hook with the payload.
-- [ ] Both directions carry the raw envelope string untouched (no parsing in C).
-- [ ] The broker's `outbound` sink (M01-T02) is wired to `shell_post_to_webview`.
-- [ ] Inbound messages are marshalled onto the main loop before reaching the broker (they
+- [x] **core→JS:** a seam fn `shell_post_to_webview(const char *json)` calls
+      `webkit_web_view_call_async_javascript_function` to invoke a JS dispatch hook with the
+      payload as a string argument.
+- [x] Both directions carry the raw envelope string untouched (no parsing in C).
+- [x] The broker's `outbound` sink (M01-T02) is wired to `shell_post_to_webview`.
+- [x] Inbound messages are marshalled onto the main loop before reaching the broker (they
       already arrive on it via the WebKit handler — confirm and document).
-- [ ] Large payloads survive the `evaluate_javascript` path (escaping / size sanity check).
+- [x] Large payloads survive the outbound path without manual JS escaping; the seam passes
+      the envelope as a `GVariant` string argument instead of interpolating it into source.
 
 ## Implementation notes
 
@@ -43,24 +45,52 @@ port or socket, making it the right default for the shipped bar.
   void shell_set_inbound_handler(shell_inbound_fn fn, void *user);
   void shell_post_to_webview(const char *json);
   ```
-- In `shell.c`: `webkit_user_content_manager_register_script_message_handler(ucm, "core")`
+- In `src/c/ipc.c`: `webkit_user_content_manager_register_script_message_handler(ucm, "core")`
   and connect `script-message-received`; pull the JS value as a string, call the registered
   Zig handler. For core→JS, prefer pushing onto a JS-side queue function
   (`window.__zigShellInbound(json)`) rather than constructing DOM — keep C dumb.
-- Escaping for `evaluate_javascript`: pass the JSON as a single string argument by building
-  `window.__zigShellInbound(<json-as-js-string-literal>)`; ensure proper JS string escaping
-  (or use the newer `webkit_web_view_call_async_javascript_function` with arguments to avoid
-  manual escaping entirely — check webkitgtk-6.0 API). Document which API was used.
-- This keeps `shell.c` to ~30 added lines of pure relay; no app logic.
+- Escaping for core→JS: use `webkit_web_view_call_async_javascript_function` with a
+  `GVariant` string argument, not manual interpolation into a JavaScript source string.
+  The function body stays tiny: `window.__zigShellInbound(json);`.
+- Keep the relay in `src/c/ipc.c`; `shell.c` should only create the WebView/window and call
+  the installer. No app logic belongs in either C file.
 
 ## Open questions
 
-- `evaluate_javascript` vs `call_async_javascript_function` for core→JS — the latter passes
-  args without string-escaping hazards. Verify availability in webkitgtk-6.0 2.52 and prefer
-  it. (Use Context7 for current WebKitGTK API when implementing.)
+- Resolved by research: prefer `webkit_web_view_call_async_javascript_function` for core→JS.
+  It is available since WebKitGTK 2.40 and is present in local `webkitgtk-6.0` 2.52.4
+  headers. It accepts arguments as supported `GVariant` values, including strings, so the
+  seam can pass the raw envelope as a string argument without building a manually escaped JS
+  string literal. Use a tiny function body such as `window.__zigShellInbound(json);` and pass
+  a string argument named `json`. Keep `webkit_web_view_evaluate_javascript` only as a
+  fallback or debug option, because it would require correct JS string escaping for every
+  envelope.
+- JS→core remains `webkit_user_content_manager_register_script_message_handler`; docs and
+  local headers both say to connect `script-message-received::<name>` before registering the
+  handler to avoid a race.
+
+## Resolution
+
+- Added `shell_set_inbound_handler` and `shell_post_to_webview` to the GTK-free seam header.
+- `src/c/ipc.c` registers `window.webkit.messageHandlers.core` and forwards only string messages
+  to Zig; C never parses channel or payload data.
+- Core→JS uses `webkit_web_view_call_async_javascript_function` with a `json` string
+  argument and a tiny body, `window.__zigShellInbound(json);`.
+- A document-start user script installs a default `window.__zigShellInbound` queue so early
+  outbound messages are not lost before the TypeScript client takes over.
+- Inbound messages are handled on WebKit/GTK's main-loop callback path; Zig parses the
+  envelope, hands it to the broker, then drains queued outbound envelopes back through the
+  seam.
 
 ## References
 
-- `src/shell.c:31` (webkit embed), `src/shell.h`
+- `src/c/shell.c` (WebKit embed), `src/c/ipc.c` (WebKit IPC relay), `src/c/shell.h`
 - depends on M01-T02; consumed by M01-T05
 - WebKitGTK 6.0 UserContentManager / evaluate_javascript docs
+- Context7 `/websites/webkitgtk_reference_webkitgtk_stable`, `WebKitWebView` docs for
+  `call_async_javascript_function` and `evaluate_javascript`
+- Context7 `/websites/webkitgtk_reference_webkitgtk_stable`, `WebKitUserContentManager`
+  docs for `register_script_message_handler`
+- Local check: `pkg-config --modversion webkitgtk-6.0` => `2.52.4`; declarations confirmed
+  in `/usr/include/webkitgtk-6.0/webkit/WebKitWebView.h` and
+  `/usr/include/webkitgtk-6.0/webkit/WebKitUserContentManager.h`

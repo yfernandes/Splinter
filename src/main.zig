@@ -1,7 +1,10 @@
 const std = @import("std");
-const c = @cImport({
+// Import only the public, translate-c-safe seam. Internal C headers such as
+// ipc.h/log.h may include GTK/GLib/WebKit types and must stay C-only.
+const seam = @cImport({
     @cInclude("shell.h");
 });
+const ipc = @import("core/ipc/broker.zig");
 const config = @import("core/config/config.zig");
 const logger = @import("core/log/log.zig");
 
@@ -11,10 +14,18 @@ pub const std_options: std.Options = .{
 };
 
 const log = logger.scoped(.main);
+const ipc_log = logger.scoped(.ipc);
+
+var ipc_broker: ipc.Broker = undefined;
+var ipc_broker_ready = false;
 
 // `export fn` (not `pub fn main`) avoids pulling in Zig's start.zig/_start,
 // which would collide with crt1.o's _start when zig cc links the final binary.
 export fn main() c_int {
+    ipc_broker = ipc.Broker.init(std.heap.page_allocator);
+    ipc_broker_ready = true;
+    seam.shell_set_inbound_handler(shellInbound, null);
+
     // Config lives for the process lifetime; don't defer-deinit the arena.
     var config_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
     const cfg = config.load(config_arena.allocator()) catch |err| {
@@ -24,8 +35,42 @@ export fn main() c_int {
     logger.setLevel(configuredLogLevel(cfg.log_level));
     log.debug("log level set to {t}", .{cfg.log_level});
 
-    c.shell_run();
+    seam.shell_run();
     return 0;
+}
+
+fn shellInbound(json_ptr: [*c]const u8, user: ?*anyopaque) callconv(.c) void {
+    _ = user;
+    if (!ipc_broker_ready or json_ptr == null) return;
+
+    const json = std.mem.span(json_ptr);
+    const parsed = ipc.Envelope.parse(std.heap.page_allocator, json) catch |err| {
+        ipc_log.warn("dropping inbound IPC envelope: {s}", .{@errorName(err)});
+        return;
+    };
+    defer parsed.deinit();
+
+    ipc_broker.handle("webkit", parsed.value) catch |err| {
+        ipc_log.warn("failed to handle inbound IPC envelope: {s}", .{@errorName(err)});
+    };
+    drainIpcOutbound();
+}
+
+fn drainIpcOutbound() void {
+    while (ipc_broker.drainOne()) |item| {
+        defer {
+            if (item.client_id) |id| std.heap.page_allocator.free(id);
+            std.heap.page_allocator.free(item.bytes);
+        }
+
+        const json_z = std.heap.page_allocator.dupeZ(u8, item.bytes) catch |err| {
+            ipc_log.err("failed to allocate outbound IPC envelope: {s}", .{@errorName(err)});
+            continue;
+        };
+        defer std.heap.page_allocator.free(json_z);
+
+        seam.shell_post_to_webview(json_z.ptr);
+    }
 }
 
 fn configuredLogLevel(level: config.LogLevel) std.log.Level {
