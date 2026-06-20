@@ -60,6 +60,14 @@ in-process (WebKit bridge) — but the *semantics* are always message passing.
 - **Binary payloads:** v1 encodes binary blobs as base64 inside JSON payloads for simplicity.
   Revisit this and consider a side channel if tray pixmaps, notification images, or
   screencopy traffic make JSON/base64 overhead visible in practice.
+- **Broker delivery queue:** M01-T02 uses a simple FIFO outbound queue of serialized
+  envelopes. It does not coalesce repeated state updates yet; if slow UI delivery makes the
+  queue grow or causes stale redraw work, revisit this and coalesce queued events by channel.
+- **Threading contract:** the broker is main-loop-owned. Service threads must not call it
+  directly; they enqueue work onto a lock-protected pending queue and wake the GLib main loop
+  (for example with `g_idle_add`). The main loop drains that pending work and calls
+  `publish`/command handlers, so all transport sends and broker state mutation stay on one
+  thread.
 - **Transport is abstracted** behind a Zig interface; the WebKit relay is transport #1, a
   socket transport (for browser dev / out-of-process UI) is a later option (M01-T05 / M02).
 - **Type safety is non-negotiable:** one schema is the source of truth (leaning toward Zig
@@ -80,7 +88,7 @@ in-process (WebKit bridge) — but the *semantics* are always message passing.
 ## Tasks
 
 - [x] M01-T01 — Envelope schema & channel conventions
-- [ ] M01-T02 — Zig broker (pub/sub + request/reply + last-value cache)
+- [x] M01-T02 — Zig broker (pub/sub + request/reply + last-value cache)
 - [ ] M01-T03 — WebKit message-handler transport (the seam relay)
 - [ ] M01-T04 — Typed schema registry & TypeScript codegen
 - [ ] M01-T05 — TypeScript client library

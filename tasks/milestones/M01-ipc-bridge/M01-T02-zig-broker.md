@@ -2,7 +2,7 @@
 id: M01-T02
 title: Zig broker (pub/sub + request/reply + last-value cache)
 milestone: M01
-status: todo
+status: done
 priority: P0
 estimate: L
 depends_on: [M01-T01]
@@ -24,17 +24,17 @@ replies, and caches the last value per channel so new subscribers render immedia
 
 ## Acceptance criteria
 
-- [ ] `publish(channel, payload)` — stores as last-value and pushes to all matching subs.
-- [ ] `subscribe(channel)` / `unsubscribe(channel)` driven by inbound UI envelopes; exact
+- [x] `publish(channel, payload)` — stores as last-value and pushes to all matching subs.
+- [x] `subscribe(channel)` / `unsubscribe(channel)` driven by inbound UI envelopes; exact
       and prefix (`svc.*`) matching.
-- [ ] On subscribe, the cached last-value (if any) is replayed to that subscriber only.
-- [ ] `registerCommand(channel, handlerFn)` — command envelopes routed to the handler;
+- [x] On subscribe, the cached last-value (if any) is replayed to that subscriber only.
+- [x] `registerCommand(channel, handlerFn)` — command envelopes routed to the handler;
       handler returns a payload → broker emits `reply` with the original `id`; handler error
       → `error` envelope.
-- [ ] Threading contract documented: how a service thread hands a `publish` to the broker
+- [x] Threading contract documented: how a service thread hands a `publish` to the broker
       safely (e.g. marshal onto the GTK/GLib main loop via `g_idle_add`, or a lock-protected
       queue drained on the main loop).
-- [ ] Unit tests for matching, caching, and reply correlation (transport-mocked).
+- [x] Unit tests for matching, caching, and reply correlation (transport-mocked).
 
 ## Implementation notes
 
@@ -49,8 +49,22 @@ replies, and caches the last value per channel so new subscribers render immedia
 
 ## Open questions
 
-- Backpressure: if the UI is slow, do events coalesce per channel (keep latest) or queue?
-  Coalescing per channel matches reactive state and bounds memory — lean that way.
+- Backpressure: M01-T02 queues serialized outbound envelopes in FIFO order for now. This is
+  the simplest thing to reason about while the transport is still landing. If slow UI
+  delivery makes the queue grow or causes stale redraw work, revisit this and coalesce queued
+  state events by channel.
+
+## Resolution
+
+- Added `src/core/ipc/broker.zig` as a transport-agnostic broker with a drainable outbound
+  queue.
+- `publish` updates a last-value cache and queues event envelopes for exact and prefix
+  subscribers.
+- `subscribe` replays cached matching values only to the subscribing client.
+- `registerCommand` stores command handlers; command envelopes produce correlated `reply`
+  envelopes or correlated `error` envelopes.
+- Thread ownership is documented in `PLAN.md`: service threads hand work to a pending queue
+  and wake the GLib main loop, which owns broker mutation and transport sends.
 
 ## References
 
