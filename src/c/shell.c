@@ -29,10 +29,14 @@ static void on_activate(GtkApplication *app, gpointer data) {
 
     gtk_layer_set_keyboard_mode(win, GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
 
-    gtk_widget_set_size_request(win_widget, -1, 40);
+    // gtk4-layer-shell v1 controls layer-surface size through the window's
+    // default size. Use a tiny positive width until the compositor stretches
+    // the surface between the left and right anchors.
+    gtk_window_set_default_size(win, 1, 40);
 
     // WebKitWebView (webkitgtk-6.0, GTK4-based).
     GtkWidget *wv_widget = webkit_web_view_new();
+    gtk_widget_set_size_request(wv_widget, 1, 40);
     WebKitWebView *wv = WEBKIT_WEB_VIEW(wv_widget);
     shell_ipc_install(wv);
     webkit_web_view_load_uri(wv, "data:text/html,<h1>hello shell</h1>");

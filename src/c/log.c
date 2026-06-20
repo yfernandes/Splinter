@@ -13,9 +13,8 @@ enum {
 static int shell_log_level_from_glib(GLogLevelFlags level) {
     if (level & (G_LOG_LEVEL_ERROR | G_LOG_LEVEL_CRITICAL)) return SHELL_LOG_ERR;
     if (level & G_LOG_LEVEL_WARNING) return SHELL_LOG_WARN;
-    if (level & (G_LOG_LEVEL_MESSAGE | G_LOG_LEVEL_INFO)) return SHELL_LOG_INFO;
-    if (level & G_LOG_LEVEL_DEBUG) return SHELL_LOG_DEBUG;
-    return SHELL_LOG_INFO;
+    if (level & (G_LOG_LEVEL_MESSAGE | G_LOG_LEVEL_INFO | G_LOG_LEVEL_DEBUG)) return SHELL_LOG_DEBUG;
+    return SHELL_LOG_DEBUG;
 }
 
 static char *shell_log_field_dup(const GLogField *field) {
