@@ -1,0 +1,47 @@
+#include <gtk/gtk.h>
+#include <gtk4-layer-shell/gtk4-layer-shell.h>
+#include <webkit/webkit.h>
+
+static void on_activate(GtkApplication *app, gpointer data) {
+    (void)data;
+
+    GtkWidget *win_widget = gtk_application_window_new(app);
+    GtkWindow *win = GTK_WINDOW(win_widget);
+
+    // Layer shell must be configured before the window is realized.
+    gtk_layer_init_for_window(win);
+    gtk_layer_set_namespace(win, "zig-shell");
+
+    // TOP layer: bar stays visible above tiled windows.
+    gtk_layer_set_layer(win, GTK_LAYER_SHELL_LAYER_TOP);
+
+    // Stretch full-width along the bottom edge.
+    gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_LEFT,   TRUE);
+    gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_RIGHT,  TRUE);
+    gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
+
+    // Reserve 40 px so tiled windows don't overlap the bar.
+    gtk_layer_set_exclusive_zone(win, 40);
+
+    gtk_layer_set_keyboard_mode(win, GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
+
+    gtk_widget_set_size_request(win_widget, -1, 40);
+
+    // WebKitWebView (webkitgtk-6.0, GTK4-based).
+    GtkWidget *wv_widget = webkit_web_view_new();
+    WebKitWebView *wv = WEBKIT_WEB_VIEW(wv_widget);
+    webkit_web_view_load_uri(wv, "data:text/html,<h1>hello shell</h1>");
+
+    gtk_window_set_child(win, wv_widget);
+    gtk_window_present(win);
+}
+
+void shell_run(void) {
+    GtkApplication *app = gtk_application_new(
+        "dev.zig-shell",
+        G_APPLICATION_DEFAULT_FLAGS
+    );
+    g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);
+    g_application_run(G_APPLICATION(app), 0, NULL);
+    g_object_unref(app);
+}
