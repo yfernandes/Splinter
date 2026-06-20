@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A Wayland/Hyprland desktop shell (bars, overlays, lock screen) with a **web-technology UI**,
 a **Zig core**, and a **thin C seam** to GTK4. Conceptually QuickShell, but the UI is
 HTML/CSS/TypeScript instead of QML and the logic is Zig instead of C++. Early-stage: a
-working POC plus a detailed plan in `Tasks/`.
+working POC plus a detailed plan in `tasks/`.
 
 ## Look up APIs — do not infer them
 
@@ -17,6 +17,27 @@ PipeWire, GIO/D-Bus, Wayland protocols, Zig 0.16 std, plus libs like `zig-waylan
 Do **not** infer or guess function signatures, schemas, config keys, or types from memory —
 training data is stale for these. Fetch current docs via context7 (or the official source)
 before writing against any library API, even ones you think you know.
+
+## Before you start coding
+
+- **Zig 0.16 is pre-release and its language/std/build APIs have churned** (ArrayList,
+  `std.io`/readers, the build system, `for`/iterator syntax, etc.). Whatever Zig you
+  remember is probably an older version. Verify against 0.16 — check existing code in this
+  repo, the installed std (`zig env`), or context7 — instead of writing from recall.
+- **`tasks/**/*.md` is the design authority.** A task's `## Open questions` are *deliberately*
+  unresolved decisions — do not silently pick one and bake it in. Either follow the lean the
+  task documents, or surface the choice. Settled decisions live in each `PLAN.md`
+  "Decisions" and in "Project-wide directions" below.
+- **Testing policy — test the pure core, not the glue.** Refactor safety comes from covering
+  the stable, logic-dense, *pure* code: parsers (Hyprland event stream, `/proc`, SPA pods),
+  the IPC envelope/schema codec, state reducers, config→struct mapping, endianness
+  conversion. Aim high there (these are pure — ~near-total coverage is natural). The C seam
+  (`src/c/`) and the GTK/D-Bus/PipeWire/Wayland callback plumbing are **intentionally
+  exempt** — the architecture keeps logic above the seam precisely so it stays unit-testable;
+  don't write mock-heavy tests for glue. **No blanket coverage gate** (it would reward fake
+  tests for hard-to-reach glue); if a gate is ever added, scope it to the pure dirs only.
+  Run with `zig build test`; pure modules register themselves in `src/test_all.zig` via
+  `_ = @import("…")`.
 
 ## Commands
 
@@ -31,6 +52,12 @@ zig build run      # build then launch the bar
   Verify with `zig build` (a clean exit + the binary appearing is the signal).
 - Runtime/system deps (Arch names): `gtk4 gtk4-layer-shell webkitgtk-6.0`. It must be
   **webkitgtk-6.0** (the GTK4 build) — `webkit2gtk-4.1` is GTK3 and will not work.
+
+## Commits
+
+Follow Conventional Commits: `type(scope): summary` (`feat`, `fix`, `docs`, `refactor`,
+`chore`, …). When the work maps to a task, **use its ID as the scope** — e.g.
+`refactor(M00-T01): establish source tree`; otherwise scope by area, e.g. `docs(tasks): …`.
 
 ## Build system constraints (these will bite you — they are deliberate, not accidental)
 
@@ -83,10 +110,10 @@ Each major directory has a `README.md` describing its role (`src/c/`, `src/core/
 `src/services/`, `ui/`, `protocols/`) — read those before adding files there. The current
 entry point is still C (`src/c/main.c`); the flip to `src/main.zig` is task M00-T02.
 
-## Planning & conventions live in `Tasks/`
+## Planning & conventions live in `tasks/`
 
-`Tasks/` is the source of truth for *what to build and in what order* — a master plan
-(`Tasks/README.md`) plus milestones `M00`–`M11`, one markdown file per task. **Before
+`tasks/` is the source of truth for *what to build and in what order* — a master plan
+(`tasks/README.md`) plus milestones `M00`–`M11`, one markdown file per task. **Before
 starting non-trivial work, read the relevant milestone `PLAN.md` and task file**; they carry
 the design decisions, acceptance criteria, and open questions. When you complete a task,
 keep its frontmatter `status` and the milestone `PLAN.md` checkbox in sync (the only two
