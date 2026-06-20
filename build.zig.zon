@@ -1,0 +1,19 @@
+.{
+    .name = .zig_shell,
+    .version = "0.0.0",
+    .fingerprint = 0x7c596bdc5338f4c5,
+    .minimum_zig_version = "0.16.0",
+
+    // Zig package dependencies. Empty today; later milestones add vetted libs,
+    // e.g. a YAML parser (M00-T03), ziglua (M10), zig-wayland (M08).
+    .dependencies = .{},
+
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "ui",
+        "protocols",
+        "README.md",
+    },
+}

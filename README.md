@@ -14,12 +14,23 @@ A Hyprland shell bar built in Zig. GTK4 window with gtk4-layer-shell anchored to
 ## Architecture
 
 ```
-main.zig          ← entry point, owns logic (IPC, state, output management)
-src/shell.c       ← thin GObject adapter: gtk init, signal wiring, webkit embed
-src/shell.h       ← C API surface (shell_run)
+src/
+  main.zig          ← Zig entry point (arrives in M00-T02; owns IPC/state/output)
+  c/                ← the C seam — thin GObject plumbing, the only C in the tree
+    shell.c           gtk init, layer-shell config, webkit embed, IPC relay
+    shell.h           narrow GTK-free API the Zig core calls
+    main.c            temporary C entry (replaced by main.zig in M00-T02)
+  core/             ← Zig application core
+    ipc/ config/ log/ output/ state/
+  services/         ← one module per subsystem (hyprland, audio, dbus, …)
+ui/                 ← web front-end (HTML/CSS/TypeScript), talks IPC only
+  index.html  lib/  widgets/  themes/  fixtures/
+protocols/          ← vendored Wayland protocol XML (M08)
 ```
 
-The C file is stable plumbing. Everything interesting is Zig.
+Each directory has a `README.md` describing its role. The C seam is stable
+plumbing; everything interesting is Zig above it, and the UI is web tech that
+only ever speaks the typed IPC bus. Planning lives in `Tasks/`.
 
 ## Dependencies
 

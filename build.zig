@@ -4,21 +4,35 @@ const std = @import("std");
 // crt1.o:.sframe produced by GCC 16, and -flld causes LLD to segfault via
 // build-exe.  `zig cc` (clang driver mode) uses LLD in a compatible way and
 // links successfully, so we drive compilation through addSystemCommand.
+//
+// Source discovery: the C seam is globbed as `src/c/*.c` by the shell, so adding
+// a file under src/c/ needs no edit here.  (We chose the shell glob over a
+// configure-time std.fs scan: simpler, robust across Zig versions, and the
+// hermeticity gain of an in-Zig scan is negligible for this project.)
 
 pub fn build(b: *std.Build) void {
     const zig = b.graph.zig_exe;
     const out = b.pathJoin(&.{ b.install_path, "bin", "zig-shell" });
 
+    // System libraries resolved via pkg-config.  Append here as milestones land,
+    // e.g. "libpipewire-0.3", "gio-2.0", "wayland-client", "lua-5.4".
+    const pkgs = [_][]const u8{
+        "gtk4",
+        "gtk4-layer-shell-0",
+        "webkitgtk-6.0",
+    };
+    const pkg_str = std.mem.join(b.allocator, " ", &pkgs) catch @panic("OOM");
+
     // One shell command: compile + link via `zig cc` with pkg-config inline.
     const compile = b.addSystemCommand(&.{
         "sh", "-c",
         b.fmt(
-            "mkdir -p {[out_dir]s}/bin && " ++
-                "{[zig]s} cc -std=c11 " ++
-                "src/main.c src/shell.c " ++
-                "$(pkg-config --cflags --libs gtk4 gtk4-layer-shell-0 webkitgtk-6.0) " ++
+            "mkdir -p {[dir]s}/bin && " ++
+                "{[zig]s} cc -std=c11 -Isrc/c " ++
+                "src/c/*.c " ++
+                "$(pkg-config --cflags --libs {[pkgs]s}) " ++
                 "-o {[out]s}",
-            .{ .zig = zig, .out = out, .out_dir = b.install_path },
+            .{ .dir = b.install_path, .zig = zig, .pkgs = pkg_str, .out = out },
         ),
     });
     b.getInstallStep().dependOn(&compile.step);
