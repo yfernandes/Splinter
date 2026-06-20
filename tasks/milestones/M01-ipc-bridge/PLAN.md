@@ -40,10 +40,26 @@ in-process (WebKit bridge) — but the *semantics* are always message passing.
     "channel": "<dotted channel name>",
     "payload": { } }
   ```
+  `payload` is opaque at the envelope layer; channel-specific payload types are owned by
+  the generated schema in M01-T04.
 - **Channels are dotted, service-first:** `hyprland.workspaces`, `audio.sink.default`,
   `power.battery`, `network.wifi.aps`. Subscriptions may be exact or prefix (`hyprland.*`).
+  Channel names are lowercase ASCII segments separated by dots; segments may contain
+  digits and hyphens after the first character. Prefix subscriptions use a single trailing
+  `.*` segment and match all channels below that service prefix.
+- **Errors use the same envelope:** `type: "error"` carries the original command `id` and
+  a payload shaped as `{ "code": "<machine-readable code>", "message": "<human text>" }`.
+  Error codes are lowercase snake-case strings; `unsupported_version`, `unknown_channel`,
+  `unknown_command`, `invalid_payload`, `bad_request`, and `internal` are reserved for v1.
+- **Versioning:** `v: 1` is the only accepted version for M01. Unknown versions are rejected
+  before routing with an `unsupported_version` error when a reply can be correlated, or
+  logged/dropped when no correlation id exists. Compatible additions may add optional fields
+  or payload members under the same `v`; breaking envelope changes bump `v`.
 - **Event delivery is last-value-cached:** on subscribe, the core immediately replays the
   current value of the channel (so the UI renders without waiting for the next change).
+- **Binary payloads:** v1 encodes binary blobs as base64 inside JSON payloads for simplicity.
+  Revisit this and consider a side channel if tray pixmaps, notification images, or
+  screencopy traffic make JSON/base64 overhead visible in practice.
 - **Transport is abstracted** behind a Zig interface; the WebKit relay is transport #1, a
   socket transport (for browser dev / out-of-process UI) is a later option (M01-T05 / M02).
 - **Type safety is non-negotiable:** one schema is the source of truth (leaning toward Zig
@@ -63,7 +79,7 @@ in-process (WebKit bridge) — but the *semantics* are always message passing.
 
 ## Tasks
 
-- [ ] M01-T01 — Envelope schema & channel conventions
+- [x] M01-T01 — Envelope schema & channel conventions
 - [ ] M01-T02 — Zig broker (pub/sub + request/reply + last-value cache)
 - [ ] M01-T03 — WebKit message-handler transport (the seam relay)
 - [ ] M01-T04 — Typed schema registry & TypeScript codegen
