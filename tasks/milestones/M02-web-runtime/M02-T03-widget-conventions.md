@@ -1,55 +1,70 @@
 ---
 id: M02-T03
-title: Widget & state conventions + theming
+title: Reference bundle skeleton & SDK developer guide
 milestone: M02
 status: todo
 priority: P1
 estimate: M
-depends_on: [M01-T05]
-tags: [frontend, conventions]
+depends_on: [M01-T05, M02-T01, M02-T02]
+tags: [sdk, docs, reference-bundle]
 ---
 
 ## Objective
 
-Define the blessed pattern for authoring a widget: how it subscribes to channels, holds
-state, renders, and is themed. This is the front-end analogue of QuickShell's QML component
-model — without it, every widget reinvents wiring.
+Two things that belong together at this stage:
+
+1. **Reference bundle skeleton** (`ui/`): a minimal but real implementation that exercises
+   the full framework stack — IPC client wired to a live channel, rendered in the WebView via
+   the asset scheme, reloadable. This is what M03-T03 (walking skeleton) builds on.
+
+2. **SDK developer guide**: documentation aimed at shell authors explaining how to use
+   `ipc-client.ts` — lifecycle, channel subscription patterns, command flow, mock-mode dev
+   loop. Not a "blessed widget model" — shell authors choose their own framework and patterns.
+   The guide shows what's possible; the reference bundle shows one concrete implementation.
 
 ## Context
 
-- M01-T05 ships raw `subscribe`/`command` + a minimal store. This task turns that into an
-  opinionated, documented authoring model so M03+ UI work is uniform.
-- Theming matters: the web stack's biggest selling point is CSS. Make theming first-class.
+zig-shell is a **framework**. It doesn't impose a UI framework, a reactive library, or a
+theming system on shell authors. The SDK (`ui/lib/`) provides the IPC primitives; what shell
+authors build on top is their choice. M02-T03 is about making that choice well-supported and
+well-documented — not made for them.
+
+The full reference bar (widgets, theming, layout) is M11-T02. This task only produces the
+skeleton that proves end-to-end connectivity and gives M03-T03 something to add a widget to.
 
 ## Acceptance criteria
 
-- [ ] A documented widget pattern: input channels → local reactive state → render, with one
-      reference widget (e.g. a clock or the workspaces widget skeleton) implementing it.
-- [ ] A small reactive store/signal helper (or an explicit choice to adopt a tiny library —
-      see open question) wrapping M01 subscriptions.
-- [ ] Theming convention: CSS custom properties (design tokens) for color/spacing/font, with
-      a default theme and a documented override path (user theme file under config).
-- [ ] Layout convention for a bar: how widgets declare left/center/right placement.
-- [ ] Authoring docs in `ui/README.md` with a "write your first widget" walkthrough.
+- [ ] Reference bundle has a minimal working shell (an `index.html` that imports
+      `ipc-client.ts`, subscribes to at least one channel, and renders something derived from
+      that subscription — e.g. the raw workspace data as text).
+- [ ] Bundle works in both in-shell (via `app://`) and browser (mock mode / fixtures) without
+      code changes.
+- [ ] SDK developer guide written (in `ui/README.md` or a dedicated `docs/sdk.md`):
+      - How to import and initialise `IpcClient`
+      - `subscribe` and `command` with typed examples
+      - Mock mode / fixtures for browser-dev
+      - `Store` helper usage
+      - How to add fixtures for a new channel
+- [ ] Guide is framework-agnostic: examples use vanilla TS, with a note that any framework
+      (Svelte, Solid, React, web components, etc.) works fine on top.
 
 ## Implementation notes
 
-- Keep dependencies minimal and CDN-free (assets are served locally). A ~1KB signals helper
-  or web components are both fine; avoid a heavy framework/build step for the shipped bundle.
-- Design tokens as CSS variables let users re-theme without touching JS — lean into that as
-  the headline feature.
-- The reference widget should consume a *real* channel once M03 lands; until then, mock
-  fixtures.
+- Keep the reference bundle skeleton minimal on purpose: one channel, one visual element.
+  The goal is to prove connectivity and give M03-T03 a clean base to add the workspaces
+  widget — not to build a polished bar.
+- The guide should document what exists (M01-T05 API), not invent conventions. If gaps in
+  the SDK surface emerge while writing docs, fix the SDK and document it.
+- Theming, layout conventions, and widget patterns for the reference bundle belong in M11-T02;
+  resist the temptation to establish them here.
 
 ## Open questions
 
-- Vanilla + tiny signals lib vs Lit/web-components vs a full framework. Bias: vanilla +
-  web components + a minimal signals helper — native and theme-friendly. Note: the IPC layer
-  is TypeScript (M01-T05), so a **minimal** TS typecheck/compile step exists regardless; keep
-  it light (tsc/esbuild, no heavy framework toolchain). Decide and record — it's a hard-to-
-  reverse convention.
+- Where the SDK guide lives: `ui/README.md` is for the repo's UI directory specifically;
+  a `docs/sdk.md` or `docs/shell-authors.md` may be a better home as the project matures.
+  Start in `ui/README.md`, note the intent to move in M11.
 
 ## References
 
-- depends on M01-T05
-- QuickShell QML component model (analogy only)
+- depends on M01-T05 (SDK), M02-T01 (asset delivery), M02-T02 (dev workflow)
+- feeds into M03-T03 (walking skeleton), M11-T02 (full reference bundle)

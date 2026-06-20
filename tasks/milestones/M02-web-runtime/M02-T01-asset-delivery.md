@@ -11,26 +11,27 @@ tags: [frontend, webkit, seam]
 
 ## Objective
 
-Replace the POC's `data:text/html` load with a real bundle: the WebView loads the UI from
-the `ui/` directory (resolved from config) through a custom WebKit URI scheme served by the
-core, so HTML/CSS/JS/assets and ES-module imports all work.
+Replace the POC's `data:text/html` load with a real bundle: the daemon accepts a
+user-supplied bundle path (from config or CLI argument) and serves it to the WebView through
+a custom WebKit URI scheme, so HTML/CSS/JS/assets and ES-module imports all work. The
+reference bundle in `ui/` is used to verify the mechanism during development.
 
 ## Context
 
 - POC loads `data:text/html,<h1>hello shell</h1>` at `src/shell.c:33`. That can't import
   modules or load assets.
-- A custom scheme keeps everything in-process (no TCP port), which suits a shipped shell.
+- A custom scheme keeps everything in-process (no TCP port) and gives the core a resolution
+  hook. Shell authors supply their own bundle path; the daemon doesn't ship with a bundled UI.
 
 ## Acceptance criteria
 
 - [ ] A scheme (e.g. `app://`) is registered via WebKit's
       `webkit_web_context_register_uri_scheme` / `WebKitURISchemeHandler`.
 - [ ] `app://local/index.html` (and relative imports/assets) resolve to files under the
-      config `ui_path`; correct MIME types served.
-- [ ] Path traversal outside `ui_path` is rejected.
-- [ ] The bar renders from `ui/index.html`, importing the M01 TypeScript client (compiled to
-      an ES module).
-- [ ] Missing UI bundle → a clear in-WebView error page, not a blank surface.
+      configured bundle path; correct MIME types served.
+- [ ] Path traversal outside the bundle root is rejected.
+- [ ] The reference bundle (`ui/`) loads and the M01 IPC client connects as an ES module.
+- [ ] Missing bundle path → a clear in-WebView error page, not a blank surface.
 
 ## Implementation notes
 

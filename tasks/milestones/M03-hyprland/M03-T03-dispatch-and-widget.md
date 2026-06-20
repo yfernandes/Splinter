@@ -18,8 +18,10 @@ desktop state on screen and clickable control, end to end.
 ## Context
 
 - Command path exercises M01-T02 `registerCommand` and M01-T05 `command()`.
-- The widget exercises M02-T03 conventions and M02-T04 per-monitor surfaces against a real
-  channel for the first time.
+- The widget is added to the M02-T03 reference bundle skeleton and runs against M02-T04
+  per-monitor surfaces — the first real channel rendered in the live bar.
+- zig-shell is a framework; the workspaces widget here is **reference bundle code** (in
+  `ui/`), not a convention shell authors must follow. Theming and polish come in M11-T02.
 
 ## Acceptance criteria
 
@@ -29,14 +31,15 @@ desktop state on screen and clickable control, end to end.
       active one, and updates live.
 - [ ] Clicking a workspace sends `hyprland.dispatch { dispatcher: "workspace", args: <id> }`
       and the highlight follows.
-- [ ] Widget themed via the M02-T03 design tokens (no hardcoded colors).
+- [ ] Widget is functional; styling is intentionally minimal — polish is M11-T02.
 - [ ] Captured event/command fixtures added for M01 mock mode so the widget works in browser.
 
 ## Implementation notes
 
 - Validate/whitelist dispatchers if exposing arbitrary `dispatch` feels risky; for a
-  single-user shell, passing through is acceptable — note the trust assumption.
-- Keep the widget small and idiomatic per M02-T03; it's the reference other widgets copy.
+  personal shell, passing through is acceptable — note the trust assumption.
+- Keep the widget small; it's a reference example, not the widget pattern shell authors must
+  copy. Full reference bar conventions land in M11-T02.
 - This is the demo milestone — capture a short clip / screenshot for the repo README once
   it works.
 

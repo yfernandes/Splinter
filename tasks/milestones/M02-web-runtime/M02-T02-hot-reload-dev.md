@@ -11,24 +11,27 @@ tags: [frontend, dx]
 
 ## Objective
 
-Make UI iteration fast: edit a file under `ui/`, see it without restarting the daemon; and
-make the full UI runnable in a normal browser against M01's mock mode, so most front-end work
-needs no compositor at all.
+Make shell author iteration fast: edit a file in the bundle, see it without restarting the
+daemon; and make any bundle runnable in a normal browser against M01's mock mode, so most
+UI work needs no compositor or daemon at all.
 
 ## Context
 
-- The payoff of "IPC not FFI": the UI is a static bundle + a message client, so a browser +
-  fixtures is a complete dev environment.
-- Two loops: (a) in-shell reload for integration, (b) browser + mock for pure UI work.
+- The payoff of "IPC not FFI": a shell author's bundle is a static bundle + the IPC client,
+  so a browser + fixtures is a complete dev environment — no compositor running.
+- Two loops: (a) in-shell reload for integration testing, (b) browser + mock for pure UI
+  work. Both should be first-class and documented.
+- This is a framework-level concern: the dev loop is part of what makes zig-shell a good
+  platform to build on.
 
 ## Acceptance criteria
 
-- [ ] In-shell reload: a dev affordance (file watch on `ui/`, or a `reload` command on the
-      bus, or WebKit devtools reload) refreshes the WebView on change.
+- [ ] In-shell reload: a dev affordance (file watch on the bundle dir, or a `reload` command
+      on the bus, or WebKit devtools reload) refreshes the WebView on change.
 - [ ] WebKit Web Inspector is enabled in a dev/debug build for DOM/JS debugging.
-- [ ] Browser-dev: a documented way to serve `ui/` over plain HTTP for a browser, with the
-      M01 client falling back to mock mode (fixtures) when no core transport exists.
-- [ ] A short `ui/README.md` documents both loops.
+- [ ] Browser-dev: a documented way to serve any bundle over plain HTTP, with the M01 client
+      falling back to mock mode (fixtures) when no core transport exists.
+- [ ] SDK documentation covers both dev loops for shell authors.
 
 ## Implementation notes
 

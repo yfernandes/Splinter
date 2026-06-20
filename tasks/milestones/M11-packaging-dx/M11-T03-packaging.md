@@ -1,50 +1,69 @@
 ---
 id: M11-T03
-title: Packaging & distribution
+title: Daemon packaging & SDK distribution
 milestone: M11
 status: todo
 priority: P2
 estimate: M
-depends_on: [M00-T01]
-tags: [packaging, build, dx]
+depends_on: [M00-T01, M11-T02]
+tags: [packaging, build, dx, sdk]
 ---
 
 ## Objective
 
-Make the shell installable: a reproducible build that produces the daemon and bundles `ui/`,
-with documented runtime dependencies and at least one packaging recipe.
+Make the framework installable and usable by shell authors without building from source.
+Two distinct distribution artifacts: (1) the **daemon binary** for end users / distro
+packagers, and (2) the **TypeScript SDK** (`ui/lib/`) for shell authors who import it into
+their own UI bundles.
 
 ## Context
 
-- Current build is a dev-oriented `zig cc` invocation (`build.zig`) producing
-  `zig-out/bin/zig-shell`. Distribution needs an install layout, asset bundling, and
-  dependency declarations.
-- Runtime deps are non-trivial: gtk4, gtk4-layer-shell, webkitgtk-6.0, pipewire, gio/dbus,
-  polkit, pam, wayland, plus Lua and a YAML parser (per the milestones). Some are vendored Zig
-  libs (YAML, possibly `zig-wayland`/`ziglua`), some are system shared libs — document which.
+zig-shell is a **framework**, not a single shell. The daemon ships without a bundled UI —
+shell authors supply their own bundle via `zig-shell <path-to-bundle>`. Packaging must
+reflect this split:
+
+- **Daemon** (`zig-shell` binary): what distro packages; what end users install. It does
+  not embed or install `ui/` — shell authors are responsible for their own bundle.
+- **SDK** (`ui/lib/ipc-types.ts` + `ui/lib/ipc-client.ts`): what shell authors import.
+  Needs a distribution channel (npm / JSR / vendored tarball) so they can depend on it
+  without cloning this repo.
+- **Reference bundle** (`ui/`): distributed separately as an example/starting point for
+  shell authors — not embedded in the daemon.
 
 ## Acceptance criteria
 
-- [ ] `zig build` install step lays out binary + `ui/` assets in a documented prefix.
+- [ ] `zig build install` produces only the daemon binary in a documented prefix; no `ui/`
+      files are installed alongside it.
+- [ ] SDK published or versioned in a form shell authors can import without cloning this
+      repo — decide the distribution channel (npm, JSR, or versioned release tarball) and
+      ship it.
+- [ ] Reference bundle (`ui/`) is available as a standalone release artifact (tarball or
+      repo tag) that shell authors can download and use as a starting point.
 - [ ] Runtime dependency list documented (build + runtime), per distro where it differs.
-- [ ] At least one packaging recipe (PKGBUILD/AUR, or a Nix flake) building from source.
+- [ ] At least one packaging recipe for the daemon (PKGBUILD/AUR, or a Nix flake).
 - [ ] A systemd user service / Hyprland `exec-once` example to launch the daemon.
-- [ ] Versioning scheme + a tagged release process noted.
+- [ ] Versioning scheme covers both the daemon and the SDK (they may version together or
+      separately — decide and document).
 
 ## Implementation notes
 
-- Decide asset strategy: ship `ui/` as files next to the binary (simplest, theming-friendly,
-  matches the custom-scheme resolver in M02-T01) vs embedding in the binary. Files win for a
-  theming-centric project.
-- The `zig cc`/`addSystemCommand` build (per feedback-build memory) must stay the driver;
-  packaging wraps it, doesn't replace it.
-- Pin/document the webkitgtk-6.0 vs webkit2gtk-4.1 distinction (GTK4 vs GTK3) — a known
-  footgun from the POC.
+- The `zig cc`/`addSystemCommand` build must stay the driver; packaging wraps it, doesn't
+  replace it.
+- SDK distribution options ranked by effort: (1) versioned release tarball with GitHub
+  releases — no registry needed; (2) JSR package — Deno-native, TypeScript-first, no build
+  step; (3) npm — widest reach but requires `package.json` + possible transpile step. Pick
+  the simplest that unblocks shell authors; upgrade if demand warrants.
+- Pin/document the webkitgtk-6.0 vs webkit2gtk-4.1 distinction — a known footgun.
+- The `ui/` path in the repo is the reference bundle, not a daemon asset. Don't add logic
+  to install it automatically; document it as "fork this for your shell".
 
 ## Open questions
 
-- Nix flake vs AUR first. Lean AUR (the dev runs Arch per the POC environment), flake later.
+- AUR vs Nix flake first. Lean AUR (dev is on Arch), flake later.
+- Whether daemon and SDK version together (simpler) or independently (more flexible for SDK
+  consumers who upgrade the daemon separately). Lean: together for now; split when there's
+  a real reason.
 
 ## References
 
-- `build.zig`, M00-T01 (build structure), M02-T01 (asset resolution), memory: project-poc
+- `build.zig`, M00-T01 (build structure), M02-T01 (asset resolution), M11-T02 (reference bundle)
