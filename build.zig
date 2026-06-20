@@ -13,6 +13,7 @@ const std = @import("std");
 pub fn build(b: *std.Build) void {
     const zig = b.graph.zig_exe;
     const out = b.pathJoin(&.{ b.install_path, "bin", "zig-shell" });
+    const yaml_dep = b.dependency("zig_yaml", .{});
 
     // System libraries resolved via pkg-config.  Append here as milestones land,
     // e.g. "libpipewire-0.3", "gio-2.0", "wayland-client", "lua-5.4".
@@ -33,14 +34,21 @@ pub fn build(b: *std.Build) void {
     // The `export fn` form omits start.zig entirely; crt1.o provides `_start`
     // and calls our Zig-compiled `main`.  Verified: nm main.o shows only `T main`,
     // no `_start`.
+    //
+    // We use individual addArg / addPrefixedFileArg calls (not a single sh -c
+    // string) so the zig-yaml module path (a LazyPath resolved from the package
+    // cache) can be injected without hard-coding a hash-derived path.
     const obj_out = b.pathJoin(&.{ b.install_path, "obj", "main.o" });
+    const mkdir_obj = b.addSystemCommand(&.{ "mkdir", "-p", b.pathJoin(&.{ b.install_path, "obj" }) });
     const compile_zig = b.addSystemCommand(&.{
-        "sh", "-c",
-        b.fmt(
-            "mkdir -p {[dir]s} && {[zig]s} build-obj src/main.zig -Isrc/c -femit-bin={[obj]s}",
-            .{ .dir = b.pathJoin(&.{ b.install_path, "obj" }), .zig = zig, .obj = obj_out },
-        ),
+        zig,         "build-obj",
+        "--dep",     "yaml",
+        "-Isrc/c",
+        "-Mroot=src/main.zig",
     });
+    compile_zig.addPrefixedFileArg("-Myaml=", yaml_dep.path("src/lib.zig"));
+    compile_zig.addArg(b.fmt("-femit-bin={s}", .{obj_out}));
+    compile_zig.step.dependOn(&mkdir_obj.step);
 
     // Step 2: link main.o + C seam via `zig cc` with pkg-config inline.
     // src/c/*.c no longer includes main.c (removed); Zig owns main().
@@ -73,6 +81,7 @@ pub fn build(b: *std.Build) void {
             .target = b.graph.host,
         }),
     });
+    tests.root_module.addImport("yaml", yaml_dep.module("yaml"));
     const run_tests = b.addRunArtifact(tests);
     b.step("test", "Run pure-core unit tests").dependOn(&run_tests.step);
 }

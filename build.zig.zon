@@ -6,7 +6,13 @@
 
     // Zig package dependencies. Empty today; later milestones add vetted libs,
     // e.g. a YAML parser (M00-T03), ziglua (M10), zig-wayland (M08).
-    .dependencies = .{},
+    .dependencies = .{
+        // Vendored at vendor/zig-yaml (commit 84d747bc, kubkon/zig-yaml).
+        // test/spec.zig patched: StringArrayHashMap → StringArrayHashMapUnmanaged for Zig 0.16.
+        .zig_yaml = .{
+            .path = "vendor/zig-yaml",
+        },
+    },
 
     .paths = .{
         "build.zig",
@@ -14,6 +20,7 @@
         "src",
         "ui",
         "protocols",
+        "vendor",
         "README.md",
     },
 }

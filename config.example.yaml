@@ -1,0 +1,19 @@
+# zig-shell configuration
+# Copy to $XDG_CONFIG_HOME/zig-shell/config.yaml (or ~/.config/zig-shell/config.yaml).
+# All fields are optional; the values shown are the defaults.
+
+# Path to the UI bundle directory served to WebKitGTK.
+# Relative paths are resolved against the working directory at startup.
+ui_path: ui
+
+# Minimum log level: debug | info | warn | err
+log_level: info
+
+# Bar surface settings.
+bar:
+  # Height of the bar in pixels.
+  height: 32
+
+  # Monitor to display the bar on (e.g. "DP-1", "HDMI-A-1").
+  # Omit or leave null to use the primary monitor.
+  # monitor: DP-1

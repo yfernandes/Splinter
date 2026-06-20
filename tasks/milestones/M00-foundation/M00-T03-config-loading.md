@@ -2,7 +2,7 @@
 id: M00-T03
 title: YAML config discovery & parsing
 milestone: M00
-status: todo
+status: done
 priority: P1
 estimate: M
 depends_on: [M00-T02]

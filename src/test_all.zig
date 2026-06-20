@@ -17,3 +17,7 @@ const std = @import("std");
 test "scaffold: test step is wired" {
     try std.testing.expect(true);
 }
+
+test {
+    _ = @import("core/config/tests.zig");
+}
