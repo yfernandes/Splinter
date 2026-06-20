@@ -2,7 +2,7 @@
 id: M00-T04
 title: Logging facility
 milestone: M00
-status: todo
+status: done
 priority: P1
 estimate: S
 depends_on: [M00-T02]
@@ -17,12 +17,12 @@ tractable. Verbosity is config-driven.
 
 ## Acceptance criteria
 
-- [ ] Levels: `err`, `warn`, `info`, `debug`. Compile- or runtime-gated by config log level.
-- [ ] Each line carries timestamp, level, and a scope/module tag (e.g. `[hyprland]`).
-- [ ] A scoped-logger helper so each service module logs under its own tag.
-- [ ] The C shim can emit into the same stream (a `shell_log(level, msg)` seam fn or a
+- [x] Levels: `err`, `warn`, `info`, `debug`. Compile- or runtime-gated by config log level.
+- [x] Each line carries timestamp, level, and a scope/module tag (e.g. `[hyprland]`).
+- [x] A scoped-logger helper so each service module logs under its own tag.
+- [x] The C shim can emit into the same stream (a `shell_log(level, msg)` seam fn or a
       GLib log handler redirect), so GTK/WebKit warnings aren't lost.
-- [ ] Writes to stderr; honors `NO_COLOR`.
+- [x] Writes to stderr; honors `NO_COLOR`.
 
 ## Implementation notes
 
