@@ -1,0 +1,105 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A Wayland/Hyprland desktop shell (bars, overlays, lock screen) with a **web-technology UI**,
+a **Zig core**, and a **thin C seam** to GTK4. Conceptually QuickShell, but the UI is
+HTML/CSS/TypeScript instead of QML and the logic is Zig instead of C++. Early-stage: a
+working POC plus a detailed plan in `Tasks/`.
+
+## Look up APIs — do not infer them
+
+You have access to **context7** (CLI, MCP, and likely a skill). **USE IT.** This project
+leans on fast-moving, easy-to-misremember APIs — GTK4, gtk4-layer-shell, WebKitGTK 6.0,
+PipeWire, GIO/D-Bus, Wayland protocols, Zig 0.16 std, plus libs like `zig-wayland`/`ziglua`.
+Do **not** infer or guess function signatures, schemas, config keys, or types from memory —
+training data is stale for these. Fetch current docs via context7 (or the official source)
+before writing against any library API, even ones you think you know.
+
+## Commands
+
+```sh
+zig build          # compile + link -> zig-out/bin/zig-shell
+zig build run      # build then launch the bar
+```
+
+- **There is no test suite yet** and no linter configured. Zig 0.16 is required.
+- **Do not run `zig build run` for verification.** It launches a persistent
+  gtk4-layer-shell surface that needs a live Wayland compositor and interactive teardown.
+  Verify with `zig build` (a clean exit + the binary appearing is the signal).
+- Runtime/system deps (Arch names): `gtk4 gtk4-layer-shell webkitgtk-6.0`. It must be
+  **webkitgtk-6.0** (the GTK4 build) — `webkit2gtk-4.1` is GTK3 and will not work.
+
+## Build system constraints (these will bite you — they are deliberate, not accidental)
+
+`build.zig` drives compilation through `zig cc` via `addSystemCommand`, **not**
+`addExecutable`/`zig build-exe`. This is mandatory:
+
+- `zig build-exe` hits `unhandled relocation type R_X86_64_PC64` in `crt1.o:.sframe` from
+  GCC 16 (a Zig 0.16 bug); `-flld` segfaults on the same input. Only `zig cc` (clang driver
+  + LLD) links correctly.
+- **Never `@cImport` GTK/GLib/WebKit headers.** Their `_Pragma`-bearing macros
+  (`G_GNUC_BEGIN_IGNORE_DEPRECATIONS`) crash Zig 0.16's translate-c. All GTK interaction
+  stays in `src/c/`. `@cImport` is fine on *clean* headers (e.g. our own `src/c/shell.h`).
+- C sources are discovered by shell glob (`src/c/*.c`) and pkg deps live in one array in
+  `build.zig` — add a `.c` file or a system lib without restructuring.
+- `build.zig.zon` requires a **valid `.fingerprint`** on Zig 0.16. If you add deps and the
+  fingerprint is wrong, `zig build` prints the correct value — copy it, don't guess.
+
+## Architecture (the big picture)
+
+Four layers, top to bottom — the boundaries between them are the whole design:
+
+```
+Web UI (TS, in WebKitGTK)  --typed JSON IPC-->  Zig core  --narrow C ABI-->  C seam --> GTK4
+```
+
+1. **Web UI** (`ui/`, TypeScript): widgets + theming. Has **zero** knowledge of GTK or any
+   Linux subsystem. Talks to the core **only** through message-passing IPC.
+2. **Zig core** (`src/core/`, `src/services/`): owns all logic, state, and subsystem I/O. An
+   IPC broker routes events up / commands down; each service module turns one noisy
+   subsystem (Hyprland, PipeWire, D-Bus, sysfs…) into clean reactive state on a channel.
+3. **C seam** (`src/c/`): a thin GObject adapter — GTK app/window lifecycle, layer-shell
+   config, WebKit embed, and message relay. **Plumbing only**; application logic never
+   leaks here. It "barely changes once written."
+4. GTK4 + gtk4-layer-shell + WebKitGTK.
+
+Load-bearing principles (violating these is almost always wrong):
+
+- **IPC, not FFI, is the Zig↔UI boundary.** The UI exchanges JSON envelopes, never calls a
+  Zig function or sees a GObject. This is what lets the UI run in a plain browser against
+  mock fixtures, and lets either half be rewritten independently.
+- **The IPC boundary is fully type-safe.** One schema is the source of truth (leaning: Zig
+  types canonical, generate TypeScript via comptime reflection). A wrong channel/payload
+  must fail to compile in the UI and be rejected at the Zig broker.
+- **Adding a feature = adding a Zig service module + a channel.** It should not touch
+  `src/c/`. Service modules follow the shape documented in `src/services/README.md`.
+- **Threading:** GTK/WebKit calls happen on the GLib main loop; service threads marshal onto
+  it before publishing to the broker.
+
+Each major directory has a `README.md` describing its role (`src/c/`, `src/core/`,
+`src/services/`, `ui/`, `protocols/`) — read those before adding files there. The current
+entry point is still C (`src/c/main.c`); the flip to `src/main.zig` is task M00-T02.
+
+## Planning & conventions live in `Tasks/`
+
+`Tasks/` is the source of truth for *what to build and in what order* — a master plan
+(`Tasks/README.md`) plus milestones `M00`–`M11`, one markdown file per task. **Before
+starting non-trivial work, read the relevant milestone `PLAN.md` and task file**; they carry
+the design decisions, acceptance criteria, and open questions. When you complete a task,
+keep its frontmatter `status` and the milestone `PLAN.md` checkbox in sync (the only two
+places status lives). Task/milestone IDs are zero-padded two digits (`M01-T04`).
+
+## Project-wide directions (settled; don't relitigate)
+
+- **Wayland-only, by design.** No Windows/macOS ever; no X11 now or likely ever — don't add
+  X11 abstractions or fallbacks. Target wlroots-style compositors (Hyprland first).
+- **Static config is YAML** (chosen for readability — not JSON/ZON). JSON is only the IPC
+  wire format.
+- **Lua** is the scripting/extension language; a **plugin system** will allow extending the
+  core without modifying it (mechanism deliberately left open — see milestone `M10`).
+- **Libraries are welcome if good quality** — don't hand-roll what a vetted lib does (e.g.
+  `zig-wayland`, a Zig YAML lib, `ziglua`). Native Zig is the default only when it's actually
+  the better choice; C++ is allowed sparingly when a C++-only lib is the right tool.
