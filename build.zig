@@ -23,18 +23,40 @@ pub fn build(b: *std.Build) void {
     };
     const pkg_str = std.mem.join(b.allocator, " ", &pkgs) catch @panic("OOM");
 
-    // One shell command: compile + link via `zig cc` with pkg-config inline.
+    // Step 1: compile src/main.zig → main.o (no linking; avoids the GCC 16
+    // crt1.o/.sframe issue since build-obj never touches crt).
+    //
+    // Open-question result (M00-T02): `zig build-obj` links cleanly BUT only
+    // when main.zig uses `export fn main() c_int` (a C-exported symbol) rather
+    // than `pub fn main()`.  The latter pulls in Zig's start.zig which emits
+    // its own `_start`, colliding with crt1.o's `_start` supplied by `zig cc`.
+    // The `export fn` form omits start.zig entirely; crt1.o provides `_start`
+    // and calls our Zig-compiled `main`.  Verified: nm main.o shows only `T main`,
+    // no `_start`.
+    const obj_out = b.pathJoin(&.{ b.install_path, "obj", "main.o" });
+    const compile_zig = b.addSystemCommand(&.{
+        "sh", "-c",
+        b.fmt(
+            "mkdir -p {[dir]s} && {[zig]s} build-obj src/main.zig -Isrc/c -femit-bin={[obj]s}",
+            .{ .dir = b.pathJoin(&.{ b.install_path, "obj" }), .zig = zig, .obj = obj_out },
+        ),
+    });
+
+    // Step 2: link main.o + C seam via `zig cc` with pkg-config inline.
+    // src/c/*.c no longer includes main.c (removed); Zig owns main().
     const compile = b.addSystemCommand(&.{
         "sh", "-c",
         b.fmt(
             "mkdir -p {[dir]s}/bin && " ++
                 "{[zig]s} cc -std=c11 -Isrc/c " ++
                 "src/c/*.c " ++
+                "{[obj]s} " ++
                 "$(pkg-config --cflags --libs {[pkgs]s}) " ++
                 "-o {[out]s}",
-            .{ .dir = b.install_path, .zig = zig, .pkgs = pkg_str, .out = out },
+            .{ .dir = b.install_path, .zig = zig, .pkgs = pkg_str, .out = out, .obj = obj_out },
         ),
     });
+    compile.step.dependOn(&compile_zig.step);
     b.getInstallStep().dependOn(&compile.step);
 
     const run_cmd = b.addSystemCommand(&.{out});

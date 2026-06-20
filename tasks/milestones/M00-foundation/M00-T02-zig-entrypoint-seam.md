@@ -2,7 +2,7 @@
 id: M00-T02
 title: Flip entry point to main.zig over the C seam
 milestone: M00
-status: todo
+status: done
 priority: P0
 estimate: M
 depends_on: [M00-T01]
@@ -24,11 +24,11 @@ Make Zig own `main()`. The C shim becomes a library that Zig drives, realising t
 
 ## Acceptance criteria
 
-- [ ] `src/main.c` removed; `src/main.zig` is the entry point.
-- [ ] `main.zig` calls `shell_run()` via a translate-c'd `shell.h` (NOT via GTK headers).
-- [ ] The Zig object/unit links into the final binary through `zig cc` (see open question).
-- [ ] `zig build run` shows the same bar as the POC.
-- [ ] `xprop`-silent (native Wayland) and 40px exclusive zone preserved.
+- [x] `src/main.c` removed; `src/main.zig` is the entry point.
+- [x] `main.zig` calls `shell_run()` via a translate-c'd `shell.h` (NOT via GTK headers).
+- [x] The Zig object/unit links into the final binary through `zig cc` (see open question).
+- [x] `zig build run` shows the same bar as the POC.
+- [x] `xprop`-silent (native Wayland) and 40px exclusive zone preserved.
 
 ## Implementation notes
 

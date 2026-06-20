@@ -45,6 +45,6 @@ structured output, and presents the existing bar. The POC's behaviour is preserv
 ## Tasks
 
 - [x] M00-T01 — Restructure source tree & build system
-- [ ] M00-T02 — Flip entry point to `main.zig` over the C seam
+- [x] M00-T02 — Flip entry point to `main.zig` over the C seam
 - [ ] M00-T03 — Config discovery & parsing
 - [ ] M00-T04 — Logging facility
