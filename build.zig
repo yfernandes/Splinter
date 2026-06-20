@@ -40,4 +40,17 @@ pub fn build(b: *std.Build) void {
     const run_cmd = b.addSystemCommand(&.{out});
     run_cmd.step.dependOn(&compile.step);
     b.step("run", "Run the shell bar").dependOn(&run_cmd.step);
+
+    // Pure-core tests. These import no GTK/C, so they link with Zig's own
+    // toolchain (no libc, no GCC-16 crt1.o) and dodge the .sframe issue above —
+    // no need to route them through `zig cc`. Pure modules register themselves in
+    // src/test_all.zig.
+    const tests = b.addTest(.{
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/test_all.zig"),
+            .target = b.graph.host,
+        }),
+    });
+    const run_tests = b.addRunArtifact(tests);
+    b.step("test", "Run pure-core unit tests").dependOn(&run_tests.step);
 }

@@ -1,0 +1,19 @@
+//! Pure-core test aggregator — the root of `zig build test`.
+//!
+//! Policy: we test the PURE core (parsers, schema codec, state reducers, config
+//! mapping, endianness conversion …), not the glue. The C seam (`src/c/`) and the
+//! GTK / GIO-D-Bus / PipeWire / Wayland callback plumbing are intentionally NOT
+//! tested here — keep logic above the seam so it stays reachable from a pure test.
+//!
+//! As pure modules land, register them so their `test {}` blocks run:
+//!
+//!     test { _ = @import("core/ipc/envelope.zig"); }
+//!     test { _ = @import("services/hyprland/parse.zig"); }
+//!
+//! (`_ = @import(...)` pulls the module's tests into this binary.)
+
+const std = @import("std");
+
+test "scaffold: test step is wired" {
+    try std.testing.expect(true);
+}
