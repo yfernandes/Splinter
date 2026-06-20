@@ -46,6 +46,7 @@ re-deriving GVariant marshalling and signal plumbing.
   policy is Zig.
 - This is the single biggest enabler for M05–M09; budget accordingly and test against a real
   bus (e.g. `busctl`) early.
+- **Library Evaluation Note:** Native Zig D-Bus libraries like **`goose`** (by `luxluth`) were evaluated. `goose` compiles client code from XML introspection files. However, wrapping **GIO / GDBus** via the C seam remains the architecture of choice to natively share the GLib/GTK main loop and avoid cross-thread dispatching/sync complexity.
 
 ## Open questions
 

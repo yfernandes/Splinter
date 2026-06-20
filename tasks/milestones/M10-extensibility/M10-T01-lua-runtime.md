@@ -26,6 +26,7 @@ register commands — all without recompiling the daemon.
 
 - [ ] A vetted Lua binding is integrated (evaluate `ziglua`/`zlua` or binding `liblua` via
       `cImport`); choice and rationale recorded.
+      * **Choice/Rationale:** **`ziglua`** (by `natecraddock`) is the selected library. It provides a robust, safe wrapper for the Lua C API, compiles from source directly via the Zig package manager, and supports multiple Lua versions (including LuaJIT and standard Lua). This resolves the C linkage and cross-compilation concerns natively.
 - [ ] A Lua runtime is created at startup; user scripts are discovered (e.g.
       `$XDG_CONFIG_HOME/zig-shell/scripts/` or per config).
 - [ ] Lua API onto the bus: `subscribe(channel, fn)`, `publish(channel, payload)`,

@@ -60,6 +60,7 @@ that doesn't typecheck cannot be sent from either side.
   neutral IDL → generate both; (c) a TS source → generate Zig. Lean (a) — the core is the
   authority and Zig comptime can walk types — but confirm the reflection ergonomics are
   tolerable before committing.
+  * **Research Findings:** Automated binding tools like **`zbind`** (by `nelipuu`) exist to generate TS types, but they are designed to bridge function-call FFI or Wasm memory. Since this project utilizes a JSON-over-IPC transport (not direct FFI), a custom Zig codegen tool (using `@typeInfo` compile-time reflection to output `.ts` interfaces directly) is the most standard and clean approach (Option a). It keeps Zig as the source of truth, requires no extra dependencies, and integrates seamlessly into `zig build`.
 - Whether to also emit JSON Schema for runtime validation / third-party plugins (M10).
 
 ## References

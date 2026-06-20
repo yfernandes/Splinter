@@ -39,6 +39,7 @@ connect/disconnect — published on the bus.
 - Secrets/auth (PSK entry) may trigger a PolicyKit/secret-agent flow; for v1, support
   passing the PSK in the connect command and document that enterprise/8021x is out of scope.
 - Decode `Ssid` `ay` as bytes → UTF-8 (may contain non-printable; handle gracefully).
+- **Library Evaluation Note:** No standalone network/WiFi libraries are required. NetworkManager is controlled via the `org.freedesktop.NetworkManager` D-Bus API, which will be consumed using the shared D-Bus helper ([M04-T01](file:///home/yago/projects/experiments/zig-shell/tasks/milestones/M04-system-state/M04-T01-dbus-helper.md)). Direct C linking to GNOME's `libnm` was evaluated but rejected due to high GObject complexity, making D-Bus the cleaner path.
 
 ## Open questions
 

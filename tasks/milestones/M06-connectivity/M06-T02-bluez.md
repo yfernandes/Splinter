@@ -38,6 +38,7 @@ power/discovery/connect/pair controls, on the bus.
   ObjectManager helpers.
 - Pairing prompts (PIN/passkey) are handled by the system agent; we just call `Pair()` and
   reflect the resulting `Paired`/`Connected` state.
+- **Library Evaluation Note:** No standalone Bluetooth libraries are required. Linux Bluetooth is controlled via the `org.bluez` D-Bus API, which will be consumed using the shared D-Bus helper ([M04-T01](file:///home/yago/projects/experiments/zig-shell/tasks/milestones/M04-system-state/M04-T01-dbus-helper.md)). Standard low-level HCI C APIs (`bluetooth/bluetooth.h`, etc.) were evaluated but rejected as too complex, confirming D-Bus calls as the industry-standard way to manage devices.
 
 ## Open questions
 

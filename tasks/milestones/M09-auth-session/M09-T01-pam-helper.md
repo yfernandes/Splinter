@@ -39,6 +39,7 @@ pipes. This is what M08-T02's lock screen calls to unlock.
 - Run the child's pipe fds as GLib IO watches on the main loop so the parent stays async.
 - Treat this as security-critical: minimal surface, no dynamic eval, explicit zeroing of
   secret buffers. Schedule a security review (the repo has a `/security-review` command).
+- **Library Evaluation Note:** Evaluated **`zig-pam`** (by `AshAmetrine`) as a minimal wrapper around standard Linux `libpam` C calls. It provides typed flags and conversation helpers. Since the helper process is tiny and fork-per-attempt is preferred, linking standard C `libpam` directly via `@cImport` or using `zig-pam` are both viable choices.
 
 ## Open questions
 

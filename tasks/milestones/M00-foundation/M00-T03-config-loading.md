@@ -51,6 +51,11 @@ JSON or ZON — for readability.**
 
 - Which Zig YAML library — confirm a well-maintained one with good error messages, or
   vendor/wrap a C YAML lib (`libyaml`) via `cImport` if the Zig options are weak.
+  * **Research Findings:** Evaluated candidates:
+    * **`ymlz`** (by `pwbh`): Best candidate for configuration parsing as it supports compile-time reflection to parse YAML straight into Zig structs.
+    * **`yaml.zig`** (by `inge4pres`): Strict YAML 1.2.2 spec compliance, heavily tested.
+    * **`zig-yaml`** (by `kubkon`): Available on Context7 (`/kubkon/zig-yaml`) but still in active development.
+  * **Verdict:** Prefer `ymlz` for reflection-based struct deserialization. Fall back to C `libyaml` via `@cImport` if native spec support proves insufficient.
 - How YAML static config and Lua programmatic config (M10) coexist: does Lua *supersede*
   YAML, *layer on top of* it, or stay strictly for scripting? Decide when M10 is designed.
 

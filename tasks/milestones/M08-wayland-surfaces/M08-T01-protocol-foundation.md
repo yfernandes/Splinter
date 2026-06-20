@@ -50,6 +50,7 @@ connection: wayland-scanner code generation in the build, and a registry listene
   glue; it would replace much of the `src/c/` binding layer with native Zig. Vet it as the
   first step of this task; fall back to the C `wayland-scanner` path only if it's not solid.
   Record the verdict here.
+  * **Verdict:** Highly recommended. **`zig-wayland`** (by `ifreund`) is the de-facto standard Wayland library in the Zig community. It includes an XML protocol scanner that compiles dynamically with the Zig build system. It is robust, well-maintained by the author of the River window manager, and perfect for binding extra protocols on top of GDK's display connection. We should proceed with using `zig-wayland`.
 
 ## References
 

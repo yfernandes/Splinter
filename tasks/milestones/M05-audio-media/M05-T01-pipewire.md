@@ -44,6 +44,7 @@ them.
 - See research §3 for the init sketch and the cube-root rationale.
 - Per-app stream volume (`Stream/Output/Audio`) is a nice-to-have; gate behind a flag if it
   complicates v1.
+- **Library Evaluation Note:** Native Zig PipeWire wrappers like **`zig-pipewire-stream`** (by `evaleek`) only support audio stream playback/capture. Direct C API integration linking `libpipewire-0.3` via `@cImport` remains the only viable path to query nodes and parse complex SPA Pod configurations.
 
 ## Open questions
 
