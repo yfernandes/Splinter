@@ -2,7 +2,7 @@
 id: M01-T04
 title: Typed schema registry & TypeScript codegen
 milestone: M01
-status: todo
+status: done
 priority: P0
 estimate: L
 depends_on: [M01-T01]
@@ -27,19 +27,19 @@ that doesn't typecheck cannot be sent from either side.
 
 ## Acceptance criteria
 
-- [ ] One **source of truth** for the schema: each channel/command declared once with its
+- [x] One **source of truth** for the schema: each channel/command declared once with its
       direction (event ↑ / command ↓ + reply) and payload type. (See open question on where
       it lives.)
-- [ ] A generator emits `.d.ts`/`.ts` with: a channel→payload map, a command→(args, reply)
+- [x] A generator emits `.d.ts`/`.ts` with: a channel→payload map, a command→(args, reply)
       map, and the typed envelope — consumed by the M01-T05 client so `subscribe`/`command`
       are statically checked.
-- [ ] The **Zig** side uses the same definitions to (de)serialise and to reject unknown or
+- [x] The **Zig** side uses the same definitions to (de)serialise and to reject unknown or
       mistyped channels/payloads at the broker boundary.
-- [ ] Generation runs in `zig build` (e.g. `zig build ipc-types`); output lands where the UI
+- [x] Generation runs in `zig build` (e.g. `zig build ipc-types`); output lands where the UI
       imports it.
-- [ ] A service module adding a channel declares its payload type in **one** place and gets
+- [x] A service module adding a channel declares its payload type in **one** place and gets
       both Zig validation and TS types — no hand-written duplication.
-- [ ] CI/check: generated TS is verified in-sync with the source (drift fails the build).
+- [x] CI/check: generated TS is verified in-sync with the source (drift fails the build).
 
 ## Implementation notes
 

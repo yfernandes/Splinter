@@ -1,11 +1,14 @@
 const std = @import("std");
 const envelope = @import("envelope.zig");
+const schema = @import("schema.zig");
 
 pub const Envelope = envelope.Envelope;
 pub const ErrorPayload = envelope.ErrorPayload;
 
 pub const BrokerError = error{
     InvalidChannel,
+    UnknownChannel,
+    InvalidPayload,
     MissingChannel,
     MissingCorrelationId,
     UnsupportedMessageType,
@@ -18,6 +21,7 @@ pub const Outbound = struct {
 
 pub const Handler = struct {
     context: *anyopaque,
+    /// Reply tree must be heap-allocated via the passed allocator; broker frees it after serialization.
     call: *const fn (context: *anyopaque, allocator: std.mem.Allocator, payload: std.json.Value) anyerror!std.json.Value,
 };
 
@@ -70,6 +74,7 @@ pub const Broker = struct {
 
     pub fn publish(self: *Broker, channel: []const u8, payload: std.json.Value) !void {
         if (!envelope.isValidChannel(channel) or isPrefixSubscription(channel)) return error.InvalidChannel;
+        try schema.validateEventPayload(self.allocator, channel, payload);
 
         try self.rememberLastValue(channel, payload);
 
@@ -93,6 +98,11 @@ pub const Broker = struct {
 
     pub fn subscribe(self: *Broker, client_id: []const u8, channel: []const u8) !void {
         if (!envelope.isValidChannel(channel)) return error.InvalidChannel;
+        if (isPrefixSubscription(channel)) {
+            if (!schema.isKnownPrefixSubscription(channel)) return error.UnknownChannel;
+        } else if (!schema.isEventChannel(channel)) {
+            return error.UnknownChannel;
+        }
 
         for (self.subscriptions.items) |sub| {
             if (std.mem.eql(u8, sub.client_id, client_id) and std.mem.eql(u8, sub.channel, channel)) {
@@ -132,6 +142,7 @@ pub const Broker = struct {
 
     pub fn registerCommand(self: *Broker, channel: []const u8, handler: Handler) !void {
         if (!envelope.isValidChannel(channel) or isPrefixSubscription(channel)) return error.InvalidChannel;
+        if (!schema.isCommandChannel(channel)) return error.UnknownChannel;
 
         for (self.commands.items) |*cmd| {
             if (std.mem.eql(u8, cmd.channel, channel)) {
@@ -166,13 +177,31 @@ pub const Broker = struct {
         const channel = msg.channel orelse return error.MissingChannel;
         const id = msg.id orelse return error.MissingCorrelationId;
 
+        schema.validateCommandPayload(self.allocator, channel, msg.payload) catch |err| switch (err) {
+            error.UnknownCommand => {
+                try self.enqueueError(client_id, id, channel, .unknown_command, "unknown command");
+                return;
+            },
+            error.InvalidPayload => {
+                try self.enqueueError(client_id, id, channel, .invalid_payload, "invalid command payload");
+                return;
+            },
+            else => return err,
+        };
+
         const handler = self.findCommand(channel) orelse {
-            try self.enqueueError(client_id, id, channel, .unknown_command, "unknown command");
+            try self.enqueueError(client_id, id, channel, .handler_not_registered, "command handler not registered");
             return;
         };
 
         const response = handler.call(handler.context, self.allocator, msg.payload) catch |err| {
             try self.enqueueError(client_id, id, channel, .internal, @errorName(err));
+            return;
+        };
+        defer deinitJsonValue(self.allocator, response);
+
+        schema.validateReplyPayload(self.allocator, channel, response) catch |err| {
+            try self.enqueueError(client_id, id, channel, .invalid_payload, @errorName(err));
             return;
         };
 
@@ -278,16 +307,70 @@ fn stringifyValue(allocator: std.mem.Allocator, value: std.json.Value) ![]u8 {
     return out.toOwnedSlice();
 }
 
+fn deinitJsonValue(allocator: std.mem.Allocator, value: std.json.Value) void {
+    switch (value) {
+        .number_string, .string => |owned| allocator.free(owned),
+        .array => |array_value| {
+            var array = array_value;
+            for (array.items) |item| deinitJsonValue(allocator, item);
+            array.deinit();
+        },
+        .object => |object_value| {
+            var object = object_value;
+            var it = object.iterator();
+            while (it.next()) |entry| {
+                allocator.free(entry.key_ptr.*);
+                deinitJsonValue(allocator, entry.value_ptr.*);
+            }
+            object.deinit(allocator);
+        },
+        else => {},
+    }
+}
+
 fn boolValue(value: bool) std.json.Value {
     return .{ .bool = value };
 }
 
-fn integerValue(value: i64) std.json.Value {
-    return .{ .integer = value };
+fn ownedStringValue(allocator: std.mem.Allocator, value: []const u8) !std.json.Value {
+    return .{ .string = try allocator.dupe(u8, value) };
+}
+
+fn putOwned(object: *std.json.ObjectMap, allocator: std.mem.Allocator, key: []const u8, value: std.json.Value) !void {
+    errdefer deinitJsonValue(allocator, value);
+    const owned_key = try allocator.dupe(u8, key);
+    errdefer allocator.free(owned_key);
+    try object.put(allocator, owned_key, value);
 }
 
 fn stringField(value: std.json.Value, field: []const u8) []const u8 {
     return value.object.get(field).?.string;
+}
+
+fn boolField(value: std.json.Value, field: []const u8) bool {
+    return value.object.get(field).?.bool;
+}
+
+fn workspaceValue(allocator: std.mem.Allocator, id: i64, name: []const u8, monitor: []const u8, active: bool) !std.json.Value {
+    var object: std.json.ObjectMap = .empty;
+    errdefer deinitJsonValue(allocator, .{ .object = object });
+    try putOwned(&object, allocator, "id", .{ .integer = id });
+    try putOwned(&object, allocator, "name", try ownedStringValue(allocator, name));
+    try putOwned(&object, allocator, "monitor", try ownedStringValue(allocator, monitor));
+    try putOwned(&object, allocator, "active", .{ .bool = active });
+    return .{ .object = object };
+}
+
+fn audioSinkValue(allocator: std.mem.Allocator, volume: i64, muted: bool) !std.json.Value {
+    var object: std.json.ObjectMap = .empty;
+    errdefer deinitJsonValue(allocator, .{ .object = object });
+    try putOwned(&object, allocator, "volume", .{ .integer = volume });
+    try putOwned(&object, allocator, "muted", .{ .bool = muted });
+    return .{ .object = object };
+}
+
+fn deinitObjectValue(allocator: std.mem.Allocator, value: std.json.Value) void {
+    deinitJsonValue(allocator, value);
 }
 
 fn parseOutbound(item: Outbound) !std.json.Parsed(Envelope) {
@@ -311,7 +394,10 @@ test "publish queues events for exact and prefix subscribers" {
     try broker.subscribe("ui-b", "hyprland.*");
     try broker.subscribe("ui-c", "audio.*");
 
-    try broker.publish("hyprland.workspaces", integerValue(3));
+    const payload = try workspaceValue(std.testing.allocator, 3, "3", "DP-1", true);
+    defer deinitObjectValue(std.testing.allocator, payload);
+
+    try broker.publish("hyprland.workspaces", payload);
 
     const first = broker.drainOne().?;
     defer {
@@ -322,7 +408,7 @@ test "publish queues events for exact and prefix subscribers" {
     defer first_msg.deinit();
     try std.testing.expectEqualStrings("ui-a", first.client_id.?);
     try std.testing.expectEqual(.event, first_msg.value.type);
-    try std.testing.expectEqual(@as(i64, 3), first_msg.value.payload.integer);
+    try std.testing.expectEqual(@as(i64, 3), first_msg.value.payload.object.get("id").?.integer);
 
     const second = broker.drainOne().?;
     defer {
@@ -333,7 +419,7 @@ test "publish queues events for exact and prefix subscribers" {
     defer second_msg.deinit();
     try std.testing.expectEqualStrings("ui-b", second.client_id.?);
     try std.testing.expectEqual(.event, second_msg.value.type);
-    try std.testing.expectEqual(@as(i64, 3), second_msg.value.payload.integer);
+    try std.testing.expectEqual(@as(i64, 3), second_msg.value.payload.object.get("id").?.integer);
 
     try std.testing.expect(broker.drainOne() == null);
 }
@@ -342,7 +428,10 @@ test "subscribe replays cached last value only to new subscriber" {
     var broker = Broker.init(std.testing.allocator);
     defer broker.deinit();
 
-    try broker.publish("audio.sink.default", boolValue(true));
+    const payload = try audioSinkValue(std.testing.allocator, 72, true);
+    defer deinitObjectValue(std.testing.allocator, payload);
+
+    try broker.publish("audio.sink.default", payload);
     try broker.subscribe("ui-a", "audio.*");
 
     const replay = broker.drainOne().?;
@@ -355,7 +444,8 @@ test "subscribe replays cached last value only to new subscriber" {
 
     try std.testing.expectEqualStrings("ui-a", replay.client_id.?);
     try std.testing.expectEqualStrings("audio.sink.default", msg.value.channel.?);
-    try std.testing.expectEqual(true, msg.value.payload.bool);
+    try std.testing.expectEqual(@as(i64, 72), msg.value.payload.object.get("volume").?.integer);
+    try std.testing.expectEqual(true, msg.value.payload.object.get("muted").?.bool);
     try std.testing.expect(broker.drainOne() == null);
 }
 
@@ -364,10 +454,13 @@ const EchoContext = struct {
 };
 
 fn echoCommand(context: *anyopaque, allocator: std.mem.Allocator, payload: std.json.Value) anyerror!std.json.Value {
-    _ = allocator;
     const ctx: *EchoContext = @ptrCast(@alignCast(context));
     if (ctx.fail) return error.CommandFailed;
-    return .{ .string = stringField(payload, "name") };
+
+    var object: std.json.ObjectMap = .empty;
+    errdefer deinitJsonValue(allocator, .{ .object = object });
+    try putOwned(&object, allocator, "focused", boolValue(std.mem.eql(u8, stringField(payload, "target"), "term")));
+    return .{ .object = object };
 }
 
 test "command handlers emit correlated replies" {
@@ -382,7 +475,7 @@ test "command handlers emit correlated replies" {
 
     const inbound = try Envelope.parse(
         std.testing.allocator,
-        "{\"v\":1,\"type\":\"command\",\"id\":\"cmd-1\",\"channel\":\"hyprland.focus\",\"payload\":{\"name\":\"term\"}}",
+        "{\"v\":1,\"type\":\"command\",\"id\":\"cmd-1\",\"channel\":\"hyprland.focus\",\"payload\":{\"target\":\"term\"}}",
     );
     defer inbound.deinit();
 
@@ -400,7 +493,7 @@ test "command handlers emit correlated replies" {
     try std.testing.expectEqual(.reply, msg.value.type);
     try std.testing.expectEqualStrings("cmd-1", msg.value.id.?);
     try std.testing.expectEqualStrings("hyprland.focus", msg.value.channel.?);
-    try std.testing.expectEqualStrings("term", msg.value.payload.string);
+    try std.testing.expectEqual(true, boolField(msg.value.payload, "focused"));
 }
 
 test "handler failures emit correlated error envelopes" {
@@ -415,7 +508,7 @@ test "handler failures emit correlated error envelopes" {
 
     const inbound = try Envelope.parse(
         std.testing.allocator,
-        "{\"v\":1,\"type\":\"command\",\"id\":\"cmd-2\",\"channel\":\"hyprland.focus\",\"payload\":{\"name\":\"term\"}}",
+        "{\"v\":1,\"type\":\"command\",\"id\":\"cmd-2\",\"channel\":\"hyprland.focus\",\"payload\":{\"target\":\"term\"}}",
     );
     defer inbound.deinit();
 
@@ -433,4 +526,59 @@ test "handler failures emit correlated error envelopes" {
     try std.testing.expectEqualStrings("cmd-2", msg.value.id.?);
     try std.testing.expectEqualStrings("internal", stringField(msg.value.payload, "code"));
     try std.testing.expectEqualStrings("CommandFailed", stringField(msg.value.payload, "message"));
+}
+
+test "broker rejects unknown event channels and invalid payloads" {
+    var broker = Broker.init(std.testing.allocator);
+    defer broker.deinit();
+
+    try std.testing.expectError(error.UnknownChannel, broker.publish("hyprland.unknown", .{ .object = .empty }));
+    try std.testing.expectError(error.InvalidPayload, broker.publish("hyprland.workspaces", .{ .object = .empty }));
+}
+
+test "invalid command payload emits a correlated schema error before handler dispatch" {
+    var broker = Broker.init(std.testing.allocator);
+    defer broker.deinit();
+
+    var ctx: EchoContext = .{};
+    try broker.registerCommand("hyprland.focus", .{
+        .context = &ctx,
+        .call = echoCommand,
+    });
+
+    const inbound = try Envelope.parse(
+        std.testing.allocator,
+        "{\"v\":1,\"type\":\"command\",\"id\":\"cmd-3\",\"channel\":\"hyprland.focus\",\"payload\":{\"name\":\"term\"}}",
+    );
+    defer inbound.deinit();
+
+    try broker.handle("ui-a", inbound.value);
+
+    const err = broker.drainOne().?;
+    defer {
+        std.testing.allocator.free(err.client_id.?);
+        std.testing.allocator.free(err.bytes);
+    }
+    const msg = try parseOutbound(err);
+    defer msg.deinit();
+
+    try std.testing.expectEqual(.@"error", msg.value.type);
+    try std.testing.expectEqualStrings("cmd-3", msg.value.id.?);
+    try std.testing.expectEqualStrings("invalid_payload", stringField(msg.value.payload, "code"));
+}
+
+fn stringReplyCommand(context: *anyopaque, allocator: std.mem.Allocator, payload: std.json.Value) anyerror!std.json.Value {
+    _ = context;
+    _ = payload;
+
+    var object: std.json.ObjectMap = .empty;
+    errdefer deinitJsonValue(allocator, .{ .object = object });
+    try putOwned(&object, allocator, "focused", boolValue(true));
+    try putOwned(&object, allocator, "note", try ownedStringValue(allocator, "owned string"));
+    return .{ .object = object };
+}
+
+test "handler-owned reply trees free strings and object keys" {
+    const object = try stringReplyCommand(undefined, std.testing.allocator, .null);
+    deinitJsonValue(std.testing.allocator, object);
 }

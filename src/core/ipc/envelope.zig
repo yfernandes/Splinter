@@ -23,6 +23,7 @@ pub const ErrorCode = enum {
     unsupported_version,
     unknown_channel,
     unknown_command,
+    handler_not_registered,
     invalid_payload,
     internal,
 };

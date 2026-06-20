@@ -21,6 +21,7 @@ test "scaffold: test step is wired" {
 test {
     _ = @import("core/ipc/broker.zig");
     _ = @import("core/ipc/envelope.zig");
+    _ = @import("core/ipc/schema.zig");
     _ = @import("core/config/tests.zig");
     _ = @import("core/log/log.zig");
 }

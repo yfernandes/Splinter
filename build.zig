@@ -14,6 +14,7 @@ pub fn build(b: *std.Build) void {
     const zig = b.graph.zig_exe;
     const out = b.pathJoin(&.{ b.install_path, "bin", "zig-shell" });
     const yaml_dep = b.dependency("zig_yaml", .{});
+    const generated_ipc_types = "ui/lib/ipc-types.ts";
 
     // System libraries resolved via pkg-config.  Append here as milestones land,
     // e.g. "libpipewire-0.3", "gio-2.0", "wayland-client", "lua-5.4".
@@ -67,6 +68,14 @@ pub fn build(b: *std.Build) void {
     compile.step.dependOn(&compile_zig.step);
     b.getInstallStep().dependOn(&compile.step);
 
+    const ipc_types = addIpcCodegenCommand(b, zig, generated_ipc_types, false);
+    b.step("ipc-types", "Generate TypeScript IPC types from the Zig schema").dependOn(&ipc_types.step);
+    b.getInstallStep().dependOn(&ipc_types.step);
+
+    const check_ipc_types = addIpcCodegenCommand(b, zig, generated_ipc_types, true);
+    check_ipc_types.step.dependOn(&ipc_types.step);
+    b.step("check-ipc-types", "Verify generated TypeScript IPC types are in sync").dependOn(&check_ipc_types.step);
+
     const run_cmd = b.addSystemCommand(&.{out});
     run_cmd.step.dependOn(&compile.step);
     b.step("run", "Run the shell bar").dependOn(&run_cmd.step);
@@ -83,5 +92,30 @@ pub fn build(b: *std.Build) void {
     });
     tests.root_module.addImport("yaml", yaml_dep.module("yaml"));
     const run_tests = b.addRunArtifact(tests);
+    run_tests.step.dependOn(&check_ipc_types.step);
     b.step("test", "Run pure-core unit tests").dependOn(&run_tests.step);
+}
+
+fn addIpcCodegenCommand(
+    b: *std.Build,
+    zig: []const u8,
+    generated_ipc_types: []const u8,
+    check: bool,
+) *std.Build.Step.Run {
+    var argv: std.ArrayList([]const u8) = .empty;
+    argv.appendSlice(b.allocator, &.{
+        zig,
+        "run",
+        "--dep",
+        "schema",
+        "--dep",
+        "envelope",
+        "-Mroot=src/tools/ipc_codegen.zig",
+        "-Mschema=src/core/ipc/schema.zig",
+        "-Menvelope=src/core/ipc/envelope.zig",
+        "--",
+    }) catch @panic("OOM");
+    if (check) argv.append(b.allocator, "--check") catch @panic("OOM");
+    argv.append(b.allocator, generated_ipc_types) catch @panic("OOM");
+    return b.addSystemCommand(argv.items);
 }
