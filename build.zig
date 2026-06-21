@@ -15,6 +15,7 @@ pub fn build(b: *std.Build) void {
     const out = b.pathJoin(&.{ b.install_path, "bin", "zig-shell" });
     const yaml_dep = b.dependency("zig_yaml", .{});
     const generated_ipc_types = "ui/lib/ipc-types.ts";
+    const dev = b.option(bool, "dev", "Enable dev mode: WebKit devtools + file-watcher auto-reload") orelse false;
 
     // System libraries resolved via pkg-config.  Append here as milestones land,
     // e.g. "libpipewire-0.3", "gio-2.0", "wayland-client", "lua-5.4".
@@ -53,16 +54,17 @@ pub fn build(b: *std.Build) void {
 
     // Step 2: link main.o + C seam via `zig cc` with pkg-config inline.
     // src/c/*.c no longer includes main.c (removed); Zig owns main().
+    const dev_flag = if (dev) "-DZIG_SHELL_DEV=1" else "";
     const compile = b.addSystemCommand(&.{
         "sh", "-c",
         b.fmt(
             "mkdir -p {[dir]s}/bin && " ++
-                "{[zig]s} cc -std=c11 -Isrc/c " ++
+                "{[zig]s} cc -std=c11 -Isrc/c {[dev]s} " ++
                 "src/c/*.c " ++
                 "{[obj]s} " ++
                 "$(pkg-config --cflags --libs {[pkgs]s}) " ++
                 "-o {[out]s}",
-            .{ .dir = b.install_path, .zig = zig, .pkgs = pkg_str, .out = out, .obj = obj_out },
+            .{ .dir = b.install_path, .zig = zig, .pkgs = pkg_str, .out = out, .obj = obj_out, .dev = dev_flag },
         ),
     });
     compile.step.dependOn(&compile_zig.step);
@@ -77,6 +79,7 @@ pub fn build(b: *std.Build) void {
     b.step("check-ipc-types", "Verify generated TypeScript IPC types are in sync").dependOn(&check_ipc_types.step);
 
     const run_cmd = b.addSystemCommand(&.{out});
+    if (dev) run_cmd.setEnvironmentVariable("ZIG_SHELL_DEV", "1");
     run_cmd.step.dependOn(&compile.step);
     b.step("run", "Run the shell bar").dependOn(&run_cmd.step);
 

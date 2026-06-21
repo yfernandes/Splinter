@@ -14,6 +14,10 @@ void shell_post_to_webview(const char *json);
 // Set the bundle root path before shell_run(). Called from Zig after config loads.
 void shell_set_bundle_root(const char *path);
 
+// Schedule a WebView reload on the GLib main loop. Thread-safe; may be called
+// from any thread (e.g. the dev file-watcher thread).
+void shell_schedule_reload(void);
+
 // Implemented by Zig. C/GLib log forwarding calls this narrow ABI instead of
 // exposing GTK/GLib headers to Zig.
 void zig_shell_log_from_c(int level, const char *scope, const char *message);

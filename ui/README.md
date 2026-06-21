@@ -25,10 +25,48 @@ own project. The reference bundle here is a working example you can fork or igno
 
 ## Dev loops
 
-- **In-shell:** the reference bundle is served via a custom `app://` scheme (`M02-T01`);
-  reload without restarting the daemon (`M02-T02`).
-- **Browser:** `ipc-client.ts` falls back to **mock mode** (loads `fixtures/`) when no
-  core transport is present — shell authors can develop their UI with no compositor running.
+Two first-class workflows — choose the one that fits your task.
+
+### Loop A — In-shell (integration, compositor required)
+
+Run with dev mode enabled:
+
+```sh
+zig build run -Ddev=true
+```
+
+What this does:
+- Enables the **WebKit Web Inspector** (right-click → Inspect Element for DOM / JS debugging).
+- Starts an **inotify file-watcher** on the bundle directory. Any file change triggers an
+  automatic WebView reload (~300 ms debounce). Edit your TS/CSS/HTML, save, and the bar
+  updates without restarting the daemon.
+
+You can also activate dev mode on a production build at runtime:
+```sh
+ZIG_SHELL_DEV=1 ./zig-out/bin/zig-shell
+```
+(This skips the `-DZIG_SHELL_DEV` devtools flag but still starts the watcher. Build with
+`-Ddev=true` to also get the inspector context menu.)
+
+### Loop B — Browser (pure UI, no compositor needed)
+
+`ipc-client.ts` auto-detects the absence of the WebKit transport and switches to **mock
+mode**, loading fixture data from `fixtures/index.ts`.
+
+Serve any bundle over HTTP:
+
+```sh
+cd ui && npm run dev          # python3 -m http.server 8080
+# then open http://localhost:8080 in any browser
+```
+
+Or from any bundle directory:
+```sh
+python3 -m http.server 8080
+```
+
+In the browser the IPC client uses `fixtures/` payloads for all channels. No daemon, no
+compositor. Ideal for iterating on layout, styles, and widget logic in isolation.
 
 ## Type-check
 

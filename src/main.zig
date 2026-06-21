@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 // Import only the public, translate-c-safe seam. Internal C headers such as
 // ipc.h/log.h may include GTK/GLib/WebKit types and must stay C-only.
 const seam = @cImport({
@@ -7,6 +8,7 @@ const seam = @cImport({
 const ipc = @import("core/ipc/broker.zig");
 const config = @import("core/config/config.zig");
 const logger = @import("core/log/log.zig");
+const dev_watcher = @import("services/dev/watcher.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
 comptime {
     _ = @import("core/assets/resolver.zig");
@@ -46,6 +48,11 @@ export fn main() c_int {
     seam.shell_set_bundle_root(ui_path_z.ptr);
     log.debug("bundle root: {s}", .{cfg.ui_path});
 
+    // Dev mode: start a bundle file-watcher that reloads the WebView on change.
+    // Activated at runtime so release builds can still be used in dev mode if needed.
+    var watcher: ?dev_watcher.Watcher = startDevWatcher(cfg.ui_path);
+    defer if (watcher) |*w| w.stop();
+
     seam.shell_run();
     return 0;
 }
@@ -82,6 +89,15 @@ fn drainIpcOutbound() void {
 
         seam.shell_post_to_webview(json_z.ptr);
     }
+}
+
+fn startDevWatcher(bundle_root: []const u8) ?dev_watcher.Watcher {
+    if (comptime !builtin.link_libc) return null;
+    if (std.c.getenv("ZIG_SHELL_DEV") == null) return null;
+    return dev_watcher.Watcher.start(std.heap.page_allocator, bundle_root) catch |err| {
+        log.warn("dev watcher failed to start: {s}", .{@errorName(err)});
+        return null;
+    };
 }
 
 fn configuredLogLevel(level: config.LogLevel) std.log.Level {

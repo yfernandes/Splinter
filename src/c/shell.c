@@ -42,6 +42,13 @@ static void on_activate(GtkApplication *app, gpointer data) {
     GtkWidget *wv_widget = webkit_web_view_new();
     gtk_widget_set_size_request(wv_widget, 1, 40);
     WebKitWebView *wv = WEBKIT_WEB_VIEW(wv_widget);
+
+#ifdef ZIG_SHELL_DEV
+    WebKitSettings *settings = webkit_web_view_get_settings(wv);
+    webkit_settings_set_enable_developer_extras(settings, TRUE);
+    g_info("dev mode: WebKit developer extras enabled (right-click → Inspect Element)");
+#endif
+
     shell_ipc_install(wv);
     webkit_web_view_load_uri(wv, "app://local/index.html");
 

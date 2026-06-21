@@ -78,6 +78,17 @@ void shell_post_to_webview(const char *json) {
     g_variant_unref(arguments);
 }
 
+static gboolean idle_reload(gpointer data) {
+    (void)data;
+    if (shell_webview != NULL)
+        webkit_web_view_reload(shell_webview);
+    return G_SOURCE_REMOVE;
+}
+
+void shell_schedule_reload(void) {
+    g_idle_add(idle_reload, NULL);
+}
+
 void shell_ipc_install(WebKitWebView *webview) {
     shell_webview = webview;
 

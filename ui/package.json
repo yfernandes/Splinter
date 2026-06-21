@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dev": "python3 -m http.server 8080"
   },
   "devDependencies": {
     "typescript": "^6.0.3"

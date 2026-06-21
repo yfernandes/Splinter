@@ -51,6 +51,6 @@ the end-user shell.
 ## Tasks
 
 - [x] M02-T01 — Asset delivery via custom URI scheme
-- [ ] M02-T02 — Hot reload & browser-dev workflow
+- [x] M02-T02 — Hot reload & browser-dev workflow
 - [ ] M02-T03 — Reference bundle skeleton & SDK developer guide
 - [ ] M02-T04 — Output manager & configurable surface roles

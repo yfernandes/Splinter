@@ -2,7 +2,7 @@
 id: M02-T02
 title: Hot reload & browser-dev workflow
 milestone: M02
-status: todo
+status: done
 priority: P1
 estimate: M
 depends_on: [M02-T01, M01-T05]
@@ -26,12 +26,12 @@ UI work needs no compositor or daemon at all.
 
 ## Acceptance criteria
 
-- [ ] In-shell reload: a dev affordance (file watch on the bundle dir, or a `reload` command
+- [x] In-shell reload: a dev affordance (file watch on the bundle dir, or a `reload` command
       on the bus, or WebKit devtools reload) refreshes the WebView on change.
-- [ ] WebKit Web Inspector is enabled in a dev/debug build for DOM/JS debugging.
-- [ ] Browser-dev: a documented way to serve any bundle over plain HTTP, with the M01 client
+- [x] WebKit Web Inspector is enabled in a dev/debug build for DOM/JS debugging.
+- [x] Browser-dev: a documented way to serve any bundle over plain HTTP, with the M01 client
       falling back to mock mode (fixtures) when no core transport exists.
-- [ ] SDK documentation covers both dev loops for shell authors.
+- [x] SDK documentation covers both dev loops for shell authors.
 
 ## Implementation notes
 
