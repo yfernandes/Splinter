@@ -213,6 +213,22 @@ static void on_activate(GtkApplication *app, gpointer data) {
     shell_output_manager_init();
 }
 
+typedef struct { shell_idle_fn fn; void *ctx; } IdleData;
+
+static gboolean idle_dispatch(gpointer data) {
+    IdleData *d = data;
+    d->fn(d->ctx);
+    g_free(d);
+    return G_SOURCE_REMOVE;
+}
+
+void shell_schedule_idle(shell_idle_fn fn, void *ctx) {
+    IdleData *d = g_new(IdleData, 1);
+    d->fn = fn;
+    d->ctx = ctx;
+    g_idle_add(idle_dispatch, d);
+}
+
 void shell_run(void) {
     shell_log_install();
 

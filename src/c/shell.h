@@ -61,6 +61,12 @@ void shell_destroy_surface(void *handle);
 // Must be called from on_activate (GLib main thread, after GDK is initialised).
 void shell_output_manager_init(void);
 
+// Schedule fn(ctx) on the GLib main loop from any thread (thread-safe).
+// Returns immediately; fn is invoked on the main loop when the loop is idle.
+// Used by service-module background threads to marshal work onto the main thread.
+typedef void (*shell_idle_fn)(void *ctx);
+void shell_schedule_idle(shell_idle_fn fn, void *ctx);
+
 // Implemented by Zig. C/GLib log forwarding calls this narrow ABI instead of
 // exposing GTK/GLib headers to Zig.
 void zig_shell_log_from_c(int level, const char *scope, const char *message);

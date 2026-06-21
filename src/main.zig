@@ -10,6 +10,7 @@ const config = @import("core/config/config.zig");
 const logger = @import("core/log/log.zig");
 const dev_watcher = @import("services/dev/watcher.zig");
 const output_manager = @import("core/output/manager.zig");
+const hyprland = @import("services/hyprland/service.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
 comptime {
     _ = @import("core/assets/resolver.zig");
@@ -54,6 +55,20 @@ export fn main() c_int {
 
     out_mgr = output_manager.OutputManager.init(std.heap.page_allocator, cfg, &ipc_broker);
     out_mgr_ready = true;
+
+    // Hyprland service (optional: absent when not running under Hyprland).
+    var hypr: ?hyprland.HyprlandService = hyprland.HyprlandService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        if (err == error.NotRunningUnderHyprland) {
+            log.info("hyprland service disabled (not running under Hyprland)", .{});
+        } else {
+            log.warn("hyprland service failed to start: {s}", .{@errorName(err)});
+        }
+        break :blk null;
+    };
+    defer if (hypr) |*h| h.stop();
 
     // Dev mode: start a bundle file-watcher that reloads the WebView on change.
     var watcher: ?dev_watcher.Watcher = startDevWatcher(cfg.ui_path);

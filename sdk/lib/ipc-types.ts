@@ -4,7 +4,11 @@
 export const IPC_VERSION = 1 as const;
 
 export type EventPayloads = {
-  'hyprland.workspaces': { id: number; name: string; monitor: string; active: boolean };
+  'hyprland.workspaces': { workspaces: Array<{ id: number; name: string; monitor: string; windows: number; active: boolean }> };
+  'hyprland.activeworkspace': { id: number; name: string; monitor: string };
+  'hyprland.clients': { clients: Array<{ address: string; class: string; title: string; workspaceId: number; workspaceName: string }> };
+  'hyprland.monitors': { monitors: Array<{ id: number; name: string; activeWorkspaceId: number; activeWorkspaceName: string; focused: boolean }> };
+  'hyprland.activewindow': { class: string; title: string };
   'audio.sink.default': { volume: number; muted: boolean };
   'shell.monitors': { monitors: Array<{ id: number; connector: string; x: number; y: number; width: number; height: number; scale: number }> };
 };

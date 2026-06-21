@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 const posix = std.posix;
 const types = @import("types.zig");
 const parse = @import("parse.zig");
@@ -7,10 +8,16 @@ const log = std.log.scoped(.hyprland);
 
 /// Resolve the socket directory from environment variables.
 /// Returns an owned slice; caller must free.
+/// Returns error.NotRunningUnderHyprland when not running under Hyprland or
+/// when libc is not linked (e.g. pure-Zig test builds).
 pub fn resolveSocketDir(allocator: std.mem.Allocator) ![]const u8 {
-    const sig = posix.getenv("HYPRLAND_INSTANCE_SIGNATURE") orelse
+    if (comptime !builtin.link_libc) return error.NotRunningUnderHyprland;
+    const sig_ptr = std.c.getenv("HYPRLAND_INSTANCE_SIGNATURE") orelse
         return error.NotRunningUnderHyprland;
-    return buildSocketDir(allocator, sig, posix.getenv("XDG_RUNTIME_DIR"));
+    const sig = std.mem.span(sig_ptr);
+    const xdg_ptr = std.c.getenv("XDG_RUNTIME_DIR");
+    const xdg: ?[]const u8 = if (xdg_ptr) |p| std.mem.span(p) else null;
+    return buildSocketDir(allocator, sig, xdg);
 }
 
 /// Build the socket directory path from components. Testable without env access.

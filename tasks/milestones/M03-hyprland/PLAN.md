@@ -43,5 +43,5 @@ the UI.
 ## Tasks
 
 - [x] M03-T01 — Socket connection, hydration & event parser
-- [ ] M03-T02 — State model & channels (workspaces/clients/monitors)
+- [x] M03-T02 — State model & channels (workspaces/clients/monitors)
 - [ ] M03-T03 — Dispatch command handler + workspaces bar widget (skeleton completion)

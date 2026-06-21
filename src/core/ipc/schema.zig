@@ -6,12 +6,56 @@ pub const SchemaError = error{
     InvalidPayload,
 };
 
-pub const HyprlandWorkspace = struct {
+// ---- Hyprland event payloads ----
+
+pub const HyprlandWorkspaceItem = struct {
     id: i64,
     name: []const u8,
     monitor: []const u8,
+    windows: u32,
     active: bool,
 };
+
+pub const HyprlandWorkspaceList = struct {
+    workspaces: []const HyprlandWorkspaceItem,
+};
+
+pub const HyprlandActiveWorkspace = struct {
+    id: i64,
+    name: []const u8,
+    monitor: []const u8,
+};
+
+pub const HyprlandClientItem = struct {
+    address: []const u8,
+    class: []const u8,
+    title: []const u8,
+    workspaceId: i64,
+    workspaceName: []const u8,
+};
+
+pub const HyprlandClientList = struct {
+    clients: []const HyprlandClientItem,
+};
+
+pub const HyprlandMonitorItem = struct {
+    id: i64,
+    name: []const u8,
+    activeWorkspaceId: i64,
+    activeWorkspaceName: []const u8,
+    focused: bool,
+};
+
+pub const HyprlandMonitorList = struct {
+    monitors: []const HyprlandMonitorItem,
+};
+
+pub const HyprlandActiveWindow = struct {
+    class: []const u8,
+    title: []const u8,
+};
+
+// ---- Other service payloads ----
 
 pub const AudioSinkDefault = struct {
     volume: u32,
@@ -32,6 +76,8 @@ pub const MonitorList = struct {
     monitors: []const MonitorInfo,
 };
 
+// ---- Commands ----
+
 pub const HyprlandFocusArgs = struct {
     target: []const u8,
 };
@@ -39,6 +85,8 @@ pub const HyprlandFocusArgs = struct {
 pub const HyprlandFocusReply = struct {
     focused: bool,
 };
+
+// ---- Registry ----
 
 pub const Event = struct {
     channel: []const u8,
@@ -52,9 +100,13 @@ pub const Command = struct {
 };
 
 pub const events = [_]Event{
-    .{ .channel = "hyprland.workspaces", .payload = HyprlandWorkspace },
-    .{ .channel = "audio.sink.default", .payload = AudioSinkDefault },
-    .{ .channel = "shell.monitors", .payload = MonitorList },
+    .{ .channel = "hyprland.workspaces",     .payload = HyprlandWorkspaceList },
+    .{ .channel = "hyprland.activeworkspace", .payload = HyprlandActiveWorkspace },
+    .{ .channel = "hyprland.clients",        .payload = HyprlandClientList },
+    .{ .channel = "hyprland.monitors",       .payload = HyprlandMonitorList },
+    .{ .channel = "hyprland.activewindow",   .payload = HyprlandActiveWindow },
+    .{ .channel = "audio.sink.default",      .payload = AudioSinkDefault },
+    .{ .channel = "shell.monitors",          .payload = MonitorList },
 };
 
 pub const commands = [_]Command{
@@ -128,30 +180,95 @@ fn validatePayload(comptime T: type, allocator: std.mem.Allocator, payload: std.
     defer parsed.deinit();
 }
 
-test "schema validates registered event payloads and rejects drift" {
-    var workspace: std.json.ObjectMap = .empty;
-    defer workspace.deinit(std.testing.allocator);
-    try workspace.put(std.testing.allocator, "id", .{ .integer = 1 });
-    try workspace.put(std.testing.allocator, "name", .{ .string = "1" });
-    try workspace.put(std.testing.allocator, "monitor", .{ .string = "DP-1" });
-    try workspace.put(std.testing.allocator, "active", .{ .bool = true });
+test "schema validates hyprland.workspaces list payload" {
+    var ws_item: std.json.ObjectMap = .empty;
+    defer ws_item.deinit(std.testing.allocator);
+    try ws_item.put(std.testing.allocator, "id", .{ .integer = 1 });
+    try ws_item.put(std.testing.allocator, "name", .{ .string = "1" });
+    try ws_item.put(std.testing.allocator, "monitor", .{ .string = "DP-1" });
+    try ws_item.put(std.testing.allocator, "windows", .{ .integer = 2 });
+    try ws_item.put(std.testing.allocator, "active", .{ .bool = true });
 
-    try validateEventPayload(std.testing.allocator, "hyprland.workspaces", .{ .object = workspace });
+    var arr: std.json.Array = .init(std.testing.allocator);
+    defer arr.deinit();
+    try arr.append(.{ .object = ws_item });
 
-    try std.testing.expectError(
-        error.UnknownChannel,
-        validateEventPayload(std.testing.allocator, "hyprland.unknown", .{ .object = workspace }),
-    );
+    var root: std.json.ObjectMap = .empty;
+    defer root.deinit(std.testing.allocator);
+    try root.put(std.testing.allocator, "workspaces", .{ .array = arr });
 
-    var invalid: std.json.ObjectMap = .empty;
-    defer invalid.deinit(std.testing.allocator);
-    try invalid.put(std.testing.allocator, "id", .{ .integer = 1 });
-    try invalid.put(std.testing.allocator, "name", .{ .string = "1" });
+    try validateEventPayload(std.testing.allocator, "hyprland.workspaces", .{ .object = root });
 
+    // Missing required field → InvalidPayload
+    var empty: std.json.ObjectMap = .empty;
+    defer empty.deinit(std.testing.allocator);
     try std.testing.expectError(
         error.InvalidPayload,
-        validateEventPayload(std.testing.allocator, "hyprland.workspaces", .{ .object = invalid }),
+        validateEventPayload(std.testing.allocator, "hyprland.workspaces", .{ .object = empty }),
     );
+
+    // Unknown channel → UnknownChannel
+    try std.testing.expectError(
+        error.UnknownChannel,
+        validateEventPayload(std.testing.allocator, "hyprland.unknown", .{ .object = root }),
+    );
+}
+
+test "schema validates hyprland.activeworkspace payload" {
+    var obj: std.json.ObjectMap = .empty;
+    defer obj.deinit(std.testing.allocator);
+    try obj.put(std.testing.allocator, "id", .{ .integer = 3 });
+    try obj.put(std.testing.allocator, "name", .{ .string = "3" });
+    try obj.put(std.testing.allocator, "monitor", .{ .string = "DP-1" });
+    try validateEventPayload(std.testing.allocator, "hyprland.activeworkspace", .{ .object = obj });
+}
+
+test "schema validates hyprland.clients list payload" {
+    var item: std.json.ObjectMap = .empty;
+    defer item.deinit(std.testing.allocator);
+    try item.put(std.testing.allocator, "address", .{ .string = "0xdeadbeef" });
+    try item.put(std.testing.allocator, "class", .{ .string = "kitty" });
+    try item.put(std.testing.allocator, "title", .{ .string = "tmux" });
+    try item.put(std.testing.allocator, "workspaceId", .{ .integer = 1 });
+    try item.put(std.testing.allocator, "workspaceName", .{ .string = "1" });
+
+    var arr: std.json.Array = .init(std.testing.allocator);
+    defer arr.deinit();
+    try arr.append(.{ .object = item });
+
+    var root: std.json.ObjectMap = .empty;
+    defer root.deinit(std.testing.allocator);
+    try root.put(std.testing.allocator, "clients", .{ .array = arr });
+
+    try validateEventPayload(std.testing.allocator, "hyprland.clients", .{ .object = root });
+}
+
+test "schema validates hyprland.monitors list payload" {
+    var item: std.json.ObjectMap = .empty;
+    defer item.deinit(std.testing.allocator);
+    try item.put(std.testing.allocator, "id", .{ .integer = 0 });
+    try item.put(std.testing.allocator, "name", .{ .string = "DP-1" });
+    try item.put(std.testing.allocator, "activeWorkspaceId", .{ .integer = 1 });
+    try item.put(std.testing.allocator, "activeWorkspaceName", .{ .string = "1" });
+    try item.put(std.testing.allocator, "focused", .{ .bool = true });
+
+    var arr: std.json.Array = .init(std.testing.allocator);
+    defer arr.deinit();
+    try arr.append(.{ .object = item });
+
+    var root: std.json.ObjectMap = .empty;
+    defer root.deinit(std.testing.allocator);
+    try root.put(std.testing.allocator, "monitors", .{ .array = arr });
+
+    try validateEventPayload(std.testing.allocator, "hyprland.monitors", .{ .object = root });
+}
+
+test "schema validates hyprland.activewindow payload" {
+    var obj: std.json.ObjectMap = .empty;
+    defer obj.deinit(std.testing.allocator);
+    try obj.put(std.testing.allocator, "class", .{ .string = "firefox" });
+    try obj.put(std.testing.allocator, "title", .{ .string = "GitHub" });
+    try validateEventPayload(std.testing.allocator, "hyprland.activewindow", .{ .object = obj });
 }
 
 test "schema validates command args and replies" {

@@ -390,14 +390,14 @@ test "publish queues events for exact and prefix subscribers" {
     var broker = Broker.init(std.testing.allocator);
     defer broker.deinit();
 
-    try broker.subscribe("ui-a", "hyprland.workspaces");
-    try broker.subscribe("ui-b", "hyprland.*");
-    try broker.subscribe("ui-c", "audio.*");
+    try broker.subscribe("ui-a", "audio.sink.default");
+    try broker.subscribe("ui-b", "audio.*");
+    try broker.subscribe("ui-c", "hyprland.*");
 
-    const payload = try workspaceValue(std.testing.allocator, 3, "3", "DP-1", true);
+    const payload = try audioSinkValue(std.testing.allocator, 72, false);
     defer deinitObjectValue(std.testing.allocator, payload);
 
-    try broker.publish("hyprland.workspaces", payload);
+    try broker.publish("audio.sink.default", payload);
 
     const first = broker.drainOne().?;
     defer {
@@ -408,7 +408,7 @@ test "publish queues events for exact and prefix subscribers" {
     defer first_msg.deinit();
     try std.testing.expectEqualStrings("ui-a", first.client_id.?);
     try std.testing.expectEqual(.event, first_msg.value.type);
-    try std.testing.expectEqual(@as(i64, 3), first_msg.value.payload.object.get("id").?.integer);
+    try std.testing.expectEqual(@as(i64, 72), first_msg.value.payload.object.get("volume").?.integer);
 
     const second = broker.drainOne().?;
     defer {
@@ -419,7 +419,7 @@ test "publish queues events for exact and prefix subscribers" {
     defer second_msg.deinit();
     try std.testing.expectEqualStrings("ui-b", second.client_id.?);
     try std.testing.expectEqual(.event, second_msg.value.type);
-    try std.testing.expectEqual(@as(i64, 3), second_msg.value.payload.object.get("id").?.integer);
+    try std.testing.expectEqual(@as(i64, 72), second_msg.value.payload.object.get("volume").?.integer);
 
     try std.testing.expect(broker.drainOne() == null);
 }
@@ -532,8 +532,12 @@ test "broker rejects unknown event channels and invalid payloads" {
     var broker = Broker.init(std.testing.allocator);
     defer broker.deinit();
 
+    // Unknown channel
     try std.testing.expectError(error.UnknownChannel, broker.publish("hyprland.unknown", .{ .object = .empty }));
+    // Known channel, wrong payload shape (missing required "workspaces" field)
     try std.testing.expectError(error.InvalidPayload, broker.publish("hyprland.workspaces", .{ .object = .empty }));
+    // Known channel, wrong payload shape (missing required "clients" field)
+    try std.testing.expectError(error.InvalidPayload, broker.publish("hyprland.clients", .{ .object = .empty }));
 }
 
 test "invalid command payload emits a correlated schema error before handler dispatch" {

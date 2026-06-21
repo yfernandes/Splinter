@@ -2,7 +2,7 @@
 id: M03-T02
 title: State model & channels (workspaces/clients/monitors)
 milestone: M03
-status: todo
+status: done
 priority: P0
 estimate: M
 depends_on: [M03-T01]
@@ -23,16 +23,18 @@ publish it on bus channels with payload schemas the UI can rely on.
 
 ## Acceptance criteria
 
-- [ ] In-core models: workspaces (id, name, monitor, windows, active), clients (address,
+- [x] In-core models: workspaces (id, name, monitor, windows, active), clients (address,
       class, title, workspace, focus), monitors (name, geometry, active workspace).
-- [ ] Each relevant event mutates the model and re-publishes the affected channel.
-- [ ] Channels published with documented payload schemas:
+- [x] Each relevant event mutates the model and re-publishes the affected channel.
+- [x] Channels published with documented payload schemas:
       `hyprland.workspaces`, `hyprland.activeworkspace`, `hyprland.clients`,
       `hyprland.monitors`, `hyprland.activewindow`.
-- [ ] Last-value cache verified: subscribe after startup → immediate correct snapshot.
-- [ ] Payload schemas added to the channel registry (M01-T01).
-- [ ] Map Hyprland monitor names to the `shell.monitors` connectors (M02-T04) so per-monitor
-      widgets can filter to their own monitor.
+- [x] Last-value cache verified: subscribe after startup → immediate correct snapshot
+      (broker last-value cache replays on subscribe; initial state published synchronously
+      before the reader thread starts).
+- [x] Payload schemas added to the channel registry (M01-T01) + TS types regenerated.
+- [x] Map Hyprland monitor names to the `shell.monitors` connectors (M02-T04): both use
+      the Wayland connector name as `name`; UI joins on that field.
 
 ## Implementation notes
 
