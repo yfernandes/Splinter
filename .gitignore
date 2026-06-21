@@ -2,5 +2,5 @@
 zig-out/
 
 # UI / TypeScript
-ui/node_modules/
-ui/package-lock.json
+*/node_modules/
+*/package-lock.json
