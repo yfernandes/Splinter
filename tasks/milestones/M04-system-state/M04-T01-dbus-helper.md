@@ -2,7 +2,7 @@
 id: M04-T01
 title: GIO D-Bus client helper (shared foundation)
 milestone: M04
-status: todo
+status: done
 priority: P0
 estimate: L
 depends_on: [M01-T02]
@@ -25,16 +25,16 @@ re-deriving GVariant marshalling and signal plumbing.
 
 ## Acceptance criteria
 
-- [ ] Connect to system and session buses.
-- [ ] Sync + async method call helpers (destination, path, interface, method, args → reply).
-- [ ] Property get/get-all and a `PropertiesChanged` subscription helper.
-- [ ] Generic signal subscription (sender, interface, signal → callback).
-- [ ] ObjectManager walk + `InterfacesAdded`/`Removed` (BlueZ/NM pattern, research §1 aux).
-- [ ] Own a D-Bus *service name* + export an interface from introspection XML (needed by M07
+- [x] Connect to system and session buses.
+- [x] Sync + async method call helpers (destination, path, interface, method, args → reply).
+- [x] Property get/get-all and a `PropertiesChanged` subscription helper.
+- [x] Generic signal subscription (sender, interface, signal → callback).
+- [x] ObjectManager walk + `InterfacesAdded`/`Removed` (BlueZ/NM pattern, research §1 aux).
+- [x] Own a D-Bus *service name* + export an interface from introspection XML (needed by M07
       notifications and the SNI watcher/host).
-- [ ] GVariant ↔ Zig conversion helpers covering the signatures we actually use
+- [x] GVariant ↔ Zig conversion helpers covering the signatures we actually use
       (`s,u,b,i,d,y,o,as,ay,a{sv},a(iiay),(iiibiiay)`).
-- [ ] Runs on the GLib main loop GTK already drives — callbacks land on the main thread, so
+- [x] Runs on the GLib main loop GTK already drives — callbacks land on the main thread, so
       publishing to the broker (M01-T02) needs no extra marshalling.
 
 ## Implementation notes

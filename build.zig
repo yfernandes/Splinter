@@ -23,6 +23,7 @@ pub fn build(b: *std.Build) void {
         "gtk4",
         "gtk4-layer-shell-0",
         "webkitgtk-6.0",
+        "gio-2.0",
     };
     const pkg_str = std.mem.join(b.allocator, " ", &pkgs) catch @panic("OOM");
 
