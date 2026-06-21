@@ -1,0 +1,15 @@
+{
+  "name": "zig-shell-reference",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild main.ts --bundle --outdir=dist --platform=browser --format=esm",
+    "watch": "esbuild main.ts --bundle --outdir=dist --platform=browser --format=esm --watch",
+    "dev": "esbuild main.ts --bundle --outdir=dist --platform=browser --format=esm --servedir=. --serve=8080",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^6.0.3"
+  }
+}

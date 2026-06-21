@@ -1,10 +1,9 @@
 {
-  "name": "zig-shell-ui",
+  "name": "zig-shell-sdk",
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "dev": "python3 -m http.server 8080"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "typescript": "^6.0.3"

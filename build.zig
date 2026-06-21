@@ -14,7 +14,7 @@ pub fn build(b: *std.Build) void {
     const zig = b.graph.zig_exe;
     const out = b.pathJoin(&.{ b.install_path, "bin", "zig-shell" });
     const yaml_dep = b.dependency("zig_yaml", .{});
-    const generated_ipc_types = "ui/lib/ipc-types.ts";
+    const generated_ipc_types = "sdk/lib/ipc-types.ts";
     const dev = b.option(bool, "dev", "Enable dev mode: WebKit devtools + file-watcher auto-reload") orelse false;
 
     // System libraries resolved via pkg-config.  Append here as milestones land,
@@ -77,6 +77,13 @@ pub fn build(b: *std.Build) void {
     const check_ipc_types = addIpcCodegenCommand(b, zig, generated_ipc_types, true);
     check_ipc_types.step.dependOn(&ipc_types.step);
     b.step("check-ipc-types", "Verify generated TypeScript IPC types are in sync").dependOn(&check_ipc_types.step);
+
+    // Bundle the reference shell UI (requires npm / esbuild in shell/).
+    // Run `zig build shell` once before `zig build run` to produce shell/dist/main.js.
+    const shell_install = b.addSystemCommand(&.{ "npm", "install", "--prefix", "shell" });
+    const shell_build = b.addSystemCommand(&.{ "npm", "run", "build", "--prefix", "shell" });
+    shell_build.step.dependOn(&shell_install.step);
+    b.step("shell", "Bundle the reference shell UI (requires npm)").dependOn(&shell_build.step);
 
     const run_cmd = b.addSystemCommand(&.{out});
     if (dev) run_cmd.setEnvironmentVariable("ZIG_SHELL_DEV", "1");

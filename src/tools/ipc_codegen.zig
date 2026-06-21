@@ -2,7 +2,7 @@ const std = @import("std");
 const schema = @import("schema");
 const envelope = @import("envelope");
 
-const output_path = "ui/lib/ipc-types.ts";
+const output_path = "sdk/lib/ipc-types.ts";
 
 pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;

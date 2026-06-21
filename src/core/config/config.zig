@@ -19,7 +19,7 @@ pub const Config = struct {
 
 // Shape zig-yaml parses into; field names must match YAML keys.
 const ParsedConfig = struct {
-    ui_path: []const u8 = "ui",
+    ui_path: []const u8 = "shell",
     log_level: LogLevel = .info,
     bar: BarConfig = .{},
 };

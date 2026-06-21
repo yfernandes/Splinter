@@ -5,8 +5,7 @@
     "moduleResolution": "bundler",
     "strict": true,
     "noEmit": true,
-    "lib": ["ES2022", "DOM"],
-    "rootDir": "."
+    "lib": ["ES2022", "DOM"]
   },
-  "include": ["lib/**/*.ts", "fixtures/**/*.ts", "widgets/**/*.ts"]
+  "include": ["lib/**/*.ts", "fixtures/**/*.ts"]
 }

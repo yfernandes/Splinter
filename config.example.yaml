@@ -4,7 +4,7 @@
 
 # Path to the UI bundle directory served to WebKitGTK.
 # Relative paths are resolved against the working directory at startup.
-ui_path: ui
+ui_path: shell
 
 # Minimum log level: debug | info | warn | err
 log_level: info

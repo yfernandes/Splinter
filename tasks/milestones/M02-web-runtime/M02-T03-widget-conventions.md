@@ -2,7 +2,7 @@
 id: M02-T03
 title: Reference bundle skeleton & SDK developer guide
 milestone: M02
-status: todo
+status: done
 priority: P1
 estimate: M
 depends_on: [M01-T05, M02-T01, M02-T02]
@@ -34,18 +34,18 @@ skeleton that proves end-to-end connectivity and gives M03-T03 something to add 
 
 ## Acceptance criteria
 
-- [ ] Reference bundle has a minimal working shell (an `index.html` that imports
+- [x] Reference bundle has a minimal working shell (an `index.html` that imports
       `ipc-client.ts`, subscribes to at least one channel, and renders something derived from
       that subscription — e.g. the raw workspace data as text).
-- [ ] Bundle works in both in-shell (via `app://`) and browser (mock mode / fixtures) without
+- [x] Bundle works in both in-shell (via `app://`) and browser (mock mode / fixtures) without
       code changes.
-- [ ] SDK developer guide written (in `ui/README.md` or a dedicated `docs/sdk.md`):
+- [x] SDK developer guide written (`sdk/README.md`, will move to `docs/sdk.md` in M11):
       - How to import and initialise `IpcClient`
       - `subscribe` and `command` with typed examples
       - Mock mode / fixtures for browser-dev
       - `Store` helper usage
       - How to add fixtures for a new channel
-- [ ] Guide is framework-agnostic: examples use vanilla TS, with a note that any framework
+- [x] Guide is framework-agnostic: examples use vanilla TS, with a note that any framework
       (Svelte, Solid, React, web components, etc.) works fine on top.
 
 ## Implementation notes
