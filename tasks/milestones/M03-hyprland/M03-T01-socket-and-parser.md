@@ -2,7 +2,7 @@
 id: M03-T01
 title: Socket connection, hydration & event parser
 milestone: M03
-status: todo
+status: done
 priority: P0
 estimate: M
 depends_on: [M01-T02]
@@ -24,15 +24,15 @@ first instance of the service-module pattern.
 
 ## Acceptance criteria
 
-- [ ] Resolve socket dir from `HYPRLAND_INSTANCE_SIGNATURE` + `$XDG_RUNTIME_DIR`, fallback
+- [x] Resolve socket dir from `HYPRLAND_INSTANCE_SIGNATURE` + `$XDG_RUNTIME_DIR`, fallback
       `/tmp/hypr/<sig>/`; clear error if the signature is unset (not running under Hyprland).
-- [ ] Persistent connection to `.socket2.sock`, read line-by-line, robust to partial reads.
-- [ ] Each line split on `>>>` into `(event, data)`; data tokenised with the "last field
+- [x] Persistent connection to `.socket2.sock`, read line-by-line, robust to partial reads.
+- [x] Each line split on `>>>` into `(event, data)`; data tokenised with the "last field
       keeps commas" rule.
-- [ ] One-shot request helper on `.socket.sock`: write command, read to EOF, close.
-- [ ] `j/monitors`, `j/workspaces`, `j/clients` parsed into typed structs at startup.
-- [ ] Reconnect logic if the event socket drops (Hyprland restart) without crashing.
-- [ ] Read loop runs off the main thread; events handed to M03-T02 via the M01 threading rule.
+- [x] One-shot request helper on `.socket.sock`: write command, read to EOF, close.
+- [x] `j/monitors`, `j/workspaces`, `j/clients` parsed into typed structs at startup.
+- [x] Reconnect logic if the event socket drops (Hyprland restart) without crashing.
+- [x] Read loop runs off the main thread; events handed to M03-T02 via the M01 threading rule.
 
 ## Implementation notes
 
