@@ -24,4 +24,5 @@ test {
     _ = @import("core/ipc/schema.zig");
     _ = @import("core/config/tests.zig");
     _ = @import("core/log/log.zig");
+    _ = @import("services/hyprland/parse.zig");
 }
