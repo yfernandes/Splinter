@@ -57,26 +57,41 @@ static void notify_monitor_added(GdkMonitor *monitor) {
     zig_shell_monitor_added(id, connector, geo.x, geo.y, geo.width, geo.height, scale);
 }
 
-static void on_monitor_added(GdkDisplay *display, GdkMonitor *monitor, gpointer user_data) {
-    (void)display;
-    (void)user_data;
-    notify_monitor_added(monitor);
-}
+// Diff the current GListModel contents against our tracked set.
+// Newly seen GdkMonitors get notify_monitor_added; tracked monitors absent from
+// the model get removed.  Called both at init and from items-changed.
+static void sync_monitors(GListModel *model) {
+    guint n = g_list_model_get_n_items(model);
 
-static void on_monitor_removed(GdkDisplay *display, GdkMonitor *monitor, gpointer user_data) {
-    (void)display;
-    (void)user_data;
+    // Mark each tracked slot as "not seen in current model".
+    int seen[SHELL_MAX_MONITORS] = {0};
 
-    int id = find_monitor_slot(monitor);
-    if (id < 0) {
-        g_warning("shell: monitor-removed for untracked monitor");
-        return;
+    for (guint i = 0; i < n; i++) {
+        GdkMonitor *mon = GDK_MONITOR(g_list_model_get_item(model, i));
+        int id = find_monitor_slot(mon);
+        if (id >= 0) {
+            seen[id] = 1;
+        } else {
+            notify_monitor_added(mon); // acquires a ref internally
+        }
+        g_object_unref(mon); // release the ref from g_list_model_get_item
     }
 
-    g_object_unref(monitor_slots[id].monitor);
-    monitor_slots[id].in_use  = 0;
-    monitor_slots[id].monitor = NULL;
-    zig_shell_monitor_removed(id);
+    // Any tracked slot not seen in the model has been removed.
+    for (int i = 0; i < monitor_next_id; i++) {
+        if (monitor_slots[i].in_use && !seen[i]) {
+            g_object_unref(monitor_slots[i].monitor);
+            monitor_slots[i].in_use  = 0;
+            monitor_slots[i].monitor = NULL;
+            zig_shell_monitor_removed(i);
+        }
+    }
+}
+
+static void on_monitors_changed(GListModel *model, guint position, guint removed,
+                                 guint added, gpointer user_data) {
+    (void)position; (void)removed; (void)added; (void)user_data;
+    sync_monitors(model);
 }
 
 void shell_output_manager_init(void) {
@@ -87,15 +102,8 @@ void shell_output_manager_init(void) {
     }
 
     GListModel *monitors = gdk_display_get_monitors(display);
-    guint n = g_list_model_get_n_items(monitors);
-    for (guint i = 0; i < n; i++) {
-        GdkMonitor *mon = GDK_MONITOR(g_list_model_get_item(monitors, i));
-        notify_monitor_added(mon);
-        g_object_unref(mon); // g_list_model_get_item gives us a ref
-    }
-
-    g_signal_connect(display, "monitor-added",   G_CALLBACK(on_monitor_added),   NULL);
-    g_signal_connect(display, "monitor-removed", G_CALLBACK(on_monitor_removed), NULL);
+    sync_monitors(monitors); // populate initial set
+    g_signal_connect(monitors, "items-changed", G_CALLBACK(on_monitors_changed), NULL);
 }
 
 // --- Surface creation ---
