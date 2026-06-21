@@ -2,7 +2,7 @@
 id: M04-T03
 title: Brightness (sysfs) service
 milestone: M04
-status: todo
+status: done
 priority: P2
 estimate: S
 depends_on: [M01-T02]
@@ -22,13 +22,13 @@ on the bus with a command to change it.
 
 ## Acceptance criteria
 
-- [ ] Enumerate backlight devices under `/sys/class/backlight/`; pick/configure one.
-- [ ] Read `brightness`/`max_brightness`; publish `brightness.screen` as `{ value: 0..1,
+- [x] Enumerate backlight devices under `/sys/class/backlight/`; pick/configure one.
+- [x] Read `brightness`/`max_brightness`; publish `brightness.screen` as `{ value: 0..1,
       raw, max, device }`.
-- [ ] Command `brightness.set { value: 0..1 }` writes `round(value*max)` to `brightness`.
-- [ ] Write permission failure → clear `error` reply naming the udev-rule remedy, no crash.
-- [ ] React to external changes (poll lightly or watch the file) so the UI stays in sync.
-- [ ] Keyboard backlight (`/sys/class/leds/*::kbd_backlight`) supported if present.
+- [x] Command `brightness.set { value: 0..1 }` writes `round(value*max)` to `brightness`.
+- [x] Write permission failure → clear `error` reply naming the udev-rule remedy, no crash.
+- [x] React to external changes (poll lightly or watch the file) so the UI stays in sync.
+- [x] Keyboard backlight (`/sys/class/leds/*::kbd_backlight`) supported if present.
 
 ## Implementation notes
 

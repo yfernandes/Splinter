@@ -27,4 +27,5 @@ test {
     _ = @import("core/log/log.zig");
     _ = @import("core/assets/resolver.zig");
     _ = @import("services/hyprland/parse.zig");
+    _ = @import("services/brightness/sysfs.zig");
 }

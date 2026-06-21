@@ -76,6 +76,13 @@ pub const MonitorList = struct {
     monitors: []const MonitorInfo,
 };
 
+pub const BrightnessState = struct {
+    value: f64,
+    raw: u32,
+    max: u32,
+    device: []const u8,
+};
+
 // ---- Commands ----
 
 pub const HyprlandFocusArgs = struct {
@@ -93,6 +100,16 @@ pub const HyprlandDispatchArgs = struct {
 
 pub const HyprlandDispatchReply = struct {
     ok: bool,
+};
+
+pub const BrightnessSetArgs = struct {
+    value: f64,
+};
+
+pub const BrightnessSetReply = struct {
+    ok: bool,
+    value: ?f64,
+    @"error": ?[]const u8,
 };
 
 // ---- Registry ----
@@ -116,11 +133,14 @@ pub const events = [_]Event{
     .{ .channel = "hyprland.activewindow",   .payload = HyprlandActiveWindow },
     .{ .channel = "audio.sink.default",      .payload = AudioSinkDefault },
     .{ .channel = "shell.monitors",          .payload = MonitorList },
+    .{ .channel = "brightness.screen",       .payload = BrightnessState },
+    .{ .channel = "brightness.keyboard",     .payload = BrightnessState },
 };
 
 pub const commands = [_]Command{
     .{ .channel = "hyprland.focus",    .args = HyprlandFocusArgs,    .reply = HyprlandFocusReply },
     .{ .channel = "hyprland.dispatch", .args = HyprlandDispatchArgs, .reply = HyprlandDispatchReply },
+    .{ .channel = "brightness.set",    .args = BrightnessSetArgs,    .reply = BrightnessSetReply },
 };
 
 pub fn isEventChannel(channel: []const u8) bool {

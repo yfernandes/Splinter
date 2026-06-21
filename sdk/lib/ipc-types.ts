@@ -11,16 +11,20 @@ export type EventPayloads = {
   'hyprland.activewindow': { class: string; title: string };
   'audio.sink.default': { volume: number; muted: boolean };
   'shell.monitors': { monitors: Array<{ id: number; connector: string; x: number; y: number; width: number; height: number; scale: number }> };
+  'brightness.screen': { value: number; raw: number; max: number; device: string };
+  'brightness.keyboard': { value: number; raw: number; max: number; device: string };
 };
 
 export type CommandArgs = {
   'hyprland.focus': { target: string };
   'hyprland.dispatch': { dispatcher: string; args: string };
+  'brightness.set': { value: number };
 };
 
 export type CommandReplies = {
   'hyprland.focus': { focused: boolean };
   'hyprland.dispatch': { ok: boolean };
+  'brightness.set': { ok: boolean; value?: number | null; error?: string | null };
 };
 
 export type EventChannel = keyof EventPayloads;

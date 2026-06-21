@@ -41,5 +41,5 @@ depend on.
 
 - [x] M04-T01 — GIO D-Bus client helper (shared foundation)
 - [ ] M04-T02 — System stats (procfs/statvfs) service
-- [ ] M04-T03 — Brightness (sysfs) service
+- [x] M04-T03 — Brightness (sysfs) service
 - [ ] M04-T04 — Power: UPower battery + power-profiles
