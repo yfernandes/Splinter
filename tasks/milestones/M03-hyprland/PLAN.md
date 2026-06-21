@@ -35,13 +35,13 @@ the UI.
 
 ## Exit criteria
 
-- [ ] Workspace switches in Hyprland appear in a bar widget within a frame or two.
-- [ ] The bar can switch workspaces / focus windows via `hyprland.dispatch`.
-- [ ] Initial state is correct on launch (no waiting for the first event).
-- [ ] The service-module shape is documented as the template for M04–M09.
+- [x] Workspace switches in Hyprland appear in a bar widget within a frame or two.
+- [x] The bar can switch workspaces / focus windows via `hyprland.dispatch`.
+- [x] Initial state is correct on launch (no waiting for the first event).
+- [x] The service-module shape is documented as the template for M04–M09.
 
 ## Tasks
 
 - [x] M03-T01 — Socket connection, hydration & event parser
 - [x] M03-T02 — State model & channels (workspaces/clients/monitors)
-- [ ] M03-T03 — Dispatch command handler + workspaces bar widget (skeleton completion)
+- [x] M03-T03 — Dispatch command handler + workspaces bar widget (skeleton completion)

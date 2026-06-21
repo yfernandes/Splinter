@@ -1,23 +1,40 @@
-import { IpcClient, store } from '../sdk/lib/ipc-client.js';
+import { IpcClient } from '../sdk/lib/ipc-client.js';
 
 const ipc = IpcClient.create();
 await ipc.ready;
 
-// Mode indicator — visible when developing in the browser.
+// Monitor identity injected by the output manager as a query param:
+//   app://local/index.html?monitor=DP-1&role=bar
+const params = new URLSearchParams(window.location.search);
+const myMonitor = params.get('monitor') ?? '';
+
+// Dev mode indicator — visible only in the browser (mock mode).
 const modeEl = document.createElement('span');
 modeEl.id = 'ipc-mode';
 modeEl.textContent = ipc.isMock ? '[mock]' : '[live]';
 document.body.appendChild(modeEl);
 
-// Workspaces — subscribe to the hyprland.workspaces channel and render raw data.
-// M03-T03 (walking skeleton) will replace this with a proper widget.
-const workspacesEl = document.createElement('span');
-workspacesEl.id = 'workspaces';
-workspacesEl.textContent = '…';
-document.body.appendChild(workspacesEl);
+// Workspaces widget — shows workspaces for this monitor, active one highlighted.
+const barEl = document.createElement('div');
+barEl.id = 'workspaces';
+document.body.appendChild(barEl);
 
-const workspaces = store(ipc, 'hyprland.workspaces');
-workspaces.on((ws) => {
-  workspacesEl.textContent =
-    `ws ${ws.name}` + (ws.active ? ' ●' : '') + ` [${ws.monitor}]`;
+ipc.subscribe('hyprland.workspaces', ({ workspaces }) => {
+  const mine = myMonitor
+    ? workspaces.filter((ws) => ws.monitor === myMonitor)
+    : workspaces;
+
+  barEl.replaceChildren(
+    ...mine.map((ws) => {
+      const btn = document.createElement('button');
+      btn.textContent = ws.name;
+      if (ws.active) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        ipc
+          .command('hyprland.dispatch', { dispatcher: 'workspace', args: ws.name })
+          .catch((err: unknown) => console.warn('[workspaces] dispatch:', err));
+      });
+      return btn;
+    }),
+  );
 });

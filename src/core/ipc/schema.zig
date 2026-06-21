@@ -86,6 +86,15 @@ pub const HyprlandFocusReply = struct {
     focused: bool,
 };
 
+pub const HyprlandDispatchArgs = struct {
+    dispatcher: []const u8,
+    args: []const u8,
+};
+
+pub const HyprlandDispatchReply = struct {
+    ok: bool,
+};
+
 // ---- Registry ----
 
 pub const Event = struct {
@@ -110,7 +119,8 @@ pub const events = [_]Event{
 };
 
 pub const commands = [_]Command{
-    .{ .channel = "hyprland.focus", .args = HyprlandFocusArgs, .reply = HyprlandFocusReply },
+    .{ .channel = "hyprland.focus",    .args = HyprlandFocusArgs,    .reply = HyprlandFocusReply },
+    .{ .channel = "hyprland.dispatch", .args = HyprlandDispatchArgs, .reply = HyprlandDispatchReply },
 };
 
 pub fn isEventChannel(channel: []const u8) bool {
@@ -283,4 +293,28 @@ test "schema validates command args and replies" {
     try reply.put(std.testing.allocator, "focused", .{ .bool = true });
 
     try validateReplyPayload(std.testing.allocator, "hyprland.focus", .{ .object = reply });
+}
+
+test "schema validates hyprland.dispatch args and reply" {
+    var args: std.json.ObjectMap = .empty;
+    defer args.deinit(std.testing.allocator);
+    try args.put(std.testing.allocator, "dispatcher", .{ .string = "workspace" });
+    try args.put(std.testing.allocator, "args", .{ .string = "2" });
+
+    try validateCommandPayload(std.testing.allocator, "hyprland.dispatch", .{ .object = args });
+
+    var reply: std.json.ObjectMap = .empty;
+    defer reply.deinit(std.testing.allocator);
+    try reply.put(std.testing.allocator, "ok", .{ .bool = true });
+
+    try validateReplyPayload(std.testing.allocator, "hyprland.dispatch", .{ .object = reply });
+
+    // Missing field → InvalidPayload
+    var bad: std.json.ObjectMap = .empty;
+    defer bad.deinit(std.testing.allocator);
+    try bad.put(std.testing.allocator, "dispatcher", .{ .string = "workspace" });
+    try std.testing.expectError(
+        error.InvalidPayload,
+        validateCommandPayload(std.testing.allocator, "hyprland.dispatch", .{ .object = bad }),
+    );
 }

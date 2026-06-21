@@ -2,7 +2,7 @@
 id: M03-T03
 title: Dispatch command handler + workspaces bar widget
 milestone: M03
-status: todo
+status: done
 priority: P0
 estimate: M
 depends_on: [M03-T02, M02-T03, M02-T04]
@@ -25,14 +25,14 @@ desktop state on screen and clickable control, end to end.
 
 ## Acceptance criteria
 
-- [ ] `hyprland.dispatch` command registered: payload `{ dispatcher, args }` → issues
+- [x] `hyprland.dispatch` command registered: payload `{ dispatcher, args }` → issues
       `dispatch <dispatcher> <args>` on the request socket → replies ok/error.
-- [ ] Workspaces widget renders `hyprland.workspaces` for its own monitor, highlights the
+- [x] Workspaces widget renders `hyprland.workspaces` for its own monitor, highlights the
       active one, and updates live.
-- [ ] Clicking a workspace sends `hyprland.dispatch { dispatcher: "workspace", args: <id> }`
+- [x] Clicking a workspace sends `hyprland.dispatch { dispatcher: "workspace", args: <id> }`
       and the highlight follows.
-- [ ] Widget is functional; styling is intentionally minimal — polish is M11-T02.
-- [ ] Captured event/command fixtures added for M01 mock mode so the widget works in browser.
+- [x] Widget is functional; styling is intentionally minimal — polish is M11-T02.
+- [x] Captured event/command fixtures added for M01 mock mode so the widget works in browser.
 
 ## Implementation notes
 

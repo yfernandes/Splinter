@@ -17,6 +17,23 @@
         overflow: hidden;
       }
       #ipc-mode { opacity: 0.35; font-size: 11px; }
+      #workspaces { display: flex; gap: 4px; }
+      #workspaces button {
+        background: transparent;
+        border: 1px solid #45475a;
+        color: #cdd6f4;
+        font: inherit;
+        cursor: pointer;
+        padding: 0 10px;
+        border-radius: 4px;
+        height: 22px;
+        line-height: 22px;
+      }
+      #workspaces button.active {
+        background: #89b4fa;
+        color: #1e1e2e;
+        border-color: #89b4fa;
+      }
     </style>
   </head>
   <body>

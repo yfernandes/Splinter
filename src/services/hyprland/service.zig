@@ -106,6 +106,7 @@ fn freeEvent(allocator: std.mem.Allocator, ev: QueuedEvent) void {
 const ServiceCtx = struct {
     allocator: std.mem.Allocator,
     broker: *broker_mod.Broker,
+    socket_dir: []const u8, // owned; used by the dispatch command handler
 
     // In-core state — main thread only
     workspaces: std.ArrayList(WorkspaceRecord),
@@ -123,6 +124,8 @@ const ServiceCtx = struct {
 
 fn deinitCtx(ctx: *ServiceCtx) void {
     const a = ctx.allocator;
+
+    a.free(ctx.socket_dir);
 
     for (ctx.pending.items) |ev| freeEvent(a, ev);
     ctx.pending.deinit(a);
@@ -158,7 +161,8 @@ pub const HyprlandService = struct {
     /// HYPRLAND_INSTANCE_SIGNATURE is absent.
     pub fn start(allocator: std.mem.Allocator, broker: *broker_mod.Broker) !HyprlandService {
         const socket_dir = try socket_mod.resolveSocketDir(allocator);
-        defer allocator.free(socket_dir); // Reader dupes it; we can free ours after start
+        // ctx and Reader each dupe socket_dir; free the original after both capture it.
+        defer allocator.free(socket_dir);
 
         var initial = try socket_mod.hydrate(allocator, socket_dir);
         defer initial.deinit();
@@ -169,6 +173,7 @@ pub const HyprlandService = struct {
         ctx.* = .{
             .allocator              = allocator,
             .broker                 = broker,
+            .socket_dir             = try allocator.dupe(u8, socket_dir),
             .workspaces             = .empty,
             .clients                = .empty,
             .monitors               = .empty,
@@ -187,6 +192,11 @@ pub const HyprlandService = struct {
 
         publishAll(ctx);
 
+        try broker.registerCommand("hyprland.dispatch", .{
+            .context = ctx,
+            .call    = handleDispatch,
+        });
+
         const reader = try socket_mod.Reader.start(allocator, socket_dir, .{
             .context = ctx,
             .call    = onEvent,
@@ -202,6 +212,37 @@ pub const HyprlandService = struct {
         a.destroy(self.ctx);
     }
 };
+
+// ---- Dispatch command handler (called from main loop via broker) ----
+//
+// Issues `dispatch <dispatcher> <args>` on the request socket and returns
+// `{ ok: true }` on success.  The call is synchronous but completes within
+// a few milliseconds on a Unix socket, which is acceptable for a personal
+// shell.  The broker has already schema-validated the payload before calling
+// this, so we can rely on the fields being present strings.
+
+fn handleDispatch(context: *anyopaque, allocator: std.mem.Allocator, payload: std.json.Value) anyerror!std.json.Value {
+    const ctx: *ServiceCtx = @ptrCast(@alignCast(context));
+    const fields = payload.object;
+    const dispatcher = fields.get("dispatcher").?.string;
+    const args       = fields.get("args").?.string;
+
+    const cmd = try std.fmt.allocPrint(allocator, "dispatch {s} {s}", .{ dispatcher, args });
+    defer allocator.free(cmd);
+
+    const response = try socket_mod.request(allocator, ctx.socket_dir, cmd);
+    defer allocator.free(response);
+
+    const ok = std.mem.startsWith(u8, response, "ok");
+    if (!ok) log.warn("hyprland dispatch '{s} {s}' replied: {s}", .{ dispatcher, args, response });
+
+    var result: std.json.ObjectMap = .empty;
+    errdefer result.deinit(allocator);
+    const ok_key = try allocator.dupe(u8, "ok");
+    errdefer allocator.free(ok_key);
+    try result.put(allocator, ok_key, .{ .bool = ok });
+    return .{ .object = result };
+}
 
 // ---- Event handler (called from reader thread) ----
 

@@ -15,10 +15,12 @@ export type EventPayloads = {
 
 export type CommandArgs = {
   'hyprland.focus': { target: string };
+  'hyprland.dispatch': { dispatcher: string; args: string };
 };
 
 export type CommandReplies = {
   'hyprland.focus': { focused: boolean };
+  'hyprland.dispatch': { ok: boolean };
 };
 
 export type EventChannel = keyof EventPayloads;
