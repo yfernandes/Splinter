@@ -34,7 +34,7 @@ depend on.
 - [ ] D-Bus helper can do a sync method call, a property read, a signal subscription, and an
       ObjectManager walk — with one small Zig API.
 - [ ] `system.cpu`, `system.memory`, `system.disk` channels update on the poll interval.
-- [ ] `power.battery` and `power.profile` reflect real state and react to changes live.
+- [x] `power.battery` and `power.profile` reflect real state and react to changes live.
 - [ ] `brightness.screen` reads; a command sets it (or reports a permission error cleanly).
 
 ## Tasks
@@ -42,4 +42,4 @@ depend on.
 - [x] M04-T01 — GIO D-Bus client helper (shared foundation)
 - [x] M04-T02 — System stats (procfs/statvfs) service
 - [x] M04-T03 — Brightness (sysfs) service
-- [ ] M04-T04 — Power: UPower battery + power-profiles
+- [x] M04-T04 — Power: UPower battery + power-profiles

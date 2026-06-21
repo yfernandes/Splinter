@@ -104,6 +104,37 @@ pub const SystemDisk = struct {
     percent: f64,
 };
 
+// ---- Power payloads ----
+
+pub const PowerBatteryStateName = enum {
+    unknown,
+    charging,
+    discharging,
+    empty,
+    full,
+    pending_charge,
+    pending_discharge,
+};
+
+pub const PowerBattery = struct {
+    present: bool,
+    state: PowerBatteryStateName,
+    percent: ?f64,
+    timeTo: ?i64,
+    rateW: ?f64,
+    onBattery: bool,
+};
+
+pub const PowerProfileItem = struct {
+    profile: []const u8,
+    driver: []const u8,
+};
+
+pub const PowerProfile = struct {
+    active: ?[]const u8,
+    profiles: []const PowerProfileItem,
+};
+
 // ---- Commands ----
 
 pub const HyprlandFocusArgs = struct {
@@ -133,6 +164,16 @@ pub const BrightnessSetReply = struct {
     @"error": ?[]const u8,
 };
 
+pub const PowerProfileSetArgs = struct {
+    profile: []const u8,
+};
+
+pub const PowerProfileSetReply = struct {
+    ok: bool,
+    profile: []const u8,
+    @"error": ?[]const u8,
+};
+
 // ---- Registry ----
 
 pub const Event = struct {
@@ -159,12 +200,15 @@ pub const events = [_]Event{
     .{ .channel = "system.cpu",              .payload = SystemCpu },
     .{ .channel = "system.memory",           .payload = SystemMemory },
     .{ .channel = "system.disk",             .payload = SystemDisk },
+    .{ .channel = "power.battery",           .payload = PowerBattery },
+    .{ .channel = "power.profile",           .payload = PowerProfile },
 };
 
 pub const commands = [_]Command{
     .{ .channel = "hyprland.focus",    .args = HyprlandFocusArgs,    .reply = HyprlandFocusReply },
     .{ .channel = "hyprland.dispatch", .args = HyprlandDispatchArgs, .reply = HyprlandDispatchReply },
     .{ .channel = "brightness.set",    .args = BrightnessSetArgs,    .reply = BrightnessSetReply },
+    .{ .channel = "power.profile.set", .args = PowerProfileSetArgs,  .reply = PowerProfileSetReply },
 };
 
 pub fn isEventChannel(channel: []const u8) bool {
@@ -323,6 +367,38 @@ test "schema validates hyprland.activewindow payload" {
     try obj.put(std.testing.allocator, "class", .{ .string = "firefox" });
     try obj.put(std.testing.allocator, "title", .{ .string = "GitHub" });
     try validateEventPayload(std.testing.allocator, "hyprland.activewindow", .{ .object = obj });
+}
+
+test "schema validates power payloads and profile command" {
+    var battery: std.json.ObjectMap = .empty;
+    defer battery.deinit(std.testing.allocator);
+    try battery.put(std.testing.allocator, "present", .{ .bool = true });
+    try battery.put(std.testing.allocator, "state", .{ .string = "discharging" });
+    try battery.put(std.testing.allocator, "percent", .{ .float = 0.42 });
+    try battery.put(std.testing.allocator, "timeTo", .{ .integer = 3600 });
+    try battery.put(std.testing.allocator, "rateW", .{ .float = 7.5 });
+    try battery.put(std.testing.allocator, "onBattery", .{ .bool = true });
+    try validateEventPayload(std.testing.allocator, "power.battery", .{ .object = battery });
+
+    var profile_item: std.json.ObjectMap = .empty;
+    defer profile_item.deinit(std.testing.allocator);
+    try profile_item.put(std.testing.allocator, "profile", .{ .string = "balanced" });
+    try profile_item.put(std.testing.allocator, "driver", .{ .string = "platform_profile" });
+
+    var profiles: std.json.Array = .init(std.testing.allocator);
+    defer profiles.deinit();
+    try profiles.append(.{ .object = profile_item });
+
+    var profile: std.json.ObjectMap = .empty;
+    defer profile.deinit(std.testing.allocator);
+    try profile.put(std.testing.allocator, "active", .{ .string = "balanced" });
+    try profile.put(std.testing.allocator, "profiles", .{ .array = profiles });
+    try validateEventPayload(std.testing.allocator, "power.profile", .{ .object = profile });
+
+    var args: std.json.ObjectMap = .empty;
+    defer args.deinit(std.testing.allocator);
+    try args.put(std.testing.allocator, "profile", .{ .string = "power-saver" });
+    try validateCommandPayload(std.testing.allocator, "power.profile.set", .{ .object = args });
 }
 
 test "schema validates command args and replies" {

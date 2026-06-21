@@ -101,7 +101,7 @@ pub fn tupleGet(allocator: std.mem.Allocator, tuple_text: [*:0]const u8, index: 
 /// Callback type for dictForEach: called once per key/value pair.
 /// key: borrowed C string (valid only during callback).
 /// value_text: borrowed type-annotated GVariant text (valid only during callback).
-pub const DictCallback = *const fn (key: [*:0]const u8, value_text: [*:0]const u8, ctx: ?*anyopaque) callconv(.c) void;
+pub const DictCallback = *const fn (key: [*c]const u8, value_text: [*c]const u8, ctx: ?*anyopaque) callconv(.c) void;
 
 /// Iterate an a{sv} text representation, calling cb for each key/unboxed-value pair.
 pub fn dictIter(dict_text: [*:0]const u8, cb: DictCallback, ctx: ?*anyopaque) Error!void {
@@ -109,7 +109,7 @@ pub fn dictIter(dict_text: [*:0]const u8, cb: DictCallback, ctx: ?*anyopaque) Er
 }
 
 /// Iterate an array text (as, ay, …), calling cb for each element.
-pub const ArrayCallback = *const fn (elem_text: [*:0]const u8, ctx: ?*anyopaque) callconv(.c) void;
+pub const ArrayCallback = *const fn (elem_text: [*c]const u8, ctx: ?*anyopaque) callconv(.c) void;
 
 pub fn arrayIter(array_text: [*:0]const u8, cb: ArrayCallback, ctx: ?*anyopaque) Error!void {
     if (c.shell_dbus_text_array_iter(array_text, cb, ctx) != 0) return error.ParseFailed;
@@ -132,7 +132,7 @@ fn escapeString(allocator: std.mem.Allocator, s: []const u8) ![]u8 {
             '\n' => try buf.appendSlice("\\n"),
             '\r' => try buf.appendSlice("\\r"),
             '\t' => try buf.appendSlice("\\t"),
-            else  => try buf.append(ch),
+            else => try buf.append(ch),
         }
     }
     try buf.append('\'');
@@ -191,7 +191,7 @@ pub fn writeStr(writer: anytype, s: []const u8) !void {
             '\n' => try writer.writeAll("\\n"),
             '\r' => try writer.writeAll("\\r"),
             '\t' => try writer.writeAll("\\t"),
-            else  => try writer.writeByte(ch),
+            else => try writer.writeByte(ch),
         }
     }
     try writer.writeByte('\'');
@@ -263,8 +263,8 @@ pub fn parsePropertiesChanged(
     @memcpy(inv[0..inv_s.len], inv_s);
 
     return .{
-        .interface_name   = iface_name,
-        .changed_text     = changed,
+        .interface_name = iface_name,
+        .changed_text = changed,
         .invalidated_text = inv,
     };
 }

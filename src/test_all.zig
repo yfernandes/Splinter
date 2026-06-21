@@ -29,4 +29,5 @@ test {
     _ = @import("services/hyprland/parse.zig");
     _ = @import("services/brightness/sysfs.zig");
     _ = @import("services/sysstat/parser.zig");
+    _ = @import("services/power/types.zig");
 }

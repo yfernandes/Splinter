@@ -2,7 +2,7 @@
 id: M04-T04
 title: Power — UPower battery + power-profiles
 milestone: M04
-status: todo
+status: done
 priority: P1
 estimate: M
 depends_on: [M04-T01]
@@ -23,15 +23,15 @@ power-profiles-daemon, fully event-driven, with a command to switch profiles.
 
 ## Acceptance criteria
 
-- [ ] UPower: `OnBattery` on `/org/freedesktop/UPower`; `GetDisplayDevice()` for the
+- [x] UPower: `OnBattery` on `/org/freedesktop/UPower`; `GetDisplayDevice()` for the
       aggregate battery; subscribe to its `PropertiesChanged`.
-- [ ] Map device props: `State` (1 charging…4 full), `Percentage` (→0..1), `EnergyRate` (W),
+- [x] Map device props: `State` (1 charging…4 full), `Percentage` (→0..1), `EnergyRate` (W),
       `TimeToEmpty`/`TimeToFull` (s), `Type`.
-- [ ] Channel `power.battery { present, state, percent, timeTo, rateW, onBattery }`.
-- [ ] PowerProfiles: read `ActiveProfile`/`Profiles`; channel `power.profile`.
-- [ ] Command `power.profile.set { profile }` writes `ActiveProfile`.
-- [ ] No polling — values update only on `PropertiesChanged`.
-- [ ] Graceful absence: if UPower or PPD isn't present, publish a `null`/absent state, don't
+- [x] Channel `power.battery { present, state, percent, timeTo, rateW, onBattery }`.
+- [x] PowerProfiles: read `ActiveProfile`/`Profiles`; channel `power.profile`.
+- [x] Command `power.profile.set { profile }` writes `ActiveProfile`.
+- [x] No polling — values update only on `PropertiesChanged`.
+- [x] Graceful absence: if UPower or PPD isn't present, publish a `null`/absent state, don't
       crash.
 
 ## Implementation notes

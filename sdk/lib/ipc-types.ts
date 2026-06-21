@@ -16,18 +16,22 @@ export type EventPayloads = {
   'system.cpu': { percent: number };
   'system.memory': { total_kb: number; available_kb: number; used_kb: number; percent: number };
   'system.disk': { mountpoint: string; total_bytes: number; free_bytes: number; used_bytes: number; percent: number };
+  'power.battery': { present: boolean; state: 'unknown' | 'charging' | 'discharging' | 'empty' | 'full' | 'pending_charge' | 'pending_discharge'; percent?: number | null; timeTo?: number | null; rateW?: number | null; onBattery: boolean };
+  'power.profile': { active?: string | null; profiles: Array<{ profile: string; driver: string }> };
 };
 
 export type CommandArgs = {
   'hyprland.focus': { target: string };
   'hyprland.dispatch': { dispatcher: string; args: string };
   'brightness.set': { value: number };
+  'power.profile.set': { profile: string };
 };
 
 export type CommandReplies = {
   'hyprland.focus': { focused: boolean };
   'hyprland.dispatch': { ok: boolean };
   'brightness.set': { ok: boolean; value?: number | null; error?: string | null };
+  'power.profile.set': { ok: boolean; profile: string; error?: string | null };
 };
 
 export type EventChannel = keyof EventPayloads;
