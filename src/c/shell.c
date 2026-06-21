@@ -39,6 +39,19 @@ static int find_monitor_slot(GdkMonitor *monitor) {
     return -1;
 }
 
+// GDK Wayland may replace provisional GdkMonitor objects with new ones after a
+// Wayland roundtrip.  Fall back to matching by connector name so we don't treat
+// the same physical monitor as removed+added.
+static int find_slot_by_connector(const char *connector) {
+    if (!connector) return -1;
+    for (int i = 0; i < monitor_next_id; i++) {
+        if (!monitor_slots[i].in_use) continue;
+        const char *c = gdk_monitor_get_connector(monitor_slots[i].monitor);
+        if (c && strcmp(c, connector) == 0) return i;
+    }
+    return -1;
+}
+
 static void notify_monitor_added(GdkMonitor *monitor) {
     int id = alloc_monitor_slot(monitor);
     if (id < 0) {
@@ -58,26 +71,41 @@ static void notify_monitor_added(GdkMonitor *monitor) {
 }
 
 // Diff the current GListModel contents against our tracked set.
-// Newly seen GdkMonitors get notify_monitor_added; tracked monitors absent from
-// the model get removed.  Called both at init and from items-changed.
+// Newly seen monitors get notify_monitor_added; tracked monitors absent from
+// the model get removed.  GDK Wayland may replace provisional GdkMonitor
+// objects with new ones after a roundtrip: fall back to connector matching so
+// we don't treat the same physical monitor as removed then re-added.
 static void sync_monitors(GListModel *model) {
     guint n = g_list_model_get_n_items(model);
-
-    // Mark each tracked slot as "not seen in current model".
     int seen[SHELL_MAX_MONITORS] = {0};
 
     for (guint i = 0; i < n; i++) {
         GdkMonitor *mon = GDK_MONITOR(g_list_model_get_item(model, i));
-        int id = find_monitor_slot(mon);
+        int id = find_monitor_slot(mon); // fast path: pointer match
+
+        if (id < 0) {
+            // Pointer not tracked — check by connector in case GDK replaced the object.
+            const char *conn = gdk_monitor_get_connector(mon);
+            id = find_slot_by_connector(conn);
+            if (id >= 0) {
+                // Same physical monitor, new GdkMonitor object: silently update our ref.
+                g_object_unref(monitor_slots[id].monitor);
+                monitor_slots[id].monitor = g_object_ref(mon);
+            }
+        }
+
         if (id >= 0) {
             seen[id] = 1;
         } else {
-            notify_monitor_added(mon); // acquires a ref internally
+            notify_monitor_added(mon); // genuinely new monitor; acquires a ref
+            int new_id = find_monitor_slot(mon);
+            if (new_id >= 0) seen[new_id] = 1;
         }
+
         g_object_unref(mon); // release the ref from g_list_model_get_item
     }
 
-    // Any tracked slot not seen in the model has been removed.
+    // Any tracked slot not seen in the model has been physically removed.
     for (int i = 0; i < monitor_next_id; i++) {
         if (monitor_slots[i].in_use && !seen[i]) {
             g_object_unref(monitor_slots[i].monitor);
@@ -174,6 +202,11 @@ void shell_destroy_surface(void *handle) {
 static void on_activate(GtkApplication *app, gpointer data) {
     (void)data;
     shell_app = app;
+
+    // Hold a reference on the application so GTK does not exit when surfaces are
+    // transiently destroyed (e.g. during GDK monitor list refresh on startup).
+    // zig-shell is a long-lived daemon; it never calls g_application_release.
+    g_application_hold(G_APPLICATION(app));
 
     shell_asset_install();
     // Enumerate monitors and create surfaces via Zig callbacks.
