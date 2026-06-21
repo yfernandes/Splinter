@@ -47,7 +47,14 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 ## 2. Architecture
 
 ```
-┌──────────────────────────────────────────────────────────────┐
+ shell-ctl (CLI)        Lua scripts        Subprocess plugins
+ one-shot commands      coordinate         any language (Go, Python…)
+ (thin IPC client)      Hyprland+nvim+bar  add channels / services
+        │                     │                      │
+        └─────────────────────┴──────────────────────┘
+                              │  IPC socket  (same typed envelope protocol)
+                              │  subscribe / command / event / reply
+┌─────────────────────────────┴────────────────────────────────┐
 │  SHELL AUTHOR'S UI BUNDLE  (HTML / CSS / TypeScript)           │
 │  • user-supplied; loaded via  zig-shell <path-to-bundle>       │
 │  • declarative widgets, reactive state, theming                │
@@ -68,7 +75,7 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 │      notifications · tray(SNI) · mpris · idle · sessionlock ·  │
 │      brightness · sysstat · polkit · greetd                    │
 │  • output manager: one surface set per monitor                 │
-│  • extension host: Lua scripts + plugins add channels/services │
+│  • IPC socket open to ALL clients: UI, CLI, Lua, plugins       │
 └───────────────────────────┬──────────────────────────────────┘
                             │  narrow C ABI  (the seam)
 ┌───────────────────────────┴──────────────────────────────────┐
@@ -109,8 +116,16 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 5. **One core, many surfaces.** A single daemon drives every monitor's bar/overlay/lock
    surface. The output manager maps `GdkMonitor`s to surface sets.
 
-6. **Extendable without forking.** Behaviour can be added through Lua scripting and a plugin
-   system, so users and third parties extend the shell without patching the core (`M10`).
+6. **Extendable without forking — through the same IPC bus.** There are three extension
+   surfaces, all using the same typed envelope protocol the UI uses:
+   - **Subprocess plugins** — any-language processes that connect to the daemon socket, add
+     channels/commands, and lifecycle independently. This is the primary plugin mechanism.
+   - **Lua coordination scripts** — a standalone `zig-shell-lua` client that orchestrates
+     multiple systems (Hyprland + Neovim + shell state) by speaking IPC, not by embedding
+     in the daemon.
+   - **CLI** (`shell-ctl`) — a thin one-shot IPC client; `shell-ctl dispatch workspace 3`
+     is just a command on the bus, not a special path.
+   None of these mechanisms embed foreign code in the daemon core (`M10`).
 
 ### Tech choices
 
@@ -120,8 +135,9 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 | UI                   | HTML/CSS/**TypeScript**         | typed IPC client, no GObject |
 | IPC wire format      | JSON envelopes, **typed**       | schema is the source of truth → TS + Zig codegen |
 | Static config        | **YAML**                        | chosen for readability (not JSON/ZON) |
-| Scripting / dynamic  | **Lua**                         | scripting + programmatic extension (`M10`) |
-| Extension model      | plugin system                   | mechanism = **open question** (`M10`) |
+| Scripting / dynamic  | **Lua** (external IPC client)   | coordination scripts talk the bus, not embedded in daemon (`M10`) |
+| Extension model      | **out-of-process plugins**      | any-language subprocess connects to IPC socket; mechanism settled (`M10`) |
+| CLI client           | **`shell-ctl`**                 | thin IPC client; falls out of the documented socket (`M10`) |
 | Windowing            | GTK4 + gtk4-layer-shell         | via the thin C shim |
 | UI renderer          | WebKitGTK 6.0                   | the GTK4 build (not webkit2gtk-4.1) |
 | Wayland protocols    | wayland-scanner / a Zig lib     | evaluate `zig-wayland` quality (`M08`) |
@@ -214,7 +230,7 @@ parallel.
 | M07 | Desktop Integration | Notifications daemon, system tray (SNI + DBusMenu)           | M01        |
 | M08 | Wayland Surfaces    | session-lock, idle-notify, foreign-toplevel, screencopy      | M02        |
 | M09 | Auth & Session      | polkit agent, greetd, PAM helper                             | M01        |
-| M10 | Extensibility       | Lua scripting + plugin system (mechanism is an open question) | M01…M07    |
+| M10 | Extensibility       | Out-of-process plugins + Lua IPC client + `shell-ctl` CLI     | M01…M07    |
 | M11 | Packaging & DX      | Config schema, theming, distribution, docs, examples         | M02…M10    |
 
 A **walking skeleton** (the smallest end-to-end slice worth demoing) is:

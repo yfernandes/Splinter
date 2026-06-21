@@ -19,6 +19,9 @@ surface is approachable.
 
 - M00-T03 made **YAML** the static, declarative config and explicitly deferred dynamic/
   programmatic config to Lua. This task closes that open question.
+- Lua here means `zig-shell-lua` (M10-T01) — an external process, not an embedded runtime.
+  Programmatic config, if supported, is "run a Lua script that returns a table the config
+  loader validates" — the same external-client model.
 - The user framed Lua as a "config/scripting language" — so beyond scripting (M10-T01), some
   users will want awesome/wezterm-style programmatic config.
 
@@ -37,8 +40,8 @@ surface is approachable.
 
 - Don't let Lua config undermine YAML's readability win — YAML stays the recommended path for
   simple setups; Lua is the escape hatch for dynamic needs.
-- Reuse the M10-T01 Lua↔bus bridge; config-in-Lua is mostly "run a script that returns a
-  table the loader validates".
+- Reuse the M10-T01 `zig-shell-lua` client; config-in-Lua is mostly "run a script that
+  returns a table the loader validates" — the same out-of-process model.
 - This is partly documentation — coordinate with the M11 docs milestone so recipes live with
   the rest of the reference.
 
