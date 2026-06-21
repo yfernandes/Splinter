@@ -83,6 +83,27 @@ pub const BrightnessState = struct {
     device: []const u8,
 };
 
+// ---- Sysstat payloads ----
+
+pub const SystemCpu = struct {
+    percent: f64,
+};
+
+pub const SystemMemory = struct {
+    total_kb: i64,
+    available_kb: i64,
+    used_kb: i64,
+    percent: f64,
+};
+
+pub const SystemDisk = struct {
+    mountpoint: []const u8,
+    total_bytes: i64,
+    free_bytes: i64,
+    used_bytes: i64,
+    percent: f64,
+};
+
 // ---- Commands ----
 
 pub const HyprlandFocusArgs = struct {
@@ -135,6 +156,9 @@ pub const events = [_]Event{
     .{ .channel = "shell.monitors",          .payload = MonitorList },
     .{ .channel = "brightness.screen",       .payload = BrightnessState },
     .{ .channel = "brightness.keyboard",     .payload = BrightnessState },
+    .{ .channel = "system.cpu",              .payload = SystemCpu },
+    .{ .channel = "system.memory",           .payload = SystemMemory },
+    .{ .channel = "system.disk",             .payload = SystemDisk },
 };
 
 pub const commands = [_]Command{

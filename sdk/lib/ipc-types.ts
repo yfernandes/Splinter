@@ -13,6 +13,9 @@ export type EventPayloads = {
   'shell.monitors': { monitors: Array<{ id: number; connector: string; x: number; y: number; width: number; height: number; scale: number }> };
   'brightness.screen': { value: number; raw: number; max: number; device: string };
   'brightness.keyboard': { value: number; raw: number; max: number; device: string };
+  'system.cpu': { percent: number };
+  'system.memory': { total_kb: number; available_kb: number; used_kb: number; percent: number };
+  'system.disk': { mountpoint: string; total_bytes: number; free_bytes: number; used_bytes: number; percent: number };
 };
 
 export type CommandArgs = {

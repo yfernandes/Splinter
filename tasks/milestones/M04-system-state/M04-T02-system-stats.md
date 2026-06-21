@@ -2,7 +2,7 @@
 id: M04-T02
 title: System stats (procfs/statvfs) service
 milestone: M04
-status: todo
+status: done
 priority: P1
 estimate: M
 depends_on: [M01-T02]

@@ -12,6 +12,7 @@ const dev_watcher = @import("services/dev/watcher.zig");
 const output_manager = @import("core/output/manager.zig");
 const hyprland = @import("services/hyprland/service.zig");
 const brightness = @import("services/brightness/service.zig");
+const sysstat = @import("services/sysstat/service.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
 comptime {
     _ = @import("core/assets/resolver.zig");
@@ -80,6 +81,15 @@ export fn main() c_int {
         break :blk null;
     };
     defer if (brightness_service) |*svc| svc.stop();
+
+    var sysstat_service: ?sysstat.SysstatService = sysstat.SysstatService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        log.warn("sysstat service failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (sysstat_service) |*svc| svc.stop();
 
     // Dev mode: start a bundle file-watcher that reloads the WebView on change.
     var watcher: ?dev_watcher.Watcher = startDevWatcher(cfg.ui_path);
