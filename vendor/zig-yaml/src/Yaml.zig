@@ -129,6 +129,8 @@ fn parseFloat(self: Yaml, comptime T: type, value: Value) Error!T {
 
 fn parseBoolean(self: Yaml, comptime T: type, value: Value) Error!T {
     _ = self;
+    // Handle a Value.boolean produced by Value.encode when setting struct defaults.
+    if (value == .boolean) return value.boolean;
     const raw = value.asScalar() orelse return error.TypeMismatch;
 
     if (raw.len > 0 and raw.len <= longestBooleanValueString) {

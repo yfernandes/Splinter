@@ -6,22 +6,49 @@ const log = std.log.scoped(.config);
 
 pub const LogLevel = enum { debug, info, warn, err };
 
-pub const BarConfig = struct {
-    height: u32 = 32,
-    monitor: ?[]const u8 = null,
+// Integer values match GtkLayerShellLayer enum order.
+pub const Layer = enum(i32) {
+    background = 0,
+    bottom = 1,
+    top = 2,
+    overlay = 3,
+};
+
+// Integer values match GtkLayerShellKeyboardMode enum order.
+pub const KeyboardMode = enum(i32) {
+    none = 0,
+    exclusive = 1,
+    on_demand = 2,
+};
+
+pub const SurfaceConfig = struct {
+    name: []const u8 = "bar",
+    entry: []const u8 = "index.html",
+    layer: Layer = .top,
+    anchor_left: bool = true,
+    anchor_right: bool = true,
+    anchor_top: bool = false,
+    anchor_bottom: bool = true,
+    width: u32 = 0,
+    height: u32 = 40,
+    exclusive_zone: i32 = 40,
+    keyboard_mode: KeyboardMode = .none,
+    // null = all monitors; otherwise filter by connector name.
+    monitors: ?[]const []const u8 = null,
 };
 
 pub const Config = struct {
     ui_path: []const u8, // always absolute
     log_level: LogLevel,
-    bar: BarConfig,
+    surfaces: []const SurfaceConfig,
 };
 
 // Shape zig-yaml parses into; field names must match YAML keys.
 const ParsedConfig = struct {
     ui_path: []const u8 = "shell",
     log_level: LogLevel = .info,
-    bar: BarConfig = .{},
+    // When absent, a single default bar surface is synthesised.
+    surfaces: ?[]const SurfaceConfig = null,
 };
 
 /// Compute the XDG config path from env var strings.
@@ -93,11 +120,18 @@ pub fn load(arena: std.mem.Allocator) !Config {
     return loadFromPath(arena, path);
 }
 
+const default_surface: SurfaceConfig = .{};
+
 fn buildConfig(arena: std.mem.Allocator, parsed: ParsedConfig) !Config {
+    const surfaces = if (parsed.surfaces) |s| s else blk: {
+        const arr = try arena.alloc(SurfaceConfig, 1);
+        arr[0] = default_surface;
+        break :blk arr;
+    };
     return Config{
         .ui_path = try resolveUiPath(arena, parsed.ui_path),
         .log_level = parsed.log_level,
-        .bar = parsed.bar,
+        .surfaces = surfaces,
     };
 }
 

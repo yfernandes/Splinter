@@ -18,6 +18,49 @@ void shell_set_bundle_root(const char *path);
 // from any thread (e.g. the dev file-watcher thread).
 void shell_schedule_reload(void);
 
+// --- Surface creation (M02-T04) ---
+
+// Integer layer constants — values match GtkLayerShellLayer enum order.
+#define SHELL_LAYER_BACKGROUND 0
+#define SHELL_LAYER_BOTTOM     1
+#define SHELL_LAYER_TOP        2
+#define SHELL_LAYER_OVERLAY    3
+
+// Integer keyboard mode constants — values match GtkLayerShellKeyboardMode enum order.
+#define SHELL_KEYBOARD_MODE_NONE      0
+#define SHELL_KEYBOARD_MODE_EXCLUSIVE 1
+#define SHELL_KEYBOARD_MODE_ON_DEMAND 2
+
+// Plain-C spec passed across the seam for surface creation.
+// No GTK/GLib types here — Zig owns the policy, C resolves monitor_id to GdkMonitor.
+typedef struct {
+    const char *namespace_name; // layer-shell namespace string
+    const char *entry_uri;      // full URI, e.g. "app://local/bar.html?monitor=DP-1&role=bar"
+    int         monitor_id;     // opaque id from zig_shell_monitor_added; -1 = compositor default
+    int         width;          // 0 = compositor-stretched between anchors
+    int         height;
+    int         layer;          // SHELL_LAYER_* constant
+    int         anchor_left;
+    int         anchor_right;
+    int         anchor_top;
+    int         anchor_bottom;
+    int         exclusive_zone; // pixels; 0 = none
+    int         keyboard_mode;  // SHELL_KEYBOARD_MODE_* constant
+} ShellSurfaceSpec;
+
+// Create a GTK layer-shell window with a WebView.
+// Returns an opaque handle (the GtkWindow*); NULL on failure.
+// Must be called from the GLib main thread.
+void *shell_create_surface(const ShellSurfaceSpec *spec);
+
+// Destroy a surface by handle returned from shell_create_surface.
+void shell_destroy_surface(void *handle);
+
+// Enumerate existing monitors and connect monitor-added/removed signals.
+// For each existing monitor, calls zig_shell_monitor_added.
+// Must be called from on_activate (GLib main thread, after GDK is initialised).
+void shell_output_manager_init(void);
+
 // Implemented by Zig. C/GLib log forwarding calls this narrow ABI instead of
 // exposing GTK/GLib headers to Zig.
 void zig_shell_log_from_c(int level, const char *scope, const char *message);
@@ -34,3 +77,10 @@ int zig_shell_resolve_asset(
     const char **out_mime
 );
 void zig_shell_free_asset(unsigned char *ptr, size_t len);
+
+// Implemented by Zig. Called when a GdkMonitor is connected/disconnected.
+// C assigns stable integer ids; connector is the Wayland connector name (e.g. "DP-1").
+// Geometry is in logical pixels; scale is an integer factor cast to double.
+void zig_shell_monitor_added(int id, const char *connector,
+                              int x, int y, int w, int h, double scale);
+void zig_shell_monitor_removed(int id);

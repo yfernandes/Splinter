@@ -5,11 +5,15 @@
 
 static shell_inbound_fn shell_inbound_handler = NULL;
 static void *shell_inbound_user = NULL;
-static WebKitWebView *shell_webview = NULL;
+
+// All active WebViews share the same IPC broker — broadcast outbound, any can send inbound.
+#define SHELL_MAX_WEBVIEWS 32
+static WebKitWebView *shell_webviews[SHELL_MAX_WEBVIEWS];
+static int            shell_webview_count = 0;
 
 void shell_set_inbound_handler(shell_inbound_fn fn, void *user) {
     shell_inbound_handler = fn;
-    shell_inbound_user = user;
+    shell_inbound_user    = user;
 }
 
 static void on_script_message(
@@ -55,16 +59,14 @@ static void on_post_to_webview_finished(
     g_object_unref(value);
 }
 
-void shell_post_to_webview(const char *json) {
-    if (shell_webview == NULL || json == NULL) return;
-
+static void post_to_one(WebKitWebView *wv, const char *json) {
     GVariantDict dict;
     g_variant_dict_init(&dict, NULL);
     g_variant_dict_insert(&dict, "json", "s", json);
     GVariant *arguments = g_variant_dict_end(&dict);
 
     webkit_web_view_call_async_javascript_function(
-        shell_webview,
+        wv,
         "window.__zigShellInbound(json);",
         -1,
         arguments,
@@ -78,10 +80,18 @@ void shell_post_to_webview(const char *json) {
     g_variant_unref(arguments);
 }
 
+void shell_post_to_webview(const char *json) {
+    if (json == NULL) return;
+    for (int i = 0; i < shell_webview_count; i++) {
+        post_to_one(shell_webviews[i], json);
+    }
+}
+
 static gboolean idle_reload(gpointer data) {
     (void)data;
-    if (shell_webview != NULL)
-        webkit_web_view_reload(shell_webview);
+    for (int i = 0; i < shell_webview_count; i++) {
+        webkit_web_view_reload(shell_webviews[i]);
+    }
     return G_SOURCE_REMOVE;
 }
 
@@ -90,7 +100,11 @@ void shell_schedule_reload(void) {
 }
 
 void shell_ipc_install(WebKitWebView *webview) {
-    shell_webview = webview;
+    if (shell_webview_count >= SHELL_MAX_WEBVIEWS) {
+        g_warning("shell_ipc_install: too many WebViews; IPC not installed on this surface");
+        return;
+    }
+    shell_webviews[shell_webview_count++] = webview;
 
     WebKitUserContentManager *manager = webkit_web_view_get_user_content_manager(webview);
     WebKitUserScript *script = webkit_user_script_new(

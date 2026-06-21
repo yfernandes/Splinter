@@ -2,7 +2,7 @@
 id: M02-T04
 title: Output manager & configurable surface roles
 milestone: M02
-status: todo
+status: done
 priority: P0
 estimate: L
 depends_on: [M00-T03, M02-T01]
@@ -24,14 +24,14 @@ each surface's role (anchor/size/layer/exclusive zone/namespace) driven by confi
 
 ## Acceptance criteria
 
-- [ ] On startup, enumerate monitors and create each configured surface per monitor.
-- [ ] `monitor-added` creates the surface set on the new monitor; `monitor-removed` destroys
+- [x] On startup, enumerate monitors and create each configured surface per monitor.
+- [x] `monitor-added` creates the surface set on the new monitor; `monitor-removed` destroys
       and frees the associated surfaces.
-- [ ] Surface config (from M00-T03): role name, edges/anchors, size, layer (TOP/OVERLAY/etc.),
+- [x] Surface config (from M00-T03): role name, edges/anchors, size, layer (TOP/OVERLAY/etc.),
       exclusive zone, keyboard mode, target monitor(s) (all, or by connector name).
-- [ ] Each surface loads its UI entry (e.g. `app://local/bar.html`) — different roles can
+- [x] Each surface loads its UI entry (e.g. `app://local/bar.html`) — different roles can
       load different entry points.
-- [ ] A monitor-identity channel is published on the bus so the UI knows which monitor it's
+- [x] A monitor-identity channel is published on the bus so the UI knows which monitor it's
       on (for per-monitor widgets, e.g. focused workspace).
 
 ## Implementation notes

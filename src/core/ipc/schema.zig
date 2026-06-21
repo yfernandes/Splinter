@@ -18,6 +18,20 @@ pub const AudioSinkDefault = struct {
     muted: bool,
 };
 
+pub const MonitorInfo = struct {
+    id: i64,
+    connector: []const u8,
+    x: i64,
+    y: i64,
+    width: i64,
+    height: i64,
+    scale: f64,
+};
+
+pub const MonitorList = struct {
+    monitors: []const MonitorInfo,
+};
+
 pub const HyprlandFocusArgs = struct {
     target: []const u8,
 };
@@ -40,6 +54,7 @@ pub const Command = struct {
 pub const events = [_]Event{
     .{ .channel = "hyprland.workspaces", .payload = HyprlandWorkspace },
     .{ .channel = "audio.sink.default", .payload = AudioSinkDefault },
+    .{ .channel = "shell.monitors", .payload = MonitorList },
 };
 
 pub const commands = [_]Command{

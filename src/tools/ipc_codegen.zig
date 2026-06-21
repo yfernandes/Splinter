@@ -96,6 +96,11 @@ fn writeType(writer: *std.Io.Writer, comptime T: type) !void {
         .pointer => |ptr| {
             if (ptr.size == .slice and ptr.child == u8 and ptr.is_const) {
                 try writer.writeAll("string");
+            } else if (ptr.size == .slice and ptr.is_const) {
+                // []const T → Array<T>
+                try writer.writeAll("Array<");
+                try writeType(writer, ptr.child);
+                try writer.writeAll(">");
             } else {
                 @compileError("unsupported pointer type in IPC schema");
             }

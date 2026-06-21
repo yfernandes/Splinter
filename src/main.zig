@@ -9,6 +9,7 @@ const ipc = @import("core/ipc/broker.zig");
 const config = @import("core/config/config.zig");
 const logger = @import("core/log/log.zig");
 const dev_watcher = @import("services/dev/watcher.zig");
+const output_manager = @import("core/output/manager.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
 comptime {
     _ = @import("core/assets/resolver.zig");
@@ -24,6 +25,8 @@ const ipc_log = logger.scoped(.ipc);
 
 var ipc_broker: ipc.Broker = undefined;
 var ipc_broker_ready = false;
+var out_mgr: output_manager.OutputManager = undefined;
+var out_mgr_ready = false;
 
 // `export fn` (not `pub fn main`) avoids pulling in Zig's start.zig/_start,
 // which would collide with crt1.o's _start when zig cc links the final binary.
@@ -40,6 +43,7 @@ export fn main() c_int {
     };
     logger.setLevel(configuredLogLevel(cfg.log_level));
     log.debug("log level set to {t}", .{cfg.log_level});
+    log.debug("surfaces configured: {d}", .{cfg.surfaces.len});
 
     const ui_path_z = std.heap.page_allocator.dupeZ(u8, cfg.ui_path) catch |err| {
         std.log.err("failed to allocate bundle root: {s}", .{@errorName(err)});
@@ -48,13 +52,46 @@ export fn main() c_int {
     seam.shell_set_bundle_root(ui_path_z.ptr);
     log.debug("bundle root: {s}", .{cfg.ui_path});
 
+    out_mgr = output_manager.OutputManager.init(std.heap.page_allocator, cfg, &ipc_broker);
+    out_mgr_ready = true;
+
     // Dev mode: start a bundle file-watcher that reloads the WebView on change.
-    // Activated at runtime so release builds can still be used in dev mode if needed.
     var watcher: ?dev_watcher.Watcher = startDevWatcher(cfg.ui_path);
     defer if (watcher) |*w| w.stop();
 
     seam.shell_run();
     return 0;
+}
+
+// Called by C when a GdkMonitor is connected.
+export fn zig_shell_monitor_added(
+    id: c_int,
+    connector_ptr: [*c]const u8,
+    x: c_int,
+    y: c_int,
+    w: c_int,
+    h: c_int,
+    scale: f64,
+) void {
+    if (!out_mgr_ready or connector_ptr == null) return;
+    const connector = std.mem.span(connector_ptr);
+    out_mgr.onMonitorAdded(
+        @intCast(id),
+        connector,
+        @intCast(x),
+        @intCast(y),
+        @intCast(w),
+        @intCast(h),
+        scale,
+    );
+    drainIpcOutbound();
+}
+
+// Called by C when a GdkMonitor is disconnected.
+export fn zig_shell_monitor_removed(id: c_int) void {
+    if (!out_mgr_ready) return;
+    out_mgr.onMonitorRemoved(@intCast(id));
+    drainIpcOutbound();
 }
 
 fn shellInbound(json_ptr: [*c]const u8, user: ?*anyopaque) callconv(.c) void {

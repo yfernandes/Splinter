@@ -8,8 +8,9 @@ test "defaults when no path given" {
     const cfg = try config.loadFromPath(arena.allocator(), null);
 
     try std.testing.expectEqual(.info, cfg.log_level);
-    try std.testing.expectEqual(32, cfg.bar.height);
-    try std.testing.expect(cfg.bar.monitor == null);
+    try std.testing.expectEqual(1, cfg.surfaces.len);
+    try std.testing.expectEqual(40, cfg.surfaces[0].height);
+    try std.testing.expectEqual(.top, cfg.surfaces[0].layer);
     try std.testing.expect(std.fs.path.isAbsolute(cfg.ui_path));
 }
 
@@ -37,13 +38,21 @@ test "configPath null when no env set" {
     try std.testing.expect(path == null);
 }
 
-test "parse full YAML config" {
+test "parse full YAML config with surfaces list" {
     const yaml =
         \\ui_path: /opt/zig-shell/ui
         \\log_level: debug
-        \\bar:
-        \\  height: 40
-        \\  monitor: DP-1
+        \\surfaces:
+        \\  - name: bar
+        \\    entry: bar.html
+        \\    layer: top
+        \\    anchor_left: true
+        \\    anchor_right: true
+        \\    anchor_bottom: true
+        \\    anchor_top: false
+        \\    height: 40
+        \\    exclusive_zone: 40
+        \\    keyboard_mode: none
     ;
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -52,11 +61,41 @@ test "parse full YAML config" {
 
     try std.testing.expectEqualStrings("/opt/zig-shell/ui", cfg.ui_path);
     try std.testing.expectEqual(.debug, cfg.log_level);
-    try std.testing.expectEqual(40, cfg.bar.height);
-    try std.testing.expectEqualStrings("DP-1", cfg.bar.monitor.?);
+    try std.testing.expectEqual(1, cfg.surfaces.len);
+    try std.testing.expectEqualStrings("bar", cfg.surfaces[0].name);
+    try std.testing.expectEqualStrings("bar.html", cfg.surfaces[0].entry);
+    try std.testing.expectEqual(.top, cfg.surfaces[0].layer);
+    try std.testing.expectEqual(true, cfg.surfaces[0].anchor_left);
+    try std.testing.expectEqual(true, cfg.surfaces[0].anchor_right);
+    try std.testing.expectEqual(false, cfg.surfaces[0].anchor_top);
+    try std.testing.expectEqual(true, cfg.surfaces[0].anchor_bottom);
+    try std.testing.expectEqual(40, cfg.surfaces[0].height);
+    try std.testing.expectEqual(40, cfg.surfaces[0].exclusive_zone);
+    try std.testing.expectEqual(.none, cfg.surfaces[0].keyboard_mode);
+    try std.testing.expect(cfg.surfaces[0].monitors == null);
 }
 
-test "missing optional fields use struct defaults" {
+test "surfaces with monitor filter" {
+    const yaml =
+        \\surfaces:
+        \\  - name: bar
+        \\    monitors:
+        \\      - DP-1
+        \\      - HDMI-A-1
+    ;
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const cfg = try config.loadFromSource(arena.allocator(), yaml);
+
+    try std.testing.expectEqual(1, cfg.surfaces.len);
+    const mons = cfg.surfaces[0].monitors.?;
+    try std.testing.expectEqual(2, mons.len);
+    try std.testing.expectEqualStrings("DP-1", mons[0]);
+    try std.testing.expectEqualStrings("HDMI-A-1", mons[1]);
+}
+
+test "absent surfaces key synthesises single default bar surface" {
     const yaml = "log_level: warn\n";
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -64,8 +103,9 @@ test "missing optional fields use struct defaults" {
     const cfg = try config.loadFromSource(arena.allocator(), yaml);
 
     try std.testing.expectEqual(.warn, cfg.log_level);
-    try std.testing.expectEqual(32, cfg.bar.height);
-    try std.testing.expect(cfg.bar.monitor == null);
+    try std.testing.expectEqual(1, cfg.surfaces.len);
+    try std.testing.expectEqualStrings("bar", cfg.surfaces[0].name);
+    try std.testing.expectEqual(40, cfg.surfaces[0].height);
 }
 
 test "relative ui_path is resolved to absolute" {
@@ -96,6 +136,6 @@ test "empty YAML uses all defaults" {
     const cfg = try config.loadFromSource(arena.allocator(), "");
 
     try std.testing.expectEqual(.info, cfg.log_level);
-    try std.testing.expectEqual(32, cfg.bar.height);
-    try std.testing.expect(cfg.bar.monitor == null);
+    try std.testing.expectEqual(1, cfg.surfaces.len);
+    try std.testing.expectEqual(40, cfg.surfaces[0].height);
 }

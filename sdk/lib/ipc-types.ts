@@ -6,6 +6,7 @@ export const IPC_VERSION = 1 as const;
 export type EventPayloads = {
   'hyprland.workspaces': { id: number; name: string; monitor: string; active: boolean };
   'audio.sink.default': { volume: number; muted: boolean };
+  'shell.monitors': { monitors: Array<{ id: number; connector: string; x: number; y: number; width: number; height: number; scale: number }> };
 };
 
 export type CommandArgs = {

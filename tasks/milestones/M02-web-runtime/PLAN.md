@@ -53,4 +53,4 @@ the end-user shell.
 - [x] M02-T01 — Asset delivery via custom URI scheme
 - [x] M02-T02 — Hot reload & browser-dev workflow
 - [x] M02-T03 — Reference bundle skeleton & SDK developer guide
-- [ ] M02-T04 — Output manager & configurable surface roles
+- [x] M02-T04 — Output manager & configurable surface roles
