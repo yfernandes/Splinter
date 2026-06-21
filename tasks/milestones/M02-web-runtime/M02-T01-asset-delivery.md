@@ -2,7 +2,7 @@
 id: M02-T01
 title: Asset delivery via custom URI scheme
 milestone: M02
-status: todo
+status: done
 priority: P0
 estimate: M
 depends_on: [M00-T03, M01-T03]
@@ -25,13 +25,13 @@ reference bundle in `ui/` is used to verify the mechanism during development.
 
 ## Acceptance criteria
 
-- [ ] A scheme (e.g. `app://`) is registered via WebKit's
+- [x] A scheme (e.g. `app://`) is registered via WebKit's
       `webkit_web_context_register_uri_scheme` / `WebKitURISchemeHandler`.
-- [ ] `app://local/index.html` (and relative imports/assets) resolve to files under the
+- [x] `app://local/index.html` (and relative imports/assets) resolve to files under the
       configured bundle path; correct MIME types served.
-- [ ] Path traversal outside the bundle root is rejected.
-- [ ] The reference bundle (`ui/`) loads and the M01 IPC client connects as an ES module.
-- [ ] Missing bundle path → a clear in-WebView error page, not a blank surface.
+- [x] Path traversal outside the bundle root is rejected.
+- [x] The reference bundle (`ui/`) loads and the M01 IPC client connects as an ES module.
+- [x] Missing bundle path → a clear in-WebView error page, not a blank surface.
 
 ## Implementation notes
 

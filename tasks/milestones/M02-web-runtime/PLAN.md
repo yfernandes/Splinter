@@ -39,7 +39,7 @@ the end-user shell.
 
 ## Exit criteria
 
-- [ ] The daemon accepts a bundle path argument and serves it to the WebView via the chosen
+- [x] The daemon accepts a bundle path argument and serves it to the WebView via the chosen
       scheme (no more hardcoded `data:` URI); the reference bundle in `ui/` is used to
       verify this.
 - [ ] Editing a bundle file and reloading shows the change without rebuilding the daemon.
@@ -50,7 +50,7 @@ the end-user shell.
 
 ## Tasks
 
-- [ ] M02-T01 — Asset delivery via custom URI scheme
+- [x] M02-T01 — Asset delivery via custom URI scheme
 - [ ] M02-T02 — Hot reload & browser-dev workflow
 - [ ] M02-T03 — Reference bundle skeleton & SDK developer guide
 - [ ] M02-T04 — Output manager & configurable surface roles

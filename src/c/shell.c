@@ -2,6 +2,7 @@
 #include <gtk4-layer-shell/gtk4-layer-shell.h>
 #include <webkit/webkit.h>
 
+#include "asset.h"
 #include "ipc.h"
 #include "log.h"
 #include "shell.h"
@@ -34,12 +35,15 @@ static void on_activate(GtkApplication *app, gpointer data) {
     // the surface between the left and right anchors.
     gtk_window_set_default_size(win, 1, 40);
 
+    // Register the app:// URI scheme before creating the WebView.
+    shell_asset_install();
+
     // WebKitWebView (webkitgtk-6.0, GTK4-based).
     GtkWidget *wv_widget = webkit_web_view_new();
     gtk_widget_set_size_request(wv_widget, 1, 40);
     WebKitWebView *wv = WEBKIT_WEB_VIEW(wv_widget);
     shell_ipc_install(wv);
-    webkit_web_view_load_uri(wv, "data:text/html,<h1>hello shell</h1>");
+    webkit_web_view_load_uri(wv, "app://local/index.html");
 
     gtk_window_set_child(win, wv_widget);
     gtk_window_present(win);

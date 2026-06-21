@@ -7,6 +7,10 @@ const seam = @cImport({
 const ipc = @import("core/ipc/broker.zig");
 const config = @import("core/config/config.zig");
 const logger = @import("core/log/log.zig");
+// Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
+comptime {
+    _ = @import("core/assets/resolver.zig");
+}
 
 pub const std_options: std.Options = .{
     .log_level = .debug,
@@ -34,6 +38,13 @@ export fn main() c_int {
     };
     logger.setLevel(configuredLogLevel(cfg.log_level));
     log.debug("log level set to {t}", .{cfg.log_level});
+
+    const ui_path_z = std.heap.page_allocator.dupeZ(u8, cfg.ui_path) catch |err| {
+        std.log.err("failed to allocate bundle root: {s}", .{@errorName(err)});
+        return 1;
+    };
+    seam.shell_set_bundle_root(ui_path_z.ptr);
+    log.debug("bundle root: {s}", .{cfg.ui_path});
 
     seam.shell_run();
     return 0;
