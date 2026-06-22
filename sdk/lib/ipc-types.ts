@@ -18,6 +18,9 @@ export type EventPayloads = {
   'system.disk': { mountpoint: string; total_bytes: number; free_bytes: number; used_bytes: number; percent: number };
   'power.battery': { present: boolean; state: 'unknown' | 'charging' | 'discharging' | 'empty' | 'full' | 'pending_charge' | 'pending_discharge'; percent?: number | null; timeTo?: number | null; rateW?: number | null; onBattery: boolean };
   'power.profile': { active?: string | null; profiles: Array<{ profile: string; driver: string }> };
+  'audio.sinks': { nodes: Array<{ id: number; name: string; nick: string; volume: number; muted: boolean }> };
+  'audio.sources': { nodes: Array<{ id: number; name: string; nick: string; volume: number; muted: boolean }> };
+  'audio.default': { sink?: string | null; source?: string | null };
 };
 
 export type CommandArgs = {
@@ -25,6 +28,9 @@ export type CommandArgs = {
   'hyprland.dispatch': { dispatcher: string; args: string };
   'brightness.set': { value: number };
   'power.profile.set': { profile: string };
+  'audio.setVolume': { id: number; volume: number };
+  'audio.setMute': { id: number; muted: boolean };
+  'audio.setDefault': { name: string; kind: string };
 };
 
 export type CommandReplies = {
@@ -32,6 +38,9 @@ export type CommandReplies = {
   'hyprland.dispatch': { ok: boolean };
   'brightness.set': { ok: boolean; value?: number | null; error?: string | null };
   'power.profile.set': { ok: boolean; profile: string; error?: string | null };
+  'audio.setVolume': { ok: boolean };
+  'audio.setMute': { ok: boolean };
+  'audio.setDefault': { ok: boolean };
 };
 
 export type EventChannel = keyof EventPayloads;

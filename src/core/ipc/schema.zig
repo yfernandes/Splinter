@@ -135,6 +135,54 @@ pub const PowerProfile = struct {
     profiles: []const PowerProfileItem,
 };
 
+// ---- Audio payloads ----
+
+pub const AudioNodeItem = struct {
+    id: u32,
+    name: []const u8,
+    nick: []const u8,
+    volume: f64,
+    muted: bool,
+};
+
+pub const AudioNodeList = struct {
+    nodes: []const AudioNodeItem,
+};
+
+pub const AudioDefault = struct {
+    sink: ?[]const u8,
+    source: ?[]const u8,
+};
+
+// ---- Audio commands ----
+
+pub const AudioSetVolumeArgs = struct {
+    id: u32,
+    volume: f64,
+};
+
+pub const AudioSetVolumeReply = struct {
+    ok: bool,
+};
+
+pub const AudioSetMuteArgs = struct {
+    id: u32,
+    muted: bool,
+};
+
+pub const AudioSetMuteReply = struct {
+    ok: bool,
+};
+
+pub const AudioSetDefaultArgs = struct {
+    name: []const u8,
+    kind: []const u8,
+};
+
+pub const AudioSetDefaultReply = struct {
+    ok: bool,
+};
+
 // ---- Commands ----
 
 pub const HyprlandFocusArgs = struct {
@@ -188,27 +236,33 @@ pub const Command = struct {
 };
 
 pub const events = [_]Event{
-    .{ .channel = "hyprland.workspaces",     .payload = HyprlandWorkspaceList },
+    .{ .channel = "hyprland.workspaces", .payload = HyprlandWorkspaceList },
     .{ .channel = "hyprland.activeworkspace", .payload = HyprlandActiveWorkspace },
-    .{ .channel = "hyprland.clients",        .payload = HyprlandClientList },
-    .{ .channel = "hyprland.monitors",       .payload = HyprlandMonitorList },
-    .{ .channel = "hyprland.activewindow",   .payload = HyprlandActiveWindow },
-    .{ .channel = "audio.sink.default",      .payload = AudioSinkDefault },
-    .{ .channel = "shell.monitors",          .payload = MonitorList },
-    .{ .channel = "brightness.screen",       .payload = BrightnessState },
-    .{ .channel = "brightness.keyboard",     .payload = BrightnessState },
-    .{ .channel = "system.cpu",              .payload = SystemCpu },
-    .{ .channel = "system.memory",           .payload = SystemMemory },
-    .{ .channel = "system.disk",             .payload = SystemDisk },
-    .{ .channel = "power.battery",           .payload = PowerBattery },
-    .{ .channel = "power.profile",           .payload = PowerProfile },
+    .{ .channel = "hyprland.clients", .payload = HyprlandClientList },
+    .{ .channel = "hyprland.monitors", .payload = HyprlandMonitorList },
+    .{ .channel = "hyprland.activewindow", .payload = HyprlandActiveWindow },
+    .{ .channel = "audio.sink.default", .payload = AudioSinkDefault },
+    .{ .channel = "shell.monitors", .payload = MonitorList },
+    .{ .channel = "brightness.screen", .payload = BrightnessState },
+    .{ .channel = "brightness.keyboard", .payload = BrightnessState },
+    .{ .channel = "system.cpu", .payload = SystemCpu },
+    .{ .channel = "system.memory", .payload = SystemMemory },
+    .{ .channel = "system.disk", .payload = SystemDisk },
+    .{ .channel = "power.battery",  .payload = PowerBattery },
+    .{ .channel = "power.profile",  .payload = PowerProfile },
+    .{ .channel = "audio.sinks",    .payload = AudioNodeList },
+    .{ .channel = "audio.sources",  .payload = AudioNodeList },
+    .{ .channel = "audio.default",  .payload = AudioDefault },
 };
 
 pub const commands = [_]Command{
-    .{ .channel = "hyprland.focus",    .args = HyprlandFocusArgs,    .reply = HyprlandFocusReply },
+    .{ .channel = "hyprland.focus", .args = HyprlandFocusArgs, .reply = HyprlandFocusReply },
     .{ .channel = "hyprland.dispatch", .args = HyprlandDispatchArgs, .reply = HyprlandDispatchReply },
-    .{ .channel = "brightness.set",    .args = BrightnessSetArgs,    .reply = BrightnessSetReply },
-    .{ .channel = "power.profile.set", .args = PowerProfileSetArgs,  .reply = PowerProfileSetReply },
+    .{ .channel = "brightness.set", .args = BrightnessSetArgs, .reply = BrightnessSetReply },
+    .{ .channel = "power.profile.set",  .args = PowerProfileSetArgs,  .reply = PowerProfileSetReply },
+    .{ .channel = "audio.setVolume",    .args = AudioSetVolumeArgs,   .reply = AudioSetVolumeReply },
+    .{ .channel = "audio.setMute",      .args = AudioSetMuteArgs,     .reply = AudioSetMuteReply },
+    .{ .channel = "audio.setDefault",   .args = AudioSetDefaultArgs,  .reply = AudioSetDefaultReply },
 };
 
 pub fn isEventChannel(channel: []const u8) bool {

@@ -14,6 +14,7 @@ const hyprland = @import("services/hyprland/service.zig");
 const brightness = @import("services/brightness/service.zig");
 const sysstat = @import("services/sysstat/service.zig");
 const power = @import("services/power/service.zig");
+const audio_svc = @import("services/audio/service.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
 comptime {
     _ = @import("core/assets/resolver.zig");
@@ -100,6 +101,15 @@ export fn main() c_int {
         break :blk null;
     };
     defer if (power_service) |*svc| svc.stop();
+
+    var audio_service: ?audio_svc.AudioService = audio_svc.AudioService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        log.warn("audio service failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (audio_service) |*svc| svc.stop();
 
     // Dev mode: start a bundle file-watcher that reloads the WebView on change.
     var watcher: ?dev_watcher.Watcher = startDevWatcher(cfg.ui_path);
