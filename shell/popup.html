@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>System Info</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+      :root {
+        --bg: #17191f;
+        --bar: #222833;
+        --line: #3b4654;
+        --text: #e3e8ef;
+        --muted: #94a3b8;
+        --accent: #77b7d7;
+      }
+
+      body {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding: 20px 24px;
+        background: var(--bg);
+        color: var(--text);
+        font: 13px/1.7 ui-monospace, monospace;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      h1 {
+        font: 600 12px/1 system-ui, sans-serif;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+
+      #content {
+        flex: 1;
+        white-space: pre;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      #status {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>System Info</h1>
+    <pre id="content">Loading…</pre>
+    <div id="status"></div>
+    <script type="module" src="./dist/popup.js"></script>
+  </body>
+</html>

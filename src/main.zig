@@ -29,6 +29,7 @@ const screencopy_svc = @import("services/screencopy/service.zig");
 const auth_svc = @import("services/auth/service.zig");
 const polkit_svc = @import("services/auth/polkit_service.zig");
 const greetd_svc = @import("services/greetd/service.zig");
+const popup_svc = @import("services/popup/service.zig");
 const socket_server_mod = @import("core/ipc/socket_server.zig");
 const plugin_manager_mod = @import("core/plugins/manager.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
@@ -244,6 +245,15 @@ export fn main() c_int {
         break :blk null;
     };
     defer if (greetd_service) |*svc| svc.stop();
+
+    var popup_service: ?popup_svc.PopupService = popup_svc.PopupService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        log.warn("popup service failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (popup_service) |*svc| svc.stop();
 
     var screencopy_service: ?screencopy_svc.ScreencopyService = screencopy_svc.ScreencopyService.start(
         std.heap.page_allocator,

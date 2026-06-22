@@ -42,11 +42,11 @@ compositor place the window as a floating toplevel.
 
 ## Exit criteria
 
-- [ ] Clicking the reference bar opens a centered floating window the user can move and resize.
-- [ ] The popup shows CPU, memory, battery, and network info from live IPC channels.
-- [ ] Closing the popup (window chrome or Escape) works; clicking the bar again re-opens it.
-- [ ] The IPC command is typed end-to-end (schema → generated TS types → SDK).
+- [x] Clicking the reference bar opens a centered floating window the user can move and resize.
+- [x] The popup shows CPU, memory, battery, and network info from live IPC channels.
+- [x] Closing the popup (window chrome or Escape) works; clicking the bar again re-opens it.
+- [x] The IPC command is typed end-to-end (schema → generated TS types → SDK).
 
 ## Tasks
 
-- [ ] M12-T01 — Popup surface: IPC command, GTK window, reference popup page
+- [x] M12-T01 — Popup surface: IPC command, GTK window, reference popup page

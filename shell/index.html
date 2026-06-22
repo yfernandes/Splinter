@@ -87,38 +87,6 @@
         color: #101318;
       }
 
-      /* Modal overlay */
-      #modal {
-        position: fixed;
-        inset: 0;
-        margin: auto;
-        width: 420px;
-        padding: 20px 24px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background: var(--bar);
-        color: var(--text);
-        font: 13px/1.7 ui-monospace, monospace;
-      }
-
-      #modal::backdrop {
-        background: rgb(0 0 0 / 0.45);
-        backdrop-filter: blur(3px);
-      }
-
-      #modal-close {
-        position: absolute;
-        top: 10px;
-        right: 14px;
-        border: none;
-        background: none;
-        color: var(--muted);
-        font: 18px/1 system-ui;
-        cursor: pointer;
-        padding: 0;
-      }
-
-      #modal-close:hover { color: var(--text); }
     </style>
   </head>
   <body>
@@ -127,11 +95,6 @@
       <div id="bar-clock">--:--:--</div>
       <div id="bar-right"></div>
     </div>
-
-    <dialog id="modal">
-      <button id="modal-close" aria-label="Close">×</button>
-      <pre id="modal-body"></pre>
-    </dialog>
 
     <script type="module" src="./dist/main.js"></script>
   </body>

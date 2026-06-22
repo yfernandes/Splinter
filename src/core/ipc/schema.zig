@@ -452,6 +452,20 @@ pub const BluetoothCommandReply = struct {
 
 
 
+// ---- Popup commands (M12-T01) ----
+
+pub const ShellPopupOpenArgs = struct {
+    url: ?[]const u8 = null,
+    width: ?i64 = null,
+    height: ?i64 = null,
+};
+
+pub const ShellPopupCloseArgs = struct {};
+
+pub const ShellPopupReply = struct {
+    ok: bool,
+};
+
 // ---- Auth payloads (M09-T01) ----
 
 pub const AuthBeginArgs = struct {
@@ -695,6 +709,9 @@ pub const commands = [_]Command{
     .{ .channel = "toplevels.activate",     .args = ToplevelIdArgs,           .reply = ToplevelCommandReply },
     .{ .channel = "toplevels.close",        .args = ToplevelIdArgs,           .reply = ToplevelCommandReply },
     .{ .channel = "toplevels.setMaximized", .args = ToplevelSetMaximizedArgs, .reply = ToplevelCommandReply },
+    .{ .channel = "shell.popup.open",   .args = ShellPopupOpenArgs,   .reply = ShellPopupReply },
+    .{ .channel = "shell.popup.close",  .args = ShellPopupCloseArgs,  .reply = ShellPopupReply },
+    .{ .channel = "shell.popup.toggle", .args = ShellPopupCloseArgs,  .reply = ShellPopupReply },
     .{ .channel = "greetd.authenticate", .args = GreetdAuthenticateArgs, .reply = GreetdCommandReply },
     .{ .channel = "greetd.respond",      .args = GreetdRespondArgs,      .reply = GreetdCommandReply },
     .{ .channel = "greetd.start",        .args = GreetdStartArgs,        .reply = GreetdCommandReply },

@@ -57,6 +57,20 @@ void *shell_create_surface(const ShellSurfaceSpec *spec);
 // Destroy a surface by handle returned from shell_create_surface.
 void shell_destroy_surface(void *handle);
 
+// --- Popup surface (M12-T01) ---
+
+// Called when the popup window is closed by the compositor or user.
+typedef void (*shell_popup_destroy_fn)(void *userdata);
+
+// Create a plain GtkApplicationWindow (no layer shell) with a WebView.
+// The compositor treats this as a floating XDG toplevel — moveable and resizable.
+// on_destroy is called (from the GLib main thread) when the window is closed.
+// Returns an opaque handle (GtkWindow*); NULL on failure.
+void *shell_create_popup(const char *uri, int width, int height, shell_popup_destroy_fn on_destroy, void *userdata);
+
+// Bring a window to the foreground. Wraps gtk_window_present.
+void shell_focus_window(void *handle);
+
 // Enumerate existing monitors and connect monitor-added/removed signals.
 // For each existing monitor, calls zig_shell_monitor_added.
 // Must be called from on_activate (GLib main thread, after GDK is initialised).

@@ -2,7 +2,7 @@
 id: M12-T01
 title: Popup surface: IPC command, GTK window, reference popup page
 milestone: M12
-status: todo
+status: done
 priority: P1
 estimate: M
 depends_on: [M11-T02]

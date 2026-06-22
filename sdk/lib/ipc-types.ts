@@ -75,6 +75,9 @@ export type CommandArgs = {
   'toplevels.activate': { id: number };
   'toplevels.close': { id: number };
   'toplevels.setMaximized': { id: number; maximized: boolean };
+  'shell.popup.open': { url?: string | null; width?: number | null; height?: number | null };
+  'shell.popup.close': {  };
+  'shell.popup.toggle': {  };
   'greetd.authenticate': { username: string };
   'greetd.respond': { response?: string | null };
   'greetd.start': { cmd: Array<string>; env: Array<string> };
@@ -116,6 +119,9 @@ export type CommandReplies = {
   'toplevels.activate': { ok: boolean; error?: string | null };
   'toplevels.close': { ok: boolean; error?: string | null };
   'toplevels.setMaximized': { ok: boolean; error?: string | null };
+  'shell.popup.open': { ok: boolean };
+  'shell.popup.close': { ok: boolean };
+  'shell.popup.toggle': { ok: boolean };
   'greetd.authenticate': { ok: boolean; error?: string | null };
   'greetd.respond': { ok: boolean; error?: string | null };
   'greetd.start': { ok: boolean; error?: string | null };
