@@ -99,6 +99,17 @@ void shell_schedule_reload(void) {
     g_idle_add(idle_reload, NULL);
 }
 
+void shell_ipc_uninstall(WebKitWebView *wv) {
+    for (int i = 0; i < shell_webview_count; i++) {
+        if (shell_webviews[i] == wv) {
+            for (int j = i; j < shell_webview_count - 1; j++)
+                shell_webviews[j] = shell_webviews[j + 1];
+            shell_webview_count--;
+            return;
+        }
+    }
+}
+
 void shell_ipc_install(WebKitWebView *webview) {
     if (shell_webview_count >= SHELL_MAX_WEBVIEWS) {
         g_warning("shell_ipc_install: too many WebViews; IPC not installed on this surface");

@@ -2,7 +2,7 @@
 id: M08-T02
 title: Session lock (ext-session-lock-v1)
 milestone: M08
-status: todo
+status: done
 priority: P1
 estimate: L
 depends_on: [M08-T01, M02-T04]

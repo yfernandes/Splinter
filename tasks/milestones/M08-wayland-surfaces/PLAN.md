@@ -35,6 +35,6 @@ bus: session lock, idle notification, foreign-toplevel management, and screencop
 ## Tasks
 
 - [x] M08-T01 — Wayland protocol foundation (scanner + GDK display reuse)
-- [ ] M08-T02 — Session lock (`ext-session-lock-v1`)
-- [ ] M08-T03 — Idle notify + foreign-toplevel management
+- [x] M08-T02 — Session lock (`ext-session-lock-v1`)
+- [x] M08-T03 — Idle notify + foreign-toplevel management
 - [ ] M08-T04 — Screencopy (`wlr-screencopy-unstable-v1`)

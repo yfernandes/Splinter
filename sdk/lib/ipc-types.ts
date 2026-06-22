@@ -32,6 +32,9 @@ export type EventPayloads = {
   'audio.default': { sink?: string | null; source?: string | null };
   'media.players': { players: Array<{ bus_name: string; playback_status: 'Playing' | 'Paused' | 'Stopped'; metadata: { title?: string | null; artist?: string | null; album?: string | null; art_url?: string | null; length_us?: number | null }; position_us: number }> };
   'media.active': { bus_name?: string | null };
+  'session.state': { locked: boolean };
+  'idle.state': { idle: boolean; timeoutMs: number };
+  'toplevels.list': { toplevels: Array<{ id: number; title: string; appId: string; minimized: boolean; maximized: boolean; activated: boolean; fullscreen: boolean; parentId: number }> };
 };
 
 export type CommandArgs = {
@@ -61,6 +64,11 @@ export type CommandArgs = {
   'media.previous': { bus_name?: string | null };
   'media.seek': { bus_name?: string | null; offset_us: number };
   'media.setActive': { bus_name?: string | null };
+  'session.lock': {  };
+  'session.unlock': {  };
+  'toplevels.activate': { id: number };
+  'toplevels.close': { id: number };
+  'toplevels.setMaximized': { id: number; maximized: boolean };
 };
 
 export type CommandReplies = {
@@ -90,6 +98,11 @@ export type CommandReplies = {
   'media.previous': { ok: boolean };
   'media.seek': { ok: boolean };
   'media.setActive': { ok: boolean };
+  'session.lock': { ok: boolean; error?: string | null };
+  'session.unlock': { ok: boolean; error?: string | null };
+  'toplevels.activate': { ok: boolean; error?: string | null };
+  'toplevels.close': { ok: boolean; error?: string | null };
+  'toplevels.setMaximized': { ok: boolean; error?: string | null };
 };
 
 export type EventChannel = keyof EventPayloads;

@@ -2,7 +2,7 @@
 id: M08-T03
 title: Idle notify + foreign-toplevel management
 milestone: M08
-status: todo
+status: done
 priority: P2
 estimate: M
 depends_on: [M08-T01]
@@ -25,12 +25,12 @@ Hyprland setups.
 
 ## Acceptance criteria
 
-- [ ] Idle: create idle notifications for configurable timeouts; publish `idle.state`
-      (`{ idle, sinceTimeout }`) on `idled`/`resumed`.
-- [ ] Foreign-toplevel: track handles, accumulate per-handle props, commit on `done`;
+- [x] Idle: create idle notifications for configurable timeouts; publish `idle.state`
+      (`{ idle, timeoutMs }`) on `idled`/`resumed`.
+- [x] Foreign-toplevel: track handles, accumulate per-handle props, commit on `done`;
       publish `toplevels.list`.
-- [ ] Commands: `toplevels.activate`, `toplevels.close`, `toplevels.setMaximized`.
-- [ ] Multiple idle timeouts can coexist (e.g. dim at 60s, lock at 300s).
+- [x] Commands: `toplevels.activate`, `toplevels.close`, `toplevels.setMaximized`.
+- [x] Multiple idle timeouts can coexist (e.g. dim at 60s, lock at 300s).
 
 ## Implementation notes
 

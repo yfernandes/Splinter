@@ -450,6 +450,64 @@ pub const BluetoothCommandReply = struct {
     @"error": ?[]const u8,
 };
 
+
+
+// ---- Session lock payloads ----
+
+pub const SessionLockState = struct {
+    locked: bool,
+};
+
+pub const SessionLockArgs = struct {};
+
+pub const SessionLockReply = struct {
+    ok: bool,
+    @"error": ?[]const u8,
+};
+
+pub const SessionUnlockArgs = struct {};
+
+pub const SessionUnlockReply = struct {
+    ok: bool,
+    @"error": ?[]const u8,
+};
+
+// ---- Idle and foreign-toplevel payloads ----
+
+pub const IdleState = struct {
+    idle: bool,
+    timeoutMs: u32,
+};
+
+pub const ToplevelItem = struct {
+    id: u32,
+    title: []const u8,
+    appId: []const u8,
+    minimized: bool,
+    maximized: bool,
+    activated: bool,
+    fullscreen: bool,
+    parentId: u32,
+};
+
+pub const ToplevelList = struct {
+    toplevels: []const ToplevelItem,
+};
+
+pub const ToplevelIdArgs = struct {
+    id: u32,
+};
+
+pub const ToplevelSetMaximizedArgs = struct {
+    id: u32,
+    maximized: bool,
+};
+
+pub const ToplevelCommandReply = struct {
+    ok: bool,
+    @"error": ?[]const u8,
+};
+
 // ---- Desktop integration commands ----
 
 pub const NotificationInvokeArgs = struct {
@@ -529,6 +587,9 @@ pub const events = [_]Event{
     .{ .channel = "audio.default",  .payload = AudioDefault },
     .{ .channel = "media.players",  .payload = MediaPlayerList },
     .{ .channel = "media.active",   .payload = MediaActivePlayer },
+    .{ .channel = "session.state",  .payload = SessionLockState },
+    .{ .channel = "idle.state",     .payload = IdleState },
+    .{ .channel = "toplevels.list", .payload = ToplevelList },
 };
 
 pub const commands = [_]Command{
@@ -558,6 +619,11 @@ pub const commands = [_]Command{
     .{ .channel = "media.previous",     .args = MediaTransportArgs,   .reply = MediaTransportReply },
     .{ .channel = "media.seek",         .args = MediaSeekArgs,        .reply = MediaTransportReply },
     .{ .channel = "media.setActive",    .args = MediaSetActiveArgs,   .reply = MediaTransportReply },
+    .{ .channel = "session.lock",           .args = SessionLockArgs,          .reply = SessionLockReply },
+    .{ .channel = "session.unlock",         .args = SessionUnlockArgs,        .reply = SessionUnlockReply },
+    .{ .channel = "toplevels.activate",     .args = ToplevelIdArgs,           .reply = ToplevelCommandReply },
+    .{ .channel = "toplevels.close",        .args = ToplevelIdArgs,           .reply = ToplevelCommandReply },
+    .{ .channel = "toplevels.setMaximized", .args = ToplevelSetMaximizedArgs, .reply = ToplevelCommandReply },
 };
 
 pub fn isEventChannel(channel: []const u8) bool {

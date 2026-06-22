@@ -21,6 +21,9 @@ const network_svc = @import("services/network/service.zig");
 const bluetooth_svc = @import("services/bluetooth/service.zig");
 const notifications_svc = @import("services/notifications/service.zig");
 const tray_svc = @import("services/tray/service.zig");
+const session_lock_svc = @import("services/session_lock/service.zig");
+const idle_svc = @import("services/idle/service.zig");
+const toplevels_svc = @import("services/toplevels/service.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
 comptime {
     _ = @import("core/assets/resolver.zig");
@@ -161,6 +164,33 @@ export fn main() c_int {
         break :blk null;
     };
     defer if (tray_service) |*svc| svc.stop();
+
+    var session_lock_service: ?session_lock_svc.SessionLockService = session_lock_svc.SessionLockService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        log.warn("session lock service failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (session_lock_service) |*svc| svc.stop();
+
+    var idle_service: ?idle_svc.IdleService = idle_svc.IdleService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        log.warn("idle service failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (idle_service) |*svc| svc.stop();
+
+    var toplevels_service: ?toplevels_svc.ToplevelsService = toplevels_svc.ToplevelsService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        log.warn("toplevels service failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (toplevels_service) |*svc| svc.stop();
 
     // Dev mode: start a bundle file-watcher that reloads the WebView on change.
     var watcher: ?dev_watcher.Watcher = startDevWatcher(cfg.ui_path);
