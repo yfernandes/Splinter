@@ -452,6 +452,53 @@ pub const BluetoothCommandReply = struct {
 
 
 
+// ---- Auth payloads (M09-T01) ----
+
+pub const AuthBeginArgs = struct {
+    service: ?[]const u8 = null,
+    user: ?[]const u8 = null,
+};
+
+pub const AuthBeginReply = struct {
+    ok: bool,
+    conversationId: ?[]const u8,
+    @"error": ?[]const u8,
+};
+
+pub const AuthRespondArgs = struct {
+    conversationId: []const u8,
+    promptId: u32,
+    response: ?[]const u8,
+};
+
+pub const AuthRespondReply = struct {
+    ok: bool,
+    @"error": ?[]const u8,
+};
+
+pub const AuthCancelArgs = struct {
+    conversationId: []const u8,
+};
+
+pub const AuthCancelReply = struct {
+    ok: bool,
+};
+
+pub const AuthPromptStyle = enum { echo_off, echo_on, error_msg, text_info };
+
+pub const AuthPromptEvent = struct {
+    conversationId: []const u8,
+    promptId: u32,
+    style: AuthPromptStyle,
+    message: []const u8,
+};
+
+pub const AuthResultEvent = struct {
+    conversationId: []const u8,
+    ok: bool,
+    reason: ?[]const u8,
+};
+
 // ---- Session lock payloads ----
 
 pub const SessionLockState = struct {
@@ -587,6 +634,8 @@ pub const events = [_]Event{
     .{ .channel = "audio.default",  .payload = AudioDefault },
     .{ .channel = "media.players",  .payload = MediaPlayerList },
     .{ .channel = "media.active",   .payload = MediaActivePlayer },
+    .{ .channel = "auth.prompt",    .payload = AuthPromptEvent },
+    .{ .channel = "auth.result",    .payload = AuthResultEvent },
     .{ .channel = "session.state",  .payload = SessionLockState },
     .{ .channel = "idle.state",     .payload = IdleState },
     .{ .channel = "toplevels.list", .payload = ToplevelList },
@@ -619,6 +668,9 @@ pub const commands = [_]Command{
     .{ .channel = "media.previous",     .args = MediaTransportArgs,   .reply = MediaTransportReply },
     .{ .channel = "media.seek",         .args = MediaSeekArgs,        .reply = MediaTransportReply },
     .{ .channel = "media.setActive",    .args = MediaSetActiveArgs,   .reply = MediaTransportReply },
+    .{ .channel = "auth.begin",   .args = AuthBeginArgs,   .reply = AuthBeginReply },
+    .{ .channel = "auth.respond", .args = AuthRespondArgs, .reply = AuthRespondReply },
+    .{ .channel = "auth.cancel",  .args = AuthCancelArgs,  .reply = AuthCancelReply },
     .{ .channel = "session.lock",           .args = SessionLockArgs,          .reply = SessionLockReply },
     .{ .channel = "session.unlock",         .args = SessionUnlockArgs,        .reply = SessionUnlockReply },
     .{ .channel = "toplevels.activate",     .args = ToplevelIdArgs,           .reply = ToplevelCommandReply },

@@ -25,6 +25,7 @@ const session_lock_svc = @import("services/session_lock/service.zig");
 const idle_svc = @import("services/idle/service.zig");
 const toplevels_svc = @import("services/toplevels/service.zig");
 const screencopy_svc = @import("services/screencopy/service.zig");
+const auth_svc = @import("services/auth/service.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
 comptime {
     _ = @import("core/assets/resolver.zig");
@@ -192,6 +193,15 @@ export fn main() c_int {
         break :blk null;
     };
     defer if (toplevels_service) |*svc| svc.stop();
+
+    var auth_service: ?auth_svc.AuthService = auth_svc.AuthService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        log.warn("auth service failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (auth_service) |*svc| svc.stop();
 
     var screencopy_service: ?screencopy_svc.ScreencopyService = screencopy_svc.ScreencopyService.start(
         std.heap.page_allocator,

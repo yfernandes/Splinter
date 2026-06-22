@@ -40,4 +40,6 @@ test {
     _ = @import("services/network/types.zig");
     _ = @import("services/bluetooth/types.zig");
     _ = @import("services/notifications/types.zig");
+    _ = @import("services/auth/proto.zig");
+    _ = @import("services/auth/reducer.zig");
 }

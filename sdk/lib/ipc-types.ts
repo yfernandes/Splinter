@@ -32,6 +32,8 @@ export type EventPayloads = {
   'audio.default': { sink?: string | null; source?: string | null };
   'media.players': { players: Array<{ bus_name: string; playback_status: 'Playing' | 'Paused' | 'Stopped'; metadata: { title?: string | null; artist?: string | null; album?: string | null; art_url?: string | null; length_us?: number | null }; position_us: number }> };
   'media.active': { bus_name?: string | null };
+  'auth.prompt': { conversationId: string; promptId: number; style: 'echo_off' | 'echo_on' | 'error_msg' | 'text_info'; message: string };
+  'auth.result': { conversationId: string; ok: boolean; reason?: string | null };
   'session.state': { locked: boolean };
   'idle.state': { idle: boolean; timeoutMs: number };
   'toplevels.list': { toplevels: Array<{ id: number; title: string; appId: string; minimized: boolean; maximized: boolean; activated: boolean; fullscreen: boolean; parentId: number }> };
@@ -64,6 +66,9 @@ export type CommandArgs = {
   'media.previous': { bus_name?: string | null };
   'media.seek': { bus_name?: string | null; offset_us: number };
   'media.setActive': { bus_name?: string | null };
+  'auth.begin': { service?: string | null; user?: string | null };
+  'auth.respond': { conversationId: string; promptId: number; response?: string | null };
+  'auth.cancel': { conversationId: string };
   'session.lock': {  };
   'session.unlock': {  };
   'toplevels.activate': { id: number };
@@ -98,6 +103,9 @@ export type CommandReplies = {
   'media.previous': { ok: boolean };
   'media.seek': { ok: boolean };
   'media.setActive': { ok: boolean };
+  'auth.begin': { ok: boolean; conversationId?: string | null; error?: string | null };
+  'auth.respond': { ok: boolean; error?: string | null };
+  'auth.cancel': { ok: boolean };
   'session.lock': { ok: boolean; error?: string | null };
   'session.unlock': { ok: boolean; error?: string | null };
   'toplevels.activate': { ok: boolean; error?: string | null };
