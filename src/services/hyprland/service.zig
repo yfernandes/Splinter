@@ -4,6 +4,15 @@
 //   The socket reader thread copies event data into a mutex-protected queue, then
 //   schedules drain() on the GLib main loop via shell_schedule_idle().  All state
 //   mutation and broker.publish() calls happen inside drain(), on the main loop.
+//
+// Hyprland 0.55 socket protocol change:
+//   The old text protocol (`dispatch workspace 3`) was replaced by a Lua evaluator.
+//   Every command sent to .socket.sock is now wrapped in `return hl.dispatch(...)` and
+//   evaluated as Lua. The `hyprland.dispatch` IPC command therefore takes a raw Lua
+//   dispatch expression in its `cmd` field, e.g.:
+//     hl.dsp.focus({ workspace = 3 })   -- switch to workspace 3 by numeric ID
+//     hl.dsp.window.close()             -- close active window
+//   See docs/hyprland-compat.md for the full migration notes and common expressions.
 
 const std = @import("std");
 const seam = @cImport({
