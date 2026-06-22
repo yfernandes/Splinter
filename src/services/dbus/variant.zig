@@ -166,6 +166,14 @@ pub fn argBool(allocator: std.mem.Allocator, v: bool) ![:0]u8 {
     return std.fmt.allocPrintZ(allocator, "({s})", .{if (v) "true" else "false"});
 }
 
+/// Build a one-int64 args tuple: "(int64 N)".
+pub fn argI64(allocator: std.mem.Allocator, n: i64) ![:0]u8 {
+    var out: std.Io.Writer.Allocating = .init(allocator);
+    errdefer out.deinit();
+    try out.writer.print("(int64 {d})", .{n});
+    return out.toOwnedSliceSentinel(0);
+}
+
 /// Build an empty args tuple "()".
 pub fn argNone(allocator: std.mem.Allocator) ![:0]u8 {
     return std.fmt.allocPrintZ(allocator, "()", .{});

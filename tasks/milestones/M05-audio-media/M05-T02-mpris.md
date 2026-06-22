@@ -2,7 +2,7 @@
 id: M05-T02
 title: MPRIS media service
 milestone: M05
-status: todo
+status: done
 priority: P2
 estimate: M
 depends_on: [M04-T01]
@@ -23,14 +23,14 @@ the bus, so a media widget can show the current track and drive playback.
 
 ## Acceptance criteria
 
-- [ ] Discover existing MPRIS players (`ListNames`, filter prefix) and react to
+- [x] Discover existing MPRIS players (`ListNames`, filter prefix) and react to
       `NameOwnerChanged` (appear/disappear).
-- [ ] Per player: read `PlaybackStatus`, `Metadata` (title, artist, album, art url, length),
+- [x] Per player: read `PlaybackStatus`, `Metadata` (title, artist, album, art url, length),
       `Position`; subscribe to `PropertiesChanged`.
-- [ ] Channel `media.players` (array) and `media.active` (a chosen primary player).
-- [ ] Commands: `media.playpause`, `media.next`, `media.previous`, `media.seek`,
+- [x] Channel `media.players` (array) and `media.active` (a chosen primary player).
+- [x] Commands: `media.playpause`, `media.next`, `media.previous`, `media.seek`,
       `media.setActive` — routed to the right player's `Player` interface.
-- [ ] Players appearing/disappearing update the channels live.
+- [x] Players appearing/disappearing update the channels live.
 
 ## Implementation notes
 

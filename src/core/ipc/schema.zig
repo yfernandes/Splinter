@@ -135,6 +135,56 @@ pub const PowerProfile = struct {
     profiles: []const PowerProfileItem,
 };
 
+// ---- MPRIS media payloads ----
+
+pub const MediaPlaybackStatus = enum {
+    Playing,
+    Paused,
+    Stopped,
+};
+
+pub const MediaMetadata = struct {
+    title: ?[]const u8,
+    artist: ?[]const u8,
+    album: ?[]const u8,
+    art_url: ?[]const u8,
+    length_us: ?i64,
+};
+
+pub const MediaPlayerItem = struct {
+    bus_name: []const u8,
+    playback_status: MediaPlaybackStatus,
+    metadata: MediaMetadata,
+    position_us: i64,
+};
+
+pub const MediaPlayerList = struct {
+    players: []const MediaPlayerItem,
+};
+
+pub const MediaActivePlayer = struct {
+    bus_name: ?[]const u8,
+};
+
+// ---- MPRIS media commands ----
+
+pub const MediaTransportArgs = struct {
+    bus_name: ?[]const u8,
+};
+
+pub const MediaTransportReply = struct {
+    ok: bool,
+};
+
+pub const MediaSeekArgs = struct {
+    bus_name: ?[]const u8,
+    offset_us: i64,
+};
+
+pub const MediaSetActiveArgs = struct {
+    bus_name: ?[]const u8,
+};
+
 // ---- Audio payloads ----
 
 pub const AudioNodeItem = struct {
@@ -253,6 +303,8 @@ pub const events = [_]Event{
     .{ .channel = "audio.sinks",    .payload = AudioNodeList },
     .{ .channel = "audio.sources",  .payload = AudioNodeList },
     .{ .channel = "audio.default",  .payload = AudioDefault },
+    .{ .channel = "media.players",  .payload = MediaPlayerList },
+    .{ .channel = "media.active",   .payload = MediaActivePlayer },
 };
 
 pub const commands = [_]Command{
@@ -263,6 +315,11 @@ pub const commands = [_]Command{
     .{ .channel = "audio.setVolume",    .args = AudioSetVolumeArgs,   .reply = AudioSetVolumeReply },
     .{ .channel = "audio.setMute",      .args = AudioSetMuteArgs,     .reply = AudioSetMuteReply },
     .{ .channel = "audio.setDefault",   .args = AudioSetDefaultArgs,  .reply = AudioSetDefaultReply },
+    .{ .channel = "media.playpause",    .args = MediaTransportArgs,   .reply = MediaTransportReply },
+    .{ .channel = "media.next",         .args = MediaTransportArgs,   .reply = MediaTransportReply },
+    .{ .channel = "media.previous",     .args = MediaTransportArgs,   .reply = MediaTransportReply },
+    .{ .channel = "media.seek",         .args = MediaSeekArgs,        .reply = MediaTransportReply },
+    .{ .channel = "media.setActive",    .args = MediaSetActiveArgs,   .reply = MediaTransportReply },
 };
 
 pub fn isEventChannel(channel: []const u8) bool {

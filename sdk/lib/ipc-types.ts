@@ -21,6 +21,8 @@ export type EventPayloads = {
   'audio.sinks': { nodes: Array<{ id: number; name: string; nick: string; volume: number; muted: boolean }> };
   'audio.sources': { nodes: Array<{ id: number; name: string; nick: string; volume: number; muted: boolean }> };
   'audio.default': { sink?: string | null; source?: string | null };
+  'media.players': { players: Array<{ bus_name: string; playback_status: 'Playing' | 'Paused' | 'Stopped'; metadata: { title?: string | null; artist?: string | null; album?: string | null; art_url?: string | null; length_us?: number | null }; position_us: number }> };
+  'media.active': { bus_name?: string | null };
 };
 
 export type CommandArgs = {
@@ -31,6 +33,11 @@ export type CommandArgs = {
   'audio.setVolume': { id: number; volume: number };
   'audio.setMute': { id: number; muted: boolean };
   'audio.setDefault': { name: string; kind: string };
+  'media.playpause': { bus_name?: string | null };
+  'media.next': { bus_name?: string | null };
+  'media.previous': { bus_name?: string | null };
+  'media.seek': { bus_name?: string | null; offset_us: number };
+  'media.setActive': { bus_name?: string | null };
 };
 
 export type CommandReplies = {
@@ -41,6 +48,11 @@ export type CommandReplies = {
   'audio.setVolume': { ok: boolean };
   'audio.setMute': { ok: boolean };
   'audio.setDefault': { ok: boolean };
+  'media.playpause': { ok: boolean };
+  'media.next': { ok: boolean };
+  'media.previous': { ok: boolean };
+  'media.seek': { ok: boolean };
+  'media.setActive': { ok: boolean };
 };
 
 export type EventChannel = keyof EventPayloads;

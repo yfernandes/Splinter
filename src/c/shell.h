@@ -1,5 +1,6 @@
 #pragma once
 #include <stddef.h>
+#include <stdint.h>
 
 // Opaque entry point — hides all GTK/GLib types from Zig's translate-c.
 // GTK4's headers use _Pragma() inside macro expansions which Zig 0.16's
@@ -66,6 +67,15 @@ void shell_output_manager_init(void);
 // Used by service-module background threads to marshal work onto the main thread.
 typedef void (*shell_idle_fn)(void *ctx);
 void shell_schedule_idle(shell_idle_fn fn, void *ctx);
+
+// Schedule a repeating GLib timer on the main loop.
+// fn is called every interval_ms milliseconds with user_data.
+// fn must return 1 (G_SOURCE_CONTINUE) to keep firing or 0 (G_SOURCE_REMOVE) to stop.
+// Returns a GLib source id (non-zero) suitable for shell_timer_remove; 0 on failure.
+// Must be called from the GLib main thread.
+typedef int (*shell_timer_fn)(void *user_data);
+uint32_t shell_timer_add(unsigned int interval_ms, shell_timer_fn fn, void *user_data);
+void     shell_timer_remove(uint32_t source_id);
 
 // Implemented by Zig. C/GLib log forwarding calls this narrow ABI instead of
 // exposing GTK/GLib headers to Zig.

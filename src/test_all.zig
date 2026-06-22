@@ -31,4 +31,5 @@ test {
     _ = @import("services/sysstat/parser.zig");
     _ = @import("services/power/types.zig");
     _ = @import("services/audio/types.zig");
+    _ = @import("services/mpris/types.zig");
 }
