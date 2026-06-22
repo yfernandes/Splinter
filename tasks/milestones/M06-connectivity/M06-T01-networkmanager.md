@@ -2,7 +2,7 @@
 id: M06-T01
 title: NetworkManager service (wifi + ethernet)
 milestone: M06
-status: todo
+status: done
 priority: P1
 estimate: L
 depends_on: [M04-T01]
@@ -23,14 +23,14 @@ connect/disconnect — published on the bus.
 
 ## Acceptance criteria
 
-- [ ] Enumerate devices; classify ethernet vs wifi; track add/remove.
-- [ ] Per wifi device: list APs with `{ ssid, strength, security, bssid, active }`; decode
+- [x] Enumerate devices; classify ethernet vs wifi; track add/remove.
+- [x] Per wifi device: list APs with `{ ssid, strength, security, bssid, active }`; decode
       `Ssid` bytes to UTF-8; derive security from the flag triplet.
-- [ ] Channels: `network.devices`, `network.wifi.aps`, `network.state` (connectivity).
-- [ ] Commands: `network.scan` (`RequestScan`), `network.connect` (known →
+- [x] Channels: `network.devices`, `network.wifi.aps`, `network.state` (connectivity).
+- [x] Commands: `network.scan` (`RequestScan`), `network.connect` (known →
       `ActivateConnection`; new → `AddAndActivateConnection` with the `a{sa{sv}}` settings
       map), `network.disconnect` (device `Disconnect`).
-- [ ] Live updates on AP/strength/activation changes.
+- [x] Live updates on AP/strength/activation changes.
 
 ## Implementation notes
 

@@ -37,4 +37,6 @@ test {
     _ = @import("services/power/types.zig");
     _ = @import("services/audio/types.zig");
     _ = @import("services/mpris/types.zig");
+    _ = @import("services/network/types.zig");
+    _ = @import("services/bluetooth/types.zig");
 }

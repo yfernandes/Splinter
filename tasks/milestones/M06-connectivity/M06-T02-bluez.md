@@ -2,7 +2,7 @@
 id: M06-T02
 title: BlueZ Bluetooth service
 milestone: M06
-status: todo
+status: done
 priority: P2
 estimate: M
 depends_on: [M04-T01]
@@ -24,13 +24,13 @@ power/discovery/connect/pair controls, on the bus.
 
 ## Acceptance criteria
 
-- [ ] ObjectManager walk to seed adapters/devices; track via `InterfacesAdded/Removed`.
-- [ ] Adapter channel `bt.adapters { alias, powered, discovering, discoverable }`.
-- [ ] Device channel `bt.devices { address, alias, icon, connected, paired, battery? }`.
-- [ ] Commands: `bt.setPowered`, `bt.scan` (start/stop discovery), `bt.connect`,
+- [x] ObjectManager walk to seed adapters/devices; track via `InterfacesAdded/Removed`.
+- [x] Adapter channel `bt.adapters { alias, powered, discovering, discoverable }`.
+- [x] Device channel `bt.devices { address, alias, icon, connected, paired, battery? }`.
+- [x] Commands: `bt.setPowered`, `bt.scan` (start/stop discovery), `bt.connect`,
       `bt.disconnect`, `bt.pair`, `bt.remove`.
-- [ ] Battery percentage normalised to 0..1 when `Battery1` is present.
-- [ ] Live updates on connect/pair/battery changes.
+- [x] Battery percentage normalised to 0..1 when `Battery1` is present.
+- [x] Live updates on connect/pair/battery changes.
 
 ## Implementation notes
 

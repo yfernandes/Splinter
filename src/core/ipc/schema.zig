@@ -135,6 +135,69 @@ pub const PowerProfile = struct {
     profiles: []const PowerProfileItem,
 };
 
+// ---- Network payloads ----
+
+pub const NetworkDeviceItem = struct {
+    path: []const u8,
+    kind: []const u8,
+    interface: ?[]const u8,
+    state: ?i64,
+};
+
+pub const NetworkDeviceList = struct {
+    devices: []const NetworkDeviceItem,
+};
+
+pub const NetworkWifiApItem = struct {
+    path: []const u8,
+    device: []const u8,
+    ssid: []const u8,
+    strength: u8,
+    security: []const u8,
+    bssid: ?[]const u8,
+    active: bool,
+};
+
+pub const NetworkWifiApList = struct {
+    accessPoints: []const NetworkWifiApItem,
+};
+
+pub const NetworkState = struct {
+    available: bool,
+    state: ?i64,
+    connectivity: ?i64,
+};
+
+// ---- Bluetooth payloads ----
+
+pub const BluetoothAdapterItem = struct {
+    path: []const u8,
+    address: ?[]const u8,
+    alias: ?[]const u8,
+    powered: bool,
+    discovering: bool,
+    discoverable: bool,
+};
+
+pub const BluetoothAdapterList = struct {
+    adapters: []const BluetoothAdapterItem,
+};
+
+pub const BluetoothDeviceItem = struct {
+    path: []const u8,
+    adapter: ?[]const u8,
+    address: ?[]const u8,
+    alias: ?[]const u8,
+    icon: ?[]const u8,
+    connected: bool,
+    paired: bool,
+    battery: ?f64,
+};
+
+pub const BluetoothDeviceList = struct {
+    devices: []const BluetoothDeviceItem,
+};
+
 // ---- MPRIS media payloads ----
 
 pub const MediaPlaybackStatus = enum {
@@ -272,6 +335,55 @@ pub const PowerProfileSetReply = struct {
     @"error": ?[]const u8,
 };
 
+// ---- Network commands ----
+
+pub const NetworkScanArgs = struct {
+    device: ?[]const u8 = null,
+};
+
+pub const NetworkCommandReply = struct {
+    ok: bool,
+    @"error": ?[]const u8,
+};
+
+pub const NetworkConnectArgs = struct {
+    device: []const u8,
+    ssid: ?[]const u8 = null,
+    accessPoint: ?[]const u8 = null,
+    connection: ?[]const u8 = null,
+    psk: ?[]const u8 = null,
+};
+
+pub const NetworkDisconnectArgs = struct {
+    device: []const u8,
+};
+
+// ---- Bluetooth commands ----
+
+pub const BluetoothSetPoweredArgs = struct {
+    adapter: []const u8,
+    powered: bool,
+};
+
+pub const BluetoothScanArgs = struct {
+    adapter: []const u8,
+    enabled: bool,
+};
+
+pub const BluetoothDeviceArgs = struct {
+    device: []const u8,
+};
+
+pub const BluetoothRemoveArgs = struct {
+    device: []const u8,
+    adapter: ?[]const u8 = null,
+};
+
+pub const BluetoothCommandReply = struct {
+    ok: bool,
+    @"error": ?[]const u8,
+};
+
 // ---- Registry ----
 
 pub const Event = struct {
@@ -300,6 +412,11 @@ pub const events = [_]Event{
     .{ .channel = "system.disk", .payload = SystemDisk },
     .{ .channel = "power.battery",  .payload = PowerBattery },
     .{ .channel = "power.profile",  .payload = PowerProfile },
+    .{ .channel = "network.devices", .payload = NetworkDeviceList },
+    .{ .channel = "network.wifi.aps", .payload = NetworkWifiApList },
+    .{ .channel = "network.state", .payload = NetworkState },
+    .{ .channel = "bt.adapters", .payload = BluetoothAdapterList },
+    .{ .channel = "bt.devices", .payload = BluetoothDeviceList },
     .{ .channel = "audio.sinks",    .payload = AudioNodeList },
     .{ .channel = "audio.sources",  .payload = AudioNodeList },
     .{ .channel = "audio.default",  .payload = AudioDefault },
@@ -312,6 +429,15 @@ pub const commands = [_]Command{
     .{ .channel = "hyprland.dispatch", .args = HyprlandDispatchArgs, .reply = HyprlandDispatchReply },
     .{ .channel = "brightness.set", .args = BrightnessSetArgs, .reply = BrightnessSetReply },
     .{ .channel = "power.profile.set",  .args = PowerProfileSetArgs,  .reply = PowerProfileSetReply },
+    .{ .channel = "network.scan",       .args = NetworkScanArgs,      .reply = NetworkCommandReply },
+    .{ .channel = "network.connect",    .args = NetworkConnectArgs,   .reply = NetworkCommandReply },
+    .{ .channel = "network.disconnect", .args = NetworkDisconnectArgs, .reply = NetworkCommandReply },
+    .{ .channel = "bt.setPowered",      .args = BluetoothSetPoweredArgs, .reply = BluetoothCommandReply },
+    .{ .channel = "bt.scan",            .args = BluetoothScanArgs,       .reply = BluetoothCommandReply },
+    .{ .channel = "bt.connect",         .args = BluetoothDeviceArgs,     .reply = BluetoothCommandReply },
+    .{ .channel = "bt.disconnect",      .args = BluetoothDeviceArgs,     .reply = BluetoothCommandReply },
+    .{ .channel = "bt.pair",            .args = BluetoothDeviceArgs,     .reply = BluetoothCommandReply },
+    .{ .channel = "bt.remove",          .args = BluetoothRemoveArgs,     .reply = BluetoothCommandReply },
     .{ .channel = "audio.setVolume",    .args = AudioSetVolumeArgs,   .reply = AudioSetVolumeReply },
     .{ .channel = "audio.setMute",      .args = AudioSetMuteArgs,     .reply = AudioSetMuteReply },
     .{ .channel = "audio.setDefault",   .args = AudioSetDefaultArgs,  .reply = AudioSetDefaultReply },

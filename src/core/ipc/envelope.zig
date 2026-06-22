@@ -93,6 +93,10 @@ pub fn isValidChannel(channel: []const u8) bool {
                 if (saw_star) return false;
                 segment_len += 1;
             },
+            'A'...'Z' => {
+                if (saw_star or segment_len == 0) return false;
+                segment_len += 1;
+            },
             '-' => {
                 if (saw_star or segment_len == 0) return false;
                 segment_len += 1;
@@ -172,6 +176,7 @@ test "version and channel validation rejects unsupported wire shapes" {
 test "channel names are dotted service-first paths with optional trailing wildcard" {
     try std.testing.expect(isValidChannel("hyprland.workspaces"));
     try std.testing.expect(isValidChannel("audio.sink.default"));
+    try std.testing.expect(isValidChannel("audio.setVolume"));
     try std.testing.expect(isValidChannel("hyprland.*"));
     try std.testing.expect(isValidChannel("network.wifi-aps"));
 

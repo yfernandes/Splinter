@@ -45,6 +45,7 @@ pub fn build(b: *std.Build) void {
     const mkdir_obj = b.addSystemCommand(&.{ "mkdir", "-p", b.pathJoin(&.{ b.install_path, "obj" }) });
     const compile_zig = b.addSystemCommand(&.{
         zig,         "build-obj",
+        "-lc",
         "--dep",     "yaml",
         "-Isrc/shell",
         "-Isrc/services/dbus",

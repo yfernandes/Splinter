@@ -212,7 +212,7 @@ char *shell_dbus_get_all_properties(ShellDBusConn *conn,
                                     const char *interface_name)
 {
     char *esc_iface = g_strescape(interface_name, NULL);
-    char *args_text = g_strdup_printf("('%s')", esc_iface);
+    char *args_text = g_strdup_printf("('%s',)", esc_iface);
     g_free(esc_iface);
 
     char *reply_text = shell_dbus_call_sync(conn, destination, object_path,

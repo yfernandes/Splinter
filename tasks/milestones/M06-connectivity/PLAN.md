@@ -26,12 +26,12 @@ adapters/devices with pair/connect/disconnect, on the bus.
 
 ## Exit criteria
 
-- [ ] WiFi AP list with SSID/strength/security; scan, connect to known + new, disconnect.
-- [ ] Ethernet presence/state reflected.
-- [ ] Bluetooth adapter power/discovery toggle; device list with connected/paired/battery;
+- [x] WiFi AP list with SSID/strength/security; scan, connect to known + new, disconnect.
+- [x] Ethernet presence/state reflected.
+- [x] Bluetooth adapter power/discovery toggle; device list with connected/paired/battery;
       connect/disconnect/pair.
 
 ## Tasks
 
-- [ ] M06-T01 — NetworkManager service (wifi + ethernet)
-- [ ] M06-T02 — BlueZ Bluetooth service
+- [x] M06-T01 — NetworkManager service (wifi + ethernet)
+- [x] M06-T02 — BlueZ Bluetooth service

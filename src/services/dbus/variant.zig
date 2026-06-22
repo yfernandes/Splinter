@@ -139,12 +139,12 @@ fn escapeString(allocator: std.mem.Allocator, s: []const u8) ![]u8 {
     return buf.toOwnedSlice();
 }
 
-/// Build a one-string args tuple: "('value')".
+/// Build a one-string args tuple: "('value',)".
 /// Returns owned sentinel slice; caller frees with allocator.free().
 pub fn argStr(allocator: std.mem.Allocator, s: []const u8) ![:0]u8 {
     const escaped = try escapeString(allocator, s);
     defer allocator.free(escaped);
-    return std.fmt.allocPrintZ(allocator, "({s})", .{escaped});
+    return std.fmt.allocPrintZ(allocator, "({s},)", .{escaped});
 }
 
 /// Build a two-string args tuple: "('a', 'b')".

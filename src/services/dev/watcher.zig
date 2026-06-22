@@ -108,7 +108,7 @@ fn watcherThread(ctx: *Ctx) void {
         _ = posix.poll(&poll_fds, POLL_MS) catch break;
 
         if (last_event != 0) {
-            const elapsed = std.time.milliTimestamp() - last_event;
+            const elapsed = monotonicMillis() - last_event;
             if (elapsed >= DEBOUNCE_MS) {
                 log.debug("bundle changed — scheduling reload", .{});
                 seam.shell_schedule_reload();
@@ -128,7 +128,7 @@ fn watcherThread(ctx: *Ctx) void {
 
             if (ev.mask & linux.IN.Q_OVERFLOW != 0) {
                 // Missed events: reload to be safe.
-                last_event = std.time.milliTimestamp();
+                last_event = monotonicMillis();
             } else if (ev.mask & linux.IN.ISDIR != 0 and
                 ev.mask & linux.IN.CREATE != 0)
             {
@@ -150,11 +150,19 @@ fn watcherThread(ctx: *Ctx) void {
                 linux.IN.MODIFY | linux.IN.CREATE) != 0 and
                 ev.mask & linux.IN.ISDIR == 0)
             {
-                last_event = std.time.milliTimestamp();
+                last_event = monotonicMillis();
             }
 
             off += event_sz;
         }
+    }
+}
+
+fn monotonicMillis() i64 {
+    var ts: linux.timespec = undefined;
+    switch (linux.errno(linux.clock_gettime(.MONOTONIC, &ts))) {
+        .SUCCESS => return @as(i64, @intCast(ts.sec)) * 1000 + @divTrunc(@as(i64, @intCast(ts.nsec)), 1_000_000),
+        else => return 0,
     }
 }
 

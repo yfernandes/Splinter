@@ -104,7 +104,10 @@ pub fn request(allocator: std.mem.Allocator, socket_dir: []const u8, cmd: []cons
 /// Hydrate initial state from j/monitors, j/workspaces, j/clients.
 /// Caller must call deinit() on the returned ParsedInitialState.
 pub fn hydrate(allocator: std.mem.Allocator, socket_dir: []const u8) !types.ParsedInitialState {
-    const opts: std.json.ParseOptions = .{ .ignore_unknown_fields = true };
+    const opts: std.json.ParseOptions = .{
+        .ignore_unknown_fields = true,
+        .allocate = .alloc_always,
+    };
 
     const monitors_json = try request(allocator, socket_dir, "j/monitors");
     defer allocator.free(monitors_json);
