@@ -2,7 +2,7 @@
 id: M10-T04
 title: shell-ctl — CLI client for the IPC socket
 milestone: M10
-status: todo
+status: done
 priority: P1
 estimate: S
 depends_on: [M01-T02]
@@ -35,16 +35,16 @@ shell-ctl subscribe hyprland.active_workspace   # stream events to stdout
 
 ## Acceptance criteria
 
-- [ ] `shell-ctl <command> [channel] [args…]` connects to the daemon socket, sends the
+- [x] `shell-ctl <command> [channel] [args…]` connects to the daemon socket, sends the
       command envelope, prints the reply (JSON to stdout), and exits 0 on success, non-zero
       on error.
-- [ ] `shell-ctl subscribe <channel>` streams events to stdout (one JSON line per event)
+- [x] `shell-ctl subscribe <channel>` streams events to stdout (one JSON line per event)
       until interrupted.
-- [ ] Socket path is discovered from `$XDG_RUNTIME_DIR/zig-shell.sock` (same as the daemon
-      publishes); overridable via `--socket` flag or `ZIG_SHELL_SOCKET` env var.
-- [ ] Human-readable output by default; `--json` flag forces raw JSON (useful for piping).
-- [ ] Error messages are actionable (e.g. "daemon not running — is zig-shell started?").
-- [ ] Works from Hyprland `exec` binds without a terminal (no stdin requirement).
+- [x] Socket path is discovered from `$XDG_RUNTIME_DIR/zig-shell/ipc.sock` (same as the
+      daemon publishes); overridable via `--socket` flag or `ZIG_SHELL_SOCKET` env var.
+- [x] Human-readable output by default; `--json` flag forces raw JSON (useful for piping).
+- [x] Error messages are actionable (e.g. "daemon not running — is zig-shell started?").
+- [x] Works from Hyprland `exec` binds without a terminal (no stdin requirement).
 - [ ] Documented in the M11 reference so shell authors know it exists.
 
 ## Implementation notes

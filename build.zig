@@ -123,6 +123,23 @@ pub fn build(b: *std.Build) void {
     const run_tests = b.addRunArtifact(tests);
     run_tests.step.dependOn(&check_ipc_types.step);
     b.step("test", "Run pure-core unit tests").dependOn(&run_tests.step);
+
+    // shell-ctl: thin IPC CLI client.  Pure Zig, no C or libc, so it avoids the
+    // GCC-16 crt1.o/.sframe issue that forces zig-shell itself through `zig cc`.
+    const cli_envelope_mod = b.createModule(.{
+        .root_source_file = b.path("src/core/ipc/envelope.zig"),
+        .target = b.graph.host,
+    });
+    const cli_exe = b.addExecutable(.{
+        .name = "shell-ctl",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/cli/main.zig"),
+            .target = b.graph.host,
+        }),
+    });
+    cli_exe.root_module.addImport("envelope", cli_envelope_mod);
+    b.installArtifact(cli_exe);
+    b.step("cli", "Build shell-ctl IPC client").dependOn(&cli_exe.step);
 }
 
 fn addIpcCodegenCommand(
