@@ -24,10 +24,10 @@ ipc.command('hyprland.dispatch', { cmd: 'hl.dsp.focus({ workspace = 3 })' })
 ### Common dispatch expressions
 
 ```ts
-// Switch to workspace by numeric ID
+// Switch to workspace — use numeric ID (not string name; string names silently no-op)
 { cmd: 'hl.dsp.focus({ workspace = 3 })' }
 
-// Workspace selector strings: relative, named, previous
+// Workspace selector strings work for special selectors only
 { cmd: 'hl.dsp.focus({ workspace = "+1" })' }
 { cmd: 'hl.dsp.focus({ workspace = "name:Web" })' }
 { cmd: 'hl.dsp.focus({ workspace = "previous" })' }

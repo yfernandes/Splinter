@@ -41,7 +41,7 @@ function renderWorkspaces(): void {
       // Stop propagation so the bar click handler doesn't open the modal.
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        ipc.command('hyprland.dispatch', { cmd: `hl.dsp.focus({ workspace = "${ws.name}" })` }).catch(() => {});
+        ipc.command('hyprland.dispatch', { cmd: `hl.dsp.focus({ workspace = ${ws.id} })` }).catch(() => {});
       });
       return btn;
     }),
