@@ -9,6 +9,7 @@ const seam = @cImport({
 const ipc = @import("core/ipc/broker.zig");
 const config = @import("core/config/config.zig");
 const logger = @import("core/log/log.zig");
+const lua = @import("core/lua/lua.zig");
 const dev_watcher = @import("services/dev/watcher.zig");
 const output_manager = @import("core/output/manager.zig");
 const hyprland = @import("services/hyprland/service.zig");
@@ -45,6 +46,9 @@ var ipc_broker: ipc.Broker = undefined;
 var ipc_broker_ready = false;
 var out_mgr: output_manager.OutputManager = undefined;
 var out_mgr_ready = false;
+var lua_runtime: ?*lua.LuaRuntime = null;
+// Atomic flag set by the SIGHUP handler; checked on the GLib timer.
+var sighup_pending: std.atomic.Value(bool) = .init(false);
 
 // `export fn` (not `pub fn main`) avoids pulling in Zig's start.zig/_start,
 // which would collide with crt1.o's _start when zig cc links the final binary.
@@ -53,9 +57,18 @@ export fn main() c_int {
     ipc_broker_ready = true;
     seam.shell_set_inbound_handler(shellInbound, null);
 
+    // Install SIGHUP handler for config reload.  The handler only sets an
+    // atomic flag; the GLib timer below checks it on the main thread.
+    const sa: std.posix.Sigaction = .{
+        .handler = .{ .handler = @ptrCast(&handleSighup) },
+        .mask = std.posix.sigemptyset(),
+        .flags = std.posix.SA.RESTART,
+    };
+    std.posix.sigaction(std.posix.SIG.HUP, &sa, null);
+
     // Config lives for the process lifetime; don't defer-deinit the arena.
     var config_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    const cfg = config.load(config_arena.allocator()) catch |err| {
+    const cfg = loadConfig(config_arena.allocator()) catch |err| {
         std.log.err("failed to load config: {s}", .{@errorName(err)});
         return 1;
     };
@@ -240,6 +253,14 @@ export fn main() c_int {
     var watcher: ?dev_watcher.Watcher = startDevWatcher(cfg.ui_path);
     defer if (watcher) |*w| w.stop();
 
+    // Wire Lua subscriptions now that all service command handlers are registered.
+    if (lua_runtime) |rt| {
+        rt.wireSubscriptions() catch |err|
+            log.warn("lua: failed to wire subscriptions: {s}", .{@errorName(err)});
+        // 500 ms GLib timer to pick up SIGHUP reload requests.
+        _ = seam.shell_timer_add(500, reloadTimer, null);
+    }
+
     seam.shell_run();
     return 0;
 }
@@ -307,6 +328,81 @@ fn drainIpcOutbound() void {
 
         seam.shell_post_to_webview(json_z.ptr);
     }
+}
+
+/// Try shell.lua first, then config.yaml, then built-in defaults.
+fn loadConfig(arena: std.mem.Allocator) !config.Config {
+    if (comptime !builtin.link_libc) return config.load(arena);
+
+    const xdg = if (std.c.getenv("XDG_CONFIG_HOME")) |v| std.mem.span(v) else null;
+    const home = if (std.c.getenv("HOME")) |v| std.mem.span(v) else null;
+
+    // Check for shell.lua.
+    if (try config.luaConfigPath(arena, xdg, home)) |lua_path| {
+        const exists = blk: {
+            const fd = std.posix.openat(std.posix.AT.FDCWD, lua_path, .{ .ACCMODE = .RDONLY }, 0) catch break :blk false;
+            std.Io.Threaded.closeFd(fd);
+            break :blk true;
+        };
+        if (exists) {
+            log.info("loading config from {s}", .{lua_path});
+            const lua_path_z = try std.heap.page_allocator.dupeZ(u8, lua_path);
+            defer std.heap.page_allocator.free(lua_path_z);
+
+            var rt = lua.LuaRuntime.init(std.heap.page_allocator, &ipc_broker) catch |err| {
+                log.err("lua: failed to init VM: {s}", .{@errorName(err)});
+                return err;
+            };
+            const cfg = rt.loadConfig(arena, lua_path_z) catch |err| {
+                log.err("lua: failed to load {s}: {s}", .{ lua_path, @errorName(err) });
+                rt.deinit();
+                return err;
+            };
+            lua_runtime = rt;
+            return cfg;
+        }
+    }
+
+    return config.load(arena);
+}
+
+fn handleSighup(_: c_int) callconv(.c) void {
+    sighup_pending.store(true, .release);
+}
+
+/// GLib timer callback — checks the SIGHUP flag and triggers a config reload.
+fn reloadTimer(_: ?*anyopaque) callconv(.c) c_int {
+    if (sighup_pending.swap(false, .acq_rel)) {
+        log.info("SIGHUP received — reloading shell.lua", .{});
+        if (lua_runtime) |rt| {
+            reloadLuaConfig(rt) catch |err|
+                log.err("lua: reload failed: {s}", .{@errorName(err)});
+        }
+    }
+    return 1; // G_SOURCE_CONTINUE
+}
+
+fn reloadLuaConfig(rt: *lua.LuaRuntime) !void {
+    const xdg = if (std.c.getenv("XDG_CONFIG_HOME")) |v| std.mem.span(v) else null;
+    const home = if (std.c.getenv("HOME")) |v| std.mem.span(v) else null;
+
+    var tmp = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+    defer tmp.deinit();
+
+    const lua_path = try config.luaConfigPath(tmp.allocator(), xdg, home) orelse return;
+    const lua_path_z = try tmp.allocator().dupeZ(u8, lua_path);
+
+    var cfg_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+    const new_cfg = rt.loadConfig(cfg_arena.allocator(), lua_path_z) catch |err| {
+        cfg_arena.deinit();
+        return err;
+    };
+
+    // Apply what can be changed at runtime without a restart.
+    logger.setLevel(configuredLogLevel(new_cfg.log_level));
+    log.info("config reloaded (log_level={s}; surface count={d})",
+        .{ @tagName(new_cfg.log_level), new_cfg.surfaces.len });
+    cfg_arena.deinit();
 }
 
 fn startDevWatcher(bundle_root: []const u8) ?dev_watcher.Watcher {

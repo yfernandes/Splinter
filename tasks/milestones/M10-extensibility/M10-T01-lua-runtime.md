@@ -2,7 +2,7 @@
 id: M10-T01
 title: Lua config VM and curated daemon API
 milestone: M10
-status: todo
+status: done
 priority: P1
 estimate: L
 depends_on: [M00-T03, M01-T02, M03-T02]
@@ -31,26 +31,26 @@ state and all unsafe/system-facing work.
 
 ## Acceptance criteria
 
-- [ ] The daemon discovers and evaluates `shell.lua` from the documented config path when
+- [x] The daemon discovers and evaluates `shell.lua` from the documented config path when
       present, while YAML remains the simple default path.
-- [ ] A Lua config file can return a table that validates into the same typed `Config` struct
+- [x] A Lua config file can return a table that validates into the same typed `Config` struct
       produced by the YAML loader.
-- [ ] If composition stays simple, Lua can import YAML fragments through a daemon-provided
+- [x] If composition stays simple, Lua can import YAML fragments through a daemon-provided
       helper backed by the same YAML parser/validation rules as `config.yaml`.
-- [ ] Lua API:
+- [x] Lua API:
   - `config(table)` or returned table — provide daemon config values.
   - `yaml(path) -> table` — optional helper to load declarative fragments with the daemon
     YAML loader, not a separate Lua-side parser.
   - `state.get(channel_or_key) -> table` — read selected daemon state snapshots.
   - `subscribe(channel, fn)` — register a callback invoked on selected events.
   - `command(channel, args_table) -> reply_table` — issue a broker command.
-- [ ] Lua tables map cleanly to JSON/config-representable shapes; unsupported values fail with
+- [x] Lua tables map cleanly to JSON/config-representable shapes; unsupported values fail with
       useful diagnostics.
-- [ ] Errors in config evaluation are caught and reported with file+line context; the daemon
+- [x] Errors in config evaluation are caught and reported with file+line context; the daemon
       either falls back to documented defaults or exits according to the chosen config policy.
-- [ ] A reload mechanism re-sources `shell.lua` and revalidates config without requiring a
+- [x] A reload mechanism re-sources `shell.lua` and revalidates config without requiring a
       daemon rebuild.
-- [ ] An example config demonstrates: compute surface config with variables/functions, subscribe
+- [x] An example config demonstrates: compute surface config with variables/functions, subscribe
       to a Hyprland workspace event, and issue a Hyprland dispatch command in response.
 
 ## Implementation notes

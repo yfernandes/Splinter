@@ -91,7 +91,7 @@ and exits. This falls out naturally from a documented socket — it is not a spe
 
 ## Tasks
 
-- [ ] M10-T01 — Lua config VM and curated daemon API
+- [x] M10-T01 — Lua config VM and curated daemon API
 - [ ] M10-T02 — Out-of-process plugin system (mechanism settled: socket)
 - [ ] M10-T03 — Lua config & extension recipes
 - [ ] M10-T04 — `shell-ctl` CLI client

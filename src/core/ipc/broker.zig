@@ -35,17 +35,25 @@ const Command = struct {
     handler: Handler,
 };
 
+const LocalSubscription = struct {
+    channel: []const u8,
+    context: *anyopaque,
+    callback: *const fn (*anyopaque, []const u8, std.json.Value) void,
+};
+
 pub const Broker = struct {
     allocator: std.mem.Allocator,
     subscriptions: std.ArrayList(Subscription) = .empty,
     commands: std.ArrayList(Command) = .empty,
     outbound: std.ArrayList(Outbound) = .empty,
     last_values: std.StringHashMap([]const u8),
+    local_subscriptions: std.ArrayList(LocalSubscription) = .empty,
 
     pub fn init(allocator: std.mem.Allocator) Broker {
         return .{
             .allocator = allocator,
             .last_values = std.StringHashMap([]const u8).init(allocator),
+            .local_subscriptions = .empty,
         };
     }
 
@@ -70,6 +78,11 @@ pub const Broker = struct {
             self.allocator.free(entry.value_ptr.*);
         }
         self.last_values.deinit();
+
+        for (self.local_subscriptions.items) |ls| {
+            self.allocator.free(ls.channel);
+        }
+        self.local_subscriptions.deinit(self.allocator);
     }
 
     pub fn publish(self: *Broker, channel: []const u8, payload: std.json.Value) !void {
@@ -83,6 +96,63 @@ pub const Broker = struct {
                 try self.enqueueEvent(sub.client_id, channel, payload);
             }
         }
+
+        // Fire in-process subscribers (e.g. Lua runtime) synchronously.
+        // Must be called on the GLib main thread — same constraint as publish itself.
+        for (self.local_subscriptions.items) |ls| {
+            if (matches(ls.channel, channel)) {
+                ls.callback(ls.context, channel, payload);
+            }
+        }
+    }
+
+    /// Register an in-process subscriber.  `callback` is called synchronously
+    /// from publish() on the GLib main thread for every matching event.
+    pub fn subscribeLocal(
+        self: *Broker,
+        channel: []const u8,
+        context: *anyopaque,
+        callback: *const fn (*anyopaque, []const u8, std.json.Value) void,
+    ) !void {
+        const owned = try self.allocator.dupe(u8, channel);
+        errdefer self.allocator.free(owned);
+        try self.local_subscriptions.append(self.allocator, .{
+            .channel = owned,
+            .context = context,
+            .callback = callback,
+        });
+    }
+
+    /// Return the most recently published JSON bytes for `channel`, or null.
+    /// The returned slice is broker-owned and valid until the next publish on this channel.
+    pub fn getLastValue(self: *const Broker, channel: []const u8) ?[]const u8 {
+        return self.last_values.get(channel);
+    }
+
+    /// Dispatch a command directly and return the reply payload.
+    /// Bypasses the outbound queue — intended for synchronous callers (e.g. Lua).
+    /// The reply is allocated from `arena`; caller owns it.
+    pub fn dispatchCommandSync(
+        self: *Broker,
+        channel: []const u8,
+        payload: std.json.Value,
+        arena: std.mem.Allocator,
+    ) !std.json.Value {
+        schema.validateCommandPayload(self.allocator, channel, payload) catch |err| switch (err) {
+            error.UnknownCommand => return error.UnknownCommand,
+            error.InvalidPayload => return error.InvalidPayload,
+            else => return err,
+        };
+
+        const handler = self.findCommand(channel) orelse return error.HandlerNotRegistered;
+        const response = try handler.call(handler.context, arena, payload);
+
+        schema.validateReplyPayload(self.allocator, channel, response) catch |err| {
+            deinitJsonValue(arena, response);
+            return err;
+        };
+
+        return response;
     }
 
     pub fn handle(self: *Broker, client_id: []const u8, msg: Envelope) !void {

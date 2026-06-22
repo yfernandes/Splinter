@@ -44,7 +44,8 @@ pub const Config = struct {
 };
 
 // Shape zig-yaml parses into; field names must match YAML keys.
-const ParsedConfig = struct {
+// pub so the Lua config extractor can build a ParsedConfig and call buildConfig.
+pub const ParsedConfig = struct {
     ui_path: []const u8 = "shell",
     log_level: LogLevel = .info,
     // When absent, a single default bar surface is synthesised.
@@ -120,9 +121,17 @@ pub fn load(arena: std.mem.Allocator) !Config {
     return loadFromPath(arena, path);
 }
 
+/// Compute the XDG config path for shell.lua (parallel to configPath for config.yaml).
+/// Returns null if neither xdg nor home is set.
+pub fn luaConfigPath(arena: std.mem.Allocator, xdg: ?[]const u8, home: ?[]const u8) !?[]const u8 {
+    if (xdg) |x| return try std.fs.path.join(arena, &.{ x, "zig-shell", "shell.lua" });
+    if (home) |h| return try std.fs.path.join(arena, &.{ h, ".config", "zig-shell", "shell.lua" });
+    return null;
+}
+
 const default_surface: SurfaceConfig = .{};
 
-fn buildConfig(arena: std.mem.Allocator, parsed: ParsedConfig) !Config {
+pub fn buildConfig(arena: std.mem.Allocator, parsed: ParsedConfig) !Config {
     const surfaces = if (parsed.surfaces) |s| s else blk: {
         const arr = try arena.alloc(SurfaceConfig, 1);
         arr[0] = default_surface;

@@ -1,0 +1,59 @@
+-- shell.lua — example programmatic config for zig-shell (M10-T01)
+--
+-- Place this file at one of:
+--   $XDG_CONFIG_HOME/zig-shell/shell.lua
+--   ~/.config/zig-shell/shell.lua
+--
+-- shell.lua takes priority over config.yaml when both are present.
+--
+-- Available globals:
+--   config(table)             — set daemon config (alternative to returning the table)
+--   yaml(path) → table        — load a YAML config fragment through the daemon loader
+--   state.get(channel) → any  — read the last cached broker value for a channel
+--   subscribe(channel, fn)    — register a callback for broker events (runs on main thread)
+--   command(channel, args)    — dispatch a broker command synchronously, returns reply
+--
+-- Safe stdlib: math, string, table, coroutine, utf8, io.read is NOT available.
+-- Removed: os, io, package, debug.
+
+-- ── Helper variables ──────────────────────────────────────────────────────
+
+local BAR_HEIGHT = 40
+
+-- ── Compose config from a YAML base and Lua overrides ────────────────────
+
+-- If you want to keep the declarative parts in YAML and only use Lua for
+-- dynamic sections, load the YAML fragment and merge it here.
+-- local base = yaml(os.getenv("HOME") .. "/.config/zig-shell/base.yaml")
+
+-- ── Config definition ────────────────────────────────────────────────────
+
+-- Return the config table from the script (or call config({...}) instead).
+return {
+    ui_path    = "shell",
+    log_level  = "info",
+
+    surfaces = {
+        {
+            name          = "bar",
+            entry         = "index.html",
+            layer         = "top",
+            anchor_left   = true,
+            anchor_right  = true,
+            anchor_bottom = true,
+            height        = BAR_HEIGHT,
+            exclusive_zone = BAR_HEIGHT,
+            keyboard_mode = "none",
+        },
+    },
+}
+
+-- ── Event subscriptions (run after config is applied) ────────────────────
+
+-- Subscribe to Hyprland workspace-change events and issue a dispatch command.
+-- Callbacks fire on the GLib main thread; they may call command() safely.
+subscribe("hyprland.workspace", function(ws)
+    -- ws = { id = 1, name = "1", ... }
+    -- Example: tell Hyprland to set a layout for every workspace switch.
+    -- command("hyprland.dispatch", { dispatcher = "layoutmsg", args = "cyclenext" })
+end)

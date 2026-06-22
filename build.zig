@@ -16,8 +16,7 @@ pub fn build(b: *std.Build) void {
     const generated_ipc_types = "sdk/lib/ipc-types.ts";
     const dev = b.option(bool, "dev", "Enable dev mode: WebKit devtools + file-watcher auto-reload") orelse false;
 
-    // System libraries resolved via pkg-config.  Append here as milestones land,
-    // e.g. "gio-2.0", "wayland-client", "lua-5.4".
+    // System libraries resolved via pkg-config.  Append here as milestones land.
     const pkgs = [_][]const u8{
         "gtk4",
         "gtk4-layer-shell-0",
@@ -29,6 +28,7 @@ pub fn build(b: *std.Build) void {
         "pam",
         "polkit-gobject-1",
         "polkit-agent-1",
+        "lua5.4",
     };
     const pkg_str = std.mem.join(b.allocator, " ", &pkgs) catch @panic("OOM");
 

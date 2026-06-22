@@ -150,14 +150,14 @@ places status lives). Task/milestone IDs are zero-padded two digits (`M01-T04`).
   X11 abstractions or fallbacks. Target wlroots-style compositors (Hyprland first).
 - **Static config is YAML** (chosen for readability — not JSON/ZON). JSON is only the IPC
   wire format.
-- **Extensibility uses three IPC-based surfaces** (all settled in `M10`):
+- **Extensibility uses three surfaces** (all settled in `M10`):
+  - **Embedded Lua config VM** (`shell.lua`) — the daemon hosts a Lua VM via `ziglua` (system
+    lua5.4). Lua is a *config language*: it returns a config table, reads broker state, subscribes
+    to events, and issues commands. Zig owns all subsystem state and unsafe work.
   - **Out-of-process plugins** — any-language subprocess connects to the daemon socket; this
-    is the primary plugin mechanism. No Zig required, no core recompile.
-  - **`zig-shell-lua`** — a standalone Lua IPC client (not embedded in the daemon) for
-    coordination scripts ("when I switch workspace, tell Hyprland and Neovim").
+    is the primary mechanism for adding new capabilities. No Zig required, no core recompile.
   - **`shell-ctl`** — thin one-shot CLI client to the socket; enables Hyprland keybinds and
     pipe-to-jq workflows.
-  None of these embed code in the Zig core; the IPC socket is the extension API.
 - **Libraries are welcome if good quality** — don't hand-roll what a vetted lib does (e.g.
   `zig-wayland`, a Zig YAML lib, `ziglua`). Native Zig is the default only when it's actually
   the better choice; C++ is allowed sparingly when a C++-only lib is the right tool.
