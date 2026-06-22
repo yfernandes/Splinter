@@ -42,7 +42,7 @@ export type EventPayloads = {
 
 export type CommandArgs = {
   'hyprland.focus': { target: string };
-  'hyprland.dispatch': { dispatcher: string; args: string };
+  'hyprland.dispatch': { cmd: string };
   'brightness.set': { value: number };
   'power.profile.set': { profile: string };
   'network.scan': { device?: string | null };

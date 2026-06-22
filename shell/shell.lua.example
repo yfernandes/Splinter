@@ -55,5 +55,5 @@ return {
 subscribe("hyprland.workspace", function(ws)
     -- ws = { id = 1, name = "1", ... }
     -- Example: tell Hyprland to set a layout for every workspace switch.
-    -- command("hyprland.dispatch", { dispatcher = "layoutmsg", args = "cyclenext" })
+    -- command("hyprland.dispatch", { cmd = "hl.dsp.layout.cyclenext()" })
 end)

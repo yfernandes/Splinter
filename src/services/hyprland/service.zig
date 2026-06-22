@@ -101,25 +101,20 @@ pub const HyprlandService = struct {
     }
 };
 
-// Issues `dispatch <dispatcher> <args>` on the request socket and returns
-// `{ ok: true }` on success. The broker has already schema-validated payload.
+// Issues `dispatch <cmd>` on the request socket where cmd is a full Lua
+// dispatch expression (e.g. `hl.dsp.focus({ workspace = "3" })`).
 fn handleDispatch(context: *anyopaque, allocator: std.mem.Allocator, payload: std.json.Value) anyerror!std.json.Value {
     const ctx: *ServiceCtx = @ptrCast(@alignCast(context));
-    const fields = payload.object;
-    const dispatcher = fields.get("dispatcher").?.string;
-    const args = fields.get("args").?.string;
+    const cmd_expr = payload.object.get("cmd").?.string;
 
-    // New Hyprland evaluates socket commands as Lua: `dispatch x` becomes
-    // `return hl.dispatch(x)`. The whole "dispatcher args" payload must be
-    // a single Lua string; long-bracket syntax [[...]] avoids any escaping.
-    const cmd = try std.fmt.allocPrint(allocator, "dispatch [[{s} {s}]]", .{ dispatcher, args });
+    const cmd = try std.fmt.allocPrint(allocator, "dispatch {s}", .{cmd_expr});
     defer allocator.free(cmd);
 
     const response = try socket_mod.request(allocator, ctx.socket_dir, cmd);
     defer allocator.free(response);
 
     const ok = std.mem.startsWith(u8, response, "ok");
-    if (!ok) log.warn("hyprland dispatch '{s} {s}' replied: {s}", .{ dispatcher, args, response });
+    if (!ok) log.warn("hyprland dispatch '{s}' replied: {s}", .{ cmd_expr, response });
 
     var result: std.json.ObjectMap = .empty;
     errdefer result.deinit(allocator);

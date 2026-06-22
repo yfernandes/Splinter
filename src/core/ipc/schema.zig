@@ -373,8 +373,8 @@ pub const HyprlandFocusReply = struct {
 };
 
 pub const HyprlandDispatchArgs = struct {
-    dispatcher: []const u8,
-    args: []const u8,
+    /// Full Lua dispatch expression, e.g. `hl.dsp.focus({ workspace = "3" })`.
+    cmd: []const u8,
 };
 
 pub const HyprlandDispatchReply = struct {

@@ -145,8 +145,7 @@ test "schema validates command args and replies" {
 test "schema validates hyprland.dispatch args and reply" {
     var args: std.json.ObjectMap = .empty;
     defer args.deinit(std.testing.allocator);
-    try args.put(std.testing.allocator, "dispatcher", .{ .string = "workspace" });
-    try args.put(std.testing.allocator, "args", .{ .string = "2" });
+    try args.put(std.testing.allocator, "cmd", .{ .string = "hl.dsp.focus({ workspace = \"2\" })" });
 
     try validateCommandPayload(std.testing.allocator, "hyprland.dispatch", .{ .object = args });
 
