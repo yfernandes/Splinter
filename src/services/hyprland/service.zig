@@ -109,7 +109,11 @@ fn handleDispatch(context: *anyopaque, allocator: std.mem.Allocator, payload: st
     const dispatcher = fields.get("dispatcher").?.string;
     const args = fields.get("args").?.string;
 
-    const cmd = try std.fmt.allocPrint(allocator, "dispatch {s} {s}", .{ dispatcher, args });
+    // New Hyprland evaluates socket commands as Lua: `dispatch f args` becomes
+    // `return hl.dispatch(f args)`. The args must be a Lua string literal so
+    // we use long-bracket syntax [[...]] which is safe for any arg content
+    // (except the literal "]]", which doesn't appear in dispatcher args).
+    const cmd = try std.fmt.allocPrint(allocator, "dispatch {s} [[{s}]]", .{ dispatcher, args });
     defer allocator.free(cmd);
 
     const response = try socket_mod.request(allocator, ctx.socket_dir, cmd);
