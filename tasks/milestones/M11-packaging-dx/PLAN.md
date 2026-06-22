@@ -57,4 +57,4 @@ end users of a single bar. The two distributable artifacts are:
 
 - [x] M11-T01 — Config schema, channel/command reference & docs
 - [x] M11-T02 — Reference bundle: minimal working bar
-- [ ] M11-T03 — Daemon packaging & SDK distribution
+- [x] M11-T03 — Daemon packaging & SDK distribution

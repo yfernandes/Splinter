@@ -1,0 +1,35 @@
+# Maintainer: zig-shell maintainers
+pkgname=zig-shell
+pkgver=0.1.0_dev
+pkgrel=1
+pkgdesc='Wayland/Hyprland shell daemon with a WebKitGTK UI runtime'
+arch=('x86_64')
+url='https://github.com/zig-shell/zig-shell'
+license=('MIT')
+depends=(
+  'gtk4'
+  'gtk4-layer-shell'
+  'webkitgtk-6.0'
+  'pipewire'
+  'wayland'
+  'libpng'
+  'pam'
+  'polkit'
+  'lua'
+)
+makedepends=(
+  'zig'
+  'pkgconf'
+)
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver//_/-}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "${srcdir}/${pkgname}-${pkgver//_/-}"
+  zig build -Doptimize=ReleaseSafe
+}
+
+package() {
+  cd "${srcdir}/${pkgname}-${pkgver//_/-}"
+  zig build install -Doptimize=ReleaseSafe -p "${pkgdir}/usr"
+}

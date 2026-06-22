@@ -57,10 +57,10 @@ Create `index.html`:
 
 ## 2. Write the UI
 
-The SDK in this repository is plain TypeScript/JavaScript. Import it from wherever you
-vendor or package it; inside this repo the reference bundle imports from `sdk/lib`.
-Until M11-T03 publishes the SDK as a standalone package, treat `sdk/lib` as a local
-vendored dependency.
+The SDK in this repository is plain TypeScript/JavaScript. The release process publishes a
+versioned SDK tarball that contains `sdk/lib` plus typed fixtures. Until a registry package
+exists, download the SDK tarball from the matching GitHub release or create it locally with
+`zig build sdk-dist`, then copy or vendor it into your bundle.
 
 For a local experiment, create `main.js` and adjust the import path to wherever your
 bundle exposes the SDK:

@@ -2,7 +2,7 @@
 id: M11-T03
 title: Daemon packaging & SDK distribution
 milestone: M11
-status: todo
+status: done
 priority: P2
 estimate: M
 depends_on: [M00-T01, M11-T02]
@@ -32,17 +32,17 @@ reflect this split:
 
 ## Acceptance criteria
 
-- [ ] `zig build install` produces only the daemon binary in a documented prefix; no `shell/`
+- [x] `zig build install` produces only the daemon binary in a documented prefix; no `shell/`
       files are installed alongside it.
-- [ ] SDK published or versioned in a form shell authors can import without cloning this
+- [x] SDK published or versioned in a form shell authors can import without cloning this
       repo — decide the distribution channel (npm, JSR, or versioned release tarball) and
       ship it.
-- [ ] Reference bundle (`shell/`) is available as a standalone release artifact (tarball or
+- [x] Reference bundle (`shell/`) is available as a standalone release artifact (tarball or
       repo tag) that shell authors can download and use as a starting point.
-- [ ] Runtime dependency list documented (build + runtime), per distro where it differs.
-- [ ] At least one packaging recipe for the daemon (PKGBUILD/AUR, or a Nix flake).
-- [ ] A systemd user service / Hyprland `exec-once` example to launch the daemon.
-- [ ] Versioning scheme covers both the daemon and the SDK (they may version together or
+- [x] Runtime dependency list documented (build + runtime), per distro where it differs.
+- [x] At least one packaging recipe for the daemon (PKGBUILD/AUR, or a Nix flake).
+- [x] A systemd user service / Hyprland `exec-once` example to launch the daemon.
+- [x] Versioning scheme covers both the daemon and the SDK (they may version together or
       separately — decide and document).
 
 ## Implementation notes

@@ -50,6 +50,7 @@ sudo pacman -S gtk4 gtk4-layer-shell webkitgtk-6.0
 ```sh
 zig build        # produces zig-out/bin/zig-shell
 zig build run    # build and launch
+zig build package # produces SDK/reference tarballs in zig-out/dist
 ```
 
 Requires a running Wayland compositor that supports `zwlr_layer_shell_v1` (Hyprland, sway, etc.).
@@ -59,5 +60,6 @@ Requires a running Wayland compositor that supports `zwlr_layer_shell_v1` (Hyprl
 - [Config reference](docs/config-reference.md)
 - [Generated IPC reference](docs/ipc-reference.md)
 - [Build your first bar](docs/first-bar.md)
+- [Packaging and publishing](docs/packaging.md)
 - [Lua config](docs/lua-config.md)
 - [Extension recipes](docs/extension-recipes.md)
