@@ -17,6 +17,10 @@ pub fn seat() ?*anyopaque {
     return c.shell_wayland_get_seat(c.shell_wayland_get_ctx());
 }
 
+pub fn shm() ?*anyopaque {
+    return c.shell_wayland_get_shm(c.shell_wayland_get_ctx());
+}
+
 pub fn sessionLockManager() ?*anyopaque {
     return c.shell_wayland_get_session_lock_manager(c.shell_wayland_get_ctx());
 }

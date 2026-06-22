@@ -19,6 +19,7 @@ struct ShellWaylandCtx {
 
     // Bound globals — NULL if the compositor did not advertise them.
     struct wl_seat                          *seat;
+    struct wl_shm                           *shm;
     struct ext_session_lock_manager_v1      *session_lock_manager;
     struct ext_idle_notifier_v1             *idle_notifier;
     struct zwlr_foreign_toplevel_manager_v1 *toplevel_manager;
@@ -51,6 +52,7 @@ static void registry_global_cb(
     }
 
     BIND("wl_seat",                           seat,                 wl_seat_interface,                           5)
+    BIND("wl_shm",                            shm,                  wl_shm_interface,                            1)
     BIND("ext_session_lock_manager_v1",       session_lock_manager, ext_session_lock_manager_v1_interface,       1)
     BIND("ext_idle_notifier_v1",              idle_notifier,        ext_idle_notifier_v1_interface,              2)
     BIND("zwlr_foreign_toplevel_manager_v1",  toplevel_manager,     zwlr_foreign_toplevel_manager_v1_interface,  3)
@@ -151,6 +153,10 @@ void shell_wayland_free(ShellWaylandCtx *ctx) {
 
 struct wl_seat *shell_wayland_get_seat(ShellWaylandCtx *ctx) {
     return ctx ? ctx->seat : NULL;
+}
+
+struct wl_shm *shell_wayland_get_shm(ShellWaylandCtx *ctx) {
+    return ctx ? ctx->shm : NULL;
 }
 
 struct ext_session_lock_manager_v1 *shell_wayland_get_session_lock_manager(ShellWaylandCtx *ctx) {

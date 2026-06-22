@@ -56,6 +56,7 @@ void shell_wayland_free(ShellWaylandCtx *ctx);
 // ---------------------------------------------------------------------------
 
 struct wl_seat              *shell_wayland_get_seat(ShellWaylandCtx *ctx);
+struct wl_shm               *shell_wayland_get_shm(ShellWaylandCtx *ctx);
 struct ext_session_lock_manager_v1     *shell_wayland_get_session_lock_manager(ShellWaylandCtx *ctx);
 struct ext_idle_notifier_v1            *shell_wayland_get_idle_notifier(ShellWaylandCtx *ctx);
 struct zwlr_foreign_toplevel_manager_v1 *shell_wayland_get_toplevel_manager(ShellWaylandCtx *ctx);

@@ -2,7 +2,7 @@
 id: M08-T04
 title: Screencopy (wlr-screencopy-unstable-v1)
 milestone: M08
-status: todo
+status: done
 priority: P2
 estimate: M
 depends_on: [M08-T01]
