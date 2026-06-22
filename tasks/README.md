@@ -38,20 +38,20 @@ reload, devtools, and their component library of choice — without touching Zig
 **Scoped non-goals (could change later):** non-wlroots compositors. We target wlroots-style
 compositors (Hyprland first) on Wayland and lean on wlroots protocols freely.
 
-**Extensibility is a first-class goal:** the core must be extendable *without modifying it* —
-via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechanism's
-"how" is deliberately left open for now.
+**Extensibility is a first-class goal:** the shell must be configurable and extendable
+*without modifying the core* — via Lua config-as-code, subprocess plugins, and a CLI. See
+`M10`.
 
 ---
 
 ## 2. Architecture
 
 ```
- shell-ctl (CLI)        Lua scripts        Subprocess plugins
- one-shot commands      coordinate         any language (Go, Python…)
- (thin IPC client)      Hyprland+nvim+bar  add channels / services
-        │                     │                      │
-        └─────────────────────┴──────────────────────┘
+ shell-ctl (CLI)                         Subprocess plugins
+ one-shot commands                       any language (Go, Python…)
+ (thin IPC client)                       add channels / services
+        │                                         │
+        └─────────────────────────────────────────┘
                               │  IPC socket  (same typed envelope protocol)
                               │  subscribe / command / event / reply
 ┌─────────────────────────────┴────────────────────────────────┐
@@ -69,13 +69,14 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 │  ZIG CORE  (the daemon — all logic lives here)                 │
 │  • IPC broker: routes events↑ and commands↓, manages subs     │
 │  • typed channel/command schema = single source of truth      │
+│  • Lua config VM: shell.lua → validated config + safe hooks   │
 │  • state store: normalised, reactive, single source of truth   │
 │  • service modules, each owning one subsystem:                 │
 │      hyprland · pipewire · upower · networkmanager · bluez ·   │
 │      notifications · tray(SNI) · mpris · idle · sessionlock ·  │
 │      brightness · sysstat · polkit · greetd                    │
 │  • output manager: one surface set per monitor                 │
-│  • IPC socket open to ALL clients: UI, CLI, Lua, plugins       │
+│  • IPC socket open to external clients: UI, CLI, plugins       │
 └───────────────────────────┬──────────────────────────────────┘
                             │  narrow C ABI
 ┌───────────────────────────┴──────────────────────────────────┐
@@ -117,16 +118,18 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 5. **One core, many surfaces.** A single daemon drives every monitor's bar/overlay/lock
    surface. The output manager maps `GdkMonitor`s to surface sets.
 
-6. **Extendable without forking — through the same IPC bus.** There are three extension
-   surfaces, all using the same typed envelope protocol the UI uses:
+6. **Extendable without forking — with clear roles.** There are three extension surfaces:
+   Lua config, subprocess plugins, and the CLI.
+   - **Lua config-as-code** — `shell.lua` runs in a daemon-hosted Lua VM with a curated API.
+     It can compute config, read selected state, subscribe to selected events, and issue
+     commands through the broker. It does not reach Zig internals or implement subsystem
+     services.
    - **Subprocess plugins** — any-language processes that connect to the daemon socket, add
      channels/commands, and lifecycle independently. This is the primary plugin mechanism.
-   - **Lua coordination scripts** — a standalone `zig-shell-lua` client that orchestrates
-     multiple systems (Hyprland + Neovim + shell state) by speaking IPC, not by embedding
-     in the daemon.
    - **CLI** (`shell-ctl`) — a thin one-shot IPC client; `shell-ctl dispatch workspace 3`
      is just a command on the bus, not a special path.
-   None of these mechanisms embed foreign code in the daemon core (`M10`).
+   Plugins and CLI use the same typed envelope protocol the UI uses. Lua is intentionally
+   narrower: config-as-code and coordination hooks, not a plugin runtime (`M10`).
 
 ### Tech choices
 
@@ -136,7 +139,7 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 | UI                   | HTML/CSS/**TypeScript**         | typed IPC client, no GObject |
 | IPC wire format      | JSON envelopes, **typed**       | schema is the source of truth → TS + Zig codegen |
 | Static config        | **YAML**                        | chosen for readability (not JSON/ZON) |
-| Scripting / dynamic  | **Lua** (external IPC client)   | coordination scripts talk the bus, not embedded in daemon (`M10`) |
+| Scripting / dynamic  | **Lua** config VM               | `shell.lua` config-as-code with a curated daemon API (`M10`) |
 | Extension model      | **out-of-process plugins**      | any-language subprocess connects to IPC socket; mechanism settled (`M10`) |
 | CLI client           | **`shell-ctl`**                 | thin IPC client; falls out of the documented socket (`M10`) |
 | Windowing            | GTK4 + gtk4-layer-shell         | via the thin C shim |
@@ -242,7 +245,7 @@ parallel.
 | M07 | Desktop Integration | Notifications daemon, system tray (SNI + DBusMenu)           | M01        |
 | M08 | Wayland Surfaces    | session-lock, idle-notify, foreign-toplevel, screencopy      | M02        |
 | M09 | Auth & Session      | polkit agent, greetd, PAM helper                             | M01        |
-| M10 | Extensibility       | Out-of-process plugins + Lua IPC client + `shell-ctl` CLI     | M01…M07    |
+| M10 | Extensibility       | Lua config VM + out-of-process plugins + `shell-ctl` CLI       | M01…M07    |
 | M11 | Packaging & DX      | Config schema, theming, distribution, docs, examples         | M02…M10    |
 
 A **walking skeleton** (the smallest end-to-end slice worth demoing) is:

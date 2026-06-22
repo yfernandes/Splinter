@@ -22,9 +22,9 @@ process over the M01 IPC socket.**
   **out-of-process subprocess plugins over the IPC socket.** Rationale: language-agnostic (a
   plugin can be Go, Python, shell, Zig, anything), strongest isolation (crash doesn't take down
   the daemon), and costs nothing new — the M01 socket transport already supports it.
-- Lua plugins, native `.so` (dlopen), and WASM are **not** pursued. They either compromise
-  isolation, require embedding a runtime in the daemon, or add complexity without proportional
-  benefit.
+- Lua plugins, native `.so` (dlopen), and WASM are **not** pursued as plugin mechanisms. Lua
+  is reserved for daemon-hosted config-as-code with a curated API; external capabilities use
+  subprocess plugins.
 - A plugin is a subprocess that the daemon spawns (or that connects independently). It speaks
   the same typed envelope protocol as the UI bundle.
 
@@ -71,5 +71,5 @@ process over the M01 IPC socket.**
 
 - M10-PLAN (mechanism decision and rationale)
 - M01-T02 (broker / socket transport), M01-T04 (typed schema + `ext.*` namespace)
-- M10-T01 (`zig-shell-lua` follows the same out-of-process model as a reference)
+- M10-T01 (Lua config VM; explicitly not the plugin mechanism)
 - M10-T04 (`shell-ctl` is also a socket client — simpler version of the same protocol)

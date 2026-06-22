@@ -56,8 +56,11 @@ JSON or ZON — for readability.**
     * **`yaml.zig`** (by `inge4pres`): Strict YAML 1.2.2 spec compliance, heavily tested.
     * **`zig-yaml`** (by `kubkon`): Available on Context7 (`/kubkon/zig-yaml`) but still in active development.
   * **Verdict:** Prefer `ymlz` for reflection-based struct deserialization. Fall back to C `libyaml` via `@cImport` if native spec support proves insufficient.
-- How YAML static config and Lua programmatic config (M10) coexist: does Lua *supersede*
-  YAML, *layer on top of* it, or stay strictly for scripting? Decide when M10 is designed.
+- How YAML static config and Lua programmatic config (M10) coexist is now framed in M10:
+  YAML remains the simple declarative default, while `shell.lua` is the dynamic config-as-code
+  path that emits the same validated `Config`. M10 leans toward allowing `shell.lua` to import
+  YAML fragments through this same YAML loader, but should fall back to either-or config if
+  fragment composition creates parser duplication or lifecycle complexity.
 
 ## References
 

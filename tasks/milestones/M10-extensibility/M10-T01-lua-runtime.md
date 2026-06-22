@@ -1,68 +1,85 @@
 ---
 id: M10-T01
-title: zig-shell-lua — Lua as external IPC client
+title: Lua config VM and curated daemon API
 milestone: M10
 status: todo
 priority: P1
 estimate: L
-depends_on: [M01-T02, M03-T02]
-tags: [lua, scripting, extensibility, ipc]
+depends_on: [M00-T03, M01-T02, M03-T02]
+tags: [lua, config, scripting, extensibility]
 ---
 
 ## Objective
 
-Build `zig-shell-lua` — a standalone binary (and optionally a library) that connects to the
-daemon's IPC socket as a regular client and exposes a clean Lua API onto the bus. Users write
-Lua scripts that subscribe to channels, react to events, issue commands, and orchestrate
-multiple systems (Hyprland + Neovim + shell state) without embedding any code in the daemon.
+Embed a Lua VM in the daemon for `shell.lua` programmatic config, exposing a small curated
+API onto daemon state and broker commands. Users can write config-as-code in the style of
+Neovim, AwesomeWM, WezTerm, and Hyprland, while Zig remains the owner of real subsystem
+state and all unsafe/system-facing work.
 
 ## Context
 
-- Lua is **not** embedded in the Zig core. It runs in a separate process (`zig-shell-lua`)
-  that connects via the M01 IPC socket transport — the same transport the UI bundle uses.
-  This was the settled decision in M10-PLAN (out-of-process, not in-process scripting).
-- The use case is coordination: "when I switch workspace, tell Hyprland to change layout and
-  tell Neovim to reload config." This is not a daemon service; it's cross-system glue.
+- Lua is a **config language**, not the primary plugin runtime. It may run inside the daemon
+  because its job is to compute config and bind small coordination hooks, not to implement
+  system services or reach into Zig internals.
+- The Lua API is intentionally narrow: return config tables, read selected daemon state,
+  subscribe to selected events, and issue broker commands. The broker/schema still validate
+  what crosses boundaries.
+- The heavier extensibility case ("add a VPN service", "publish DNS state", "talk to a new
+  daemon") belongs to M10-T02 out-of-process plugins.
 - **`ziglua`** (by `natecraddock`) is the selected binding. It wraps the Lua C API safely,
   compiles from source via the Zig package manager, and supports LuaJIT and standard Lua.
 
 ## Acceptance criteria
 
-- [ ] `zig-shell-lua <script.lua>` connects to the daemon socket and runs the script.
+- [ ] The daemon discovers and evaluates `shell.lua` from the documented config path when
+      present, while YAML remains the simple default path.
+- [ ] A Lua config file can return a table that validates into the same typed `Config` struct
+      produced by the YAML loader.
+- [ ] If composition stays simple, Lua can import YAML fragments through a daemon-provided
+      helper backed by the same YAML parser/validation rules as `config.yaml`.
 - [ ] Lua API:
-  - `subscribe(channel, fn)` — register a callback invoked on each event.
-  - `publish(channel, payload_table)` — send an event on a channel.
-  - `command(channel, args_table) -> reply_table` — send a command, block for reply.
-  - `register_command(channel, fn)` — register a command handler (adds to the bus).
-- [ ] Lua tables ↔ IPC envelope payloads round-trip cleanly (JSON-representable shapes only).
-- [ ] Errors in a script are caught, logged with file+line context, and `zig-shell-lua` exits
-      non-zero — they do not crash or hang the daemon.
-- [ ] A reload mechanism: sending SIGHUP (or a `zig-shell-lua` sub-command) re-sources the
-      script against the same live daemon connection.
-- [ ] An example script demonstrates: subscribe to a Hyprland workspace event and issue a
-      Hyprland dispatch command in response.
+  - `config(table)` or returned table — provide daemon config values.
+  - `yaml(path) -> table` — optional helper to load declarative fragments with the daemon
+    YAML loader, not a separate Lua-side parser.
+  - `state.get(channel_or_key) -> table` — read selected daemon state snapshots.
+  - `subscribe(channel, fn)` — register a callback invoked on selected events.
+  - `command(channel, args_table) -> reply_table` — issue a broker command.
+- [ ] Lua tables map cleanly to JSON/config-representable shapes; unsupported values fail with
+      useful diagnostics.
+- [ ] Errors in config evaluation are caught and reported with file+line context; the daemon
+      either falls back to documented defaults or exits according to the chosen config policy.
+- [ ] A reload mechanism re-sources `shell.lua` and revalidates config without requiring a
+      daemon rebuild.
+- [ ] An example config demonstrates: compute surface config with variables/functions, subscribe
+      to a Hyprland workspace event, and issue a Hyprland dispatch command in response.
 
 ## Implementation notes
 
-- Sandboxing: restrict `os`, `io`, `package`, and `debug` by default. The script gets the
-  bus API + safe stdlib. Widen deliberately if there's demand.
-- Payload validation: a script publishing to a built-in channel must pass the schema check
-  at the broker (M01-T04); `ext.*` channels are untyped at the broker but namespace-isolated.
-- Dynamically-registered channels go under `ext.<name>.*` — see M10-T02 for how these are
-  exposed to typed TypeScript UIs via generated `.d.ts`.
-- Threading: `zig-shell-lua` is a single-threaded process; IPC is async (event loop or
-  blocking socket reads). Pick one model and document it.
+- Sandboxing: restrict `os`, `io`, `package`, and `debug` by default. The config gets the
+  curated API + safe stdlib. Widen deliberately if there's demand.
+- Keep Lua behind a module boundary such as `src/core/lua/`; services should not call into
+  Lua directly. They consume validated config and broker commands.
+- Payload validation: Lua commands to built-in channels must pass the schema check at the
+  broker (M01-T04).
+- YAML composition must be a thin bridge into the existing config parser. Avoid Lua modules
+  that parse YAML independently; there should be one YAML feature set, one error style, and
+  one path-safety policy.
+- Do not use Lua to dynamically register subsystem channels in-process. New `ext.*` channels
+  are a plugin concern (M10-T02).
+- Threading: Lua config evaluation happens on daemon startup/reload. Event callbacks must
+  marshal through the daemon's normal broker/main-loop rules; no service should be re-entered
+  unsafely from Lua.
 
 ## Open questions
 
-- One shared Lua state vs one state per script when running multiple scripts — lean: one
-  process per script (natural isolation via OS); users compose scripts with shell or a root
-  coordinator script.
-- Whether `zig-shell-lua` should also be usable as a library that other binaries embed (e.g.
-  a shell author's Zig-based runner). Defer unless there's concrete demand.
+- Whether YAML and Lua are mutually exclusive config entry points or Lua can import YAML
+  fragments. Lean: allow `shell.lua` to compose YAML fragments through the daemon loader if
+  it stays small; choose either-or if it creates parser duplication or lifecycle complexity.
+- Whether Lua event callbacks are v1 or v2. Lean: include a minimal subscription/command API
+  because it is the ergonomic reason to choose Lua, but keep registration narrow.
 
 ## References
 
-- M10-PLAN (settled: Lua as external IPC client, not embedded runtime)
-- M01-T02 (broker / socket transport), M01-T04 (typed schema, `ext.*` namespace)
+- M10-PLAN (Lua as config language, subprocess plugins as extension mechanism)
+- M00-T03 (YAML config), M01-T02 (broker / socket transport), M01-T04 (typed schema)
 - ziglua: https://github.com/natecraddock/ziglua
