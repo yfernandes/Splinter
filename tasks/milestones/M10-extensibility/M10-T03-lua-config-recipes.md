@@ -2,7 +2,7 @@
 id: M10-T03
 title: Lua config & extension recipes
 milestone: M10
-status: todo
+status: done
 priority: P2
 estimate: M
 depends_on: [M00-T03, M10-T01, M10-T02]
@@ -25,15 +25,15 @@ common config, coordination, CLI, and plugin extension patterns.
 
 ## Acceptance criteria
 
-- [ ] Docs explain the YAML↔Lua relationship, keeping YAML as the simple declarative default
+- [x] Docs explain the YAML↔Lua relationship, keeping YAML as the simple declarative default
       and Lua as the dynamic config-as-code path.
-- [ ] Docs show that Lua config produces the same validated `Config` struct as the YAML loader
+- [x] Docs show that Lua config produces the same validated `Config` struct as the YAML loader
       (M00-T03), with errors reported with script context.
-- [ ] If supported by M10-T01, docs show `shell.lua` importing YAML fragments for declarative
+- [x] If supported by M10-T01, docs show `shell.lua` importing YAML fragments for declarative
       sections, using the daemon YAML loader rather than a Lua-side parser.
-- [ ] A "recipes" doc: react to an event, add a custom widget data source, expose a command,
+- [x] A "recipes" doc: react to an event, add a custom widget data source, expose a command,
       ship a small plugin — each as a copy-pasteable example.
-- [ ] Examples work against the typed bus and (where relevant) M01 mock fixtures.
+- [x] Examples work against the typed bus and (where relevant) M01 mock fixtures.
 
 ## Implementation notes
 
