@@ -37,6 +37,7 @@ export type EventPayloads = {
   'session.state': { locked: boolean };
   'idle.state': { idle: boolean; timeoutMs: number };
   'toplevels.list': { toplevels: Array<{ id: number; title: string; appId: string; minimized: boolean; maximized: boolean; activated: boolean; fullscreen: boolean; parentId: number }> };
+  'greetd.state': { phase: 'idle' | 'creating' | 'prompting' | 'responding' | 'ready' | 'done'; username?: string | null; message?: string | null; messageType?: string | null; errorType?: string | null };
 };
 
 export type CommandArgs = {
@@ -74,6 +75,10 @@ export type CommandArgs = {
   'toplevels.activate': { id: number };
   'toplevels.close': { id: number };
   'toplevels.setMaximized': { id: number; maximized: boolean };
+  'greetd.authenticate': { username: string };
+  'greetd.respond': { response?: string | null };
+  'greetd.start': { cmd: Array<string>; env: Array<string> };
+  'greetd.cancel': {  };
 };
 
 export type CommandReplies = {
@@ -111,6 +116,10 @@ export type CommandReplies = {
   'toplevels.activate': { ok: boolean; error?: string | null };
   'toplevels.close': { ok: boolean; error?: string | null };
   'toplevels.setMaximized': { ok: boolean; error?: string | null };
+  'greetd.authenticate': { ok: boolean; error?: string | null };
+  'greetd.respond': { ok: boolean; error?: string | null };
+  'greetd.start': { ok: boolean; error?: string | null };
+  'greetd.cancel': { ok: boolean; error?: string | null };
 };
 
 export type EventChannel = keyof EventPayloads;
