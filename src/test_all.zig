@@ -42,4 +42,5 @@ test {
     _ = @import("services/notifications/types.zig");
     _ = @import("services/auth/proto.zig");
     _ = @import("services/auth/reducer.zig");
+    _ = @import("services/auth/polkit_reducer.zig");
 }

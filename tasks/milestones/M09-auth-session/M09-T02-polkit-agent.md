@@ -2,7 +2,7 @@
 id: M09-T02
 title: Polkit agent
 milestone: M09
-status: todo
+status: in_progress
 priority: P2
 estimate: L
 depends_on: [M09-T01]
@@ -24,12 +24,12 @@ dialog.
 
 ## Acceptance criteria
 
-- [ ] Register the agent for the current session; deregister cleanly on exit.
-- [ ] On an auth request, publish `polkit.request { actionId, message, identities }` to the UI.
-- [ ] Drive the `PolkitAgentSession`; relay `request` prompts to the UI and feed back
+- [x] Register the agent for the current session; deregister cleanly on exit.
+- [x] On an auth request, publish `polkit.request { actionId, message, identities }` to the UI.
+- [x] Drive the `PolkitAgentSession`; relay `request` prompts to the UI and feed back
       responses via the M09-T01 secret-handling path.
-- [ ] Surface `show-error`/`show-info`; resolve on `completed`.
-- [ ] Multiple/queued requests handled sanely.
+- [x] Surface `show-error`/`show-info`; resolve on `completed`.
+- [x] Multiple/queued requests handled sanely.
 
 ## Implementation notes
 

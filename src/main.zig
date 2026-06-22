@@ -26,6 +26,7 @@ const idle_svc = @import("services/idle/service.zig");
 const toplevels_svc = @import("services/toplevels/service.zig");
 const screencopy_svc = @import("services/screencopy/service.zig");
 const auth_svc = @import("services/auth/service.zig");
+const polkit_svc = @import("services/auth/polkit_service.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
 comptime {
     _ = @import("core/assets/resolver.zig");
@@ -202,6 +203,15 @@ export fn main() c_int {
         break :blk null;
     };
     defer if (auth_service) |*svc| svc.stop();
+
+    var polkit_service: ?polkit_svc.PolkitService = polkit_svc.PolkitService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        log.warn("polkit service failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (polkit_service) |*svc| svc.stop();
 
     var screencopy_service: ?screencopy_svc.ScreencopyService = screencopy_svc.ScreencopyService.start(
         std.heap.page_allocator,

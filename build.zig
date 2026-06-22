@@ -27,6 +27,8 @@ pub fn build(b: *std.Build) void {
         "wayland-client",
         "libpng",
         "pam",
+        "polkit-gobject-1",
+        "polkit-agent-1",
     };
     const pkg_str = std.mem.join(b.allocator, " ", &pkgs) catch @panic("OOM");
 
