@@ -2,7 +2,7 @@
 id: M10-T02
 title: Out-of-process plugin system (mechanism settled)
 milestone: M10
-status: todo
+status: done
 priority: P1
 estimate: L
 depends_on: [M01-T02, M01-T04]

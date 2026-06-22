@@ -29,6 +29,8 @@ const screencopy_svc = @import("services/screencopy/service.zig");
 const auth_svc = @import("services/auth/service.zig");
 const polkit_svc = @import("services/auth/polkit_service.zig");
 const greetd_svc = @import("services/greetd/service.zig");
+const socket_server_mod = @import("core/ipc/socket_server.zig");
+const plugin_manager_mod = @import("core/plugins/manager.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
 comptime {
     _ = @import("core/assets/resolver.zig");
@@ -49,6 +51,9 @@ var out_mgr_ready = false;
 var lua_runtime: ?*lua.LuaRuntime = null;
 // Atomic flag set by the SIGHUP handler; checked on the GLib timer.
 var sighup_pending: std.atomic.Value(bool) = .init(false);
+// Plugin IPC socket server and spawned plugin manager.
+var ipc_socket_server: ?*socket_server_mod.SocketServer = null;
+var ipc_plugin_manager: ?*plugin_manager_mod.PluginManager = null;
 
 // `export fn` (not `pub fn main`) avoids pulling in Zig's start.zig/_start,
 // which would collide with crt1.o's _start when zig cc links the final binary.
@@ -261,6 +266,30 @@ export fn main() c_int {
         _ = seam.shell_timer_add(500, reloadTimer, null);
     }
 
+    // Start Unix socket server for out-of-process plugins.
+    const socket_path = resolveSocketPath(std.heap.page_allocator) catch "/tmp/zig-shell/ipc.sock";
+    ipc_socket_server = socket_server_mod.SocketServer.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+        socket_path,
+        drainIpcOutbound,
+    ) catch |err| blk: {
+        log.warn("IPC socket server failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (ipc_socket_server) |ss| ss.stop();
+
+    // Spawn declared plugins.
+    ipc_plugin_manager = plugin_manager_mod.PluginManager.start(
+        std.heap.page_allocator,
+        cfg.plugins,
+        socket_path,
+    ) catch |err| blk: {
+        log.warn("plugin manager failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (ipc_plugin_manager) |pm| pm.stop();
+
     seam.shell_run();
     return 0;
 }
@@ -320,13 +349,24 @@ fn drainIpcOutbound() void {
             std.heap.page_allocator.free(item.bytes);
         }
 
-        const json_z = std.heap.page_allocator.dupeZ(u8, item.bytes) catch |err| {
-            ipc_log.err("failed to allocate outbound IPC envelope: {s}", .{@errorName(err)});
+        const client_id = item.client_id orelse {
+            // Broadcast (shouldn't normally happen)
+            const json_z = std.heap.page_allocator.dupeZ(u8, item.bytes) catch continue;
+            defer std.heap.page_allocator.free(json_z);
+            seam.shell_post_to_webview(json_z.ptr);
             continue;
         };
-        defer std.heap.page_allocator.free(json_z);
 
-        seam.shell_post_to_webview(json_z.ptr);
+        if (std.mem.startsWith(u8, client_id, "plugin:")) {
+            if (ipc_socket_server) |ss| ss.writeToClient(client_id, item.bytes);
+        } else {
+            const json_z = std.heap.page_allocator.dupeZ(u8, item.bytes) catch {
+                ipc_log.err("failed to allocate outbound IPC envelope", .{});
+                continue;
+            };
+            defer std.heap.page_allocator.free(json_z);
+            seam.shell_post_to_webview(json_z.ptr);
+        }
     }
 }
 
@@ -403,6 +443,16 @@ fn reloadLuaConfig(rt: *lua.LuaRuntime) !void {
     log.info("config reloaded (log_level={s}; surface count={d})",
         .{ @tagName(new_cfg.log_level), new_cfg.surfaces.len });
     cfg_arena.deinit();
+}
+
+fn resolveSocketPath(allocator: std.mem.Allocator) ![]const u8 {
+    if (comptime !builtin.link_libc) return "/tmp/zig-shell/ipc.sock";
+    const xdg_ptr = std.c.getenv("XDG_RUNTIME_DIR");
+    if (xdg_ptr) |p| {
+        const xdg = std.mem.span(p);
+        return std.fs.path.join(allocator, &.{ xdg, "zig-shell", "ipc.sock" });
+    }
+    return "/tmp/zig-shell/ipc.sock";
 }
 
 fn startDevWatcher(bundle_root: []const u8) ?dev_watcher.Watcher {

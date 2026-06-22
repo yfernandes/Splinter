@@ -67,7 +67,11 @@ static void post_to_one(WebKitWebView *wv, const char *json) {
 
     webkit_web_view_call_async_javascript_function(
         wv,
-        "window.__zigShellInbound(json);",
+        "if (typeof window.__zigShellInbound === 'function') {"
+        "  window.__zigShellInbound(json);"
+        "} else {"
+        "  (window.__zigShellQueue = window.__zigShellQueue || []).push(json);"
+        "}",
         -1,
         arguments,
         NULL,

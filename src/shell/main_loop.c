@@ -26,3 +26,32 @@ void shell_timer_remove(uint32_t source_id) {
     if (source_id != 0)
         g_source_remove((guint)source_id);
 }
+
+typedef struct { shell_fd_fn fn; void *user_data; } FdData;
+
+static gboolean fd_dispatch(GIOChannel *chan, GIOCondition cond, gpointer data) {
+    (void)cond;
+    FdData *d = data;
+    int fd = g_io_channel_unix_get_fd(chan);
+    int keep = d->fn(fd, d->user_data);
+    if (!keep) {
+        g_free(d);
+        return G_SOURCE_REMOVE;
+    }
+    return G_SOURCE_CONTINUE;
+}
+
+uint32_t shell_fd_add(int fd, shell_fd_fn fn, void *user_data) {
+    FdData *d = g_new(FdData, 1);
+    d->fn = fn;
+    d->user_data = user_data;
+    GIOChannel *chan = g_io_channel_unix_new(fd);
+    guint source_id = g_io_add_watch(chan, G_IO_IN | G_IO_HUP | G_IO_ERR, fd_dispatch, d);
+    g_io_channel_unref(chan);
+    return (uint32_t)source_id;
+}
+
+void shell_fd_remove(uint32_t source_id) {
+    if (source_id != 0)
+        g_source_remove((guint)source_id);
+}

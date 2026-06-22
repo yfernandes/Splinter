@@ -21,6 +21,21 @@ pub const KeyboardMode = enum(i32) {
     on_demand = 2,
 };
 
+pub const PluginChannelsConfig = struct {
+    events: ?[]const []const u8 = null,
+    commands: ?[]const []const u8 = null,
+};
+
+pub const PluginConfig = struct {
+    name: []const u8,
+    binary: []const u8,
+    args: ?[]const []const u8 = null,
+    min_core_version: u32 = 1,
+    channels: PluginChannelsConfig = .{},
+    subscribe: ?[]const []const u8 = null,
+    restart_on_exit: bool = true,
+};
+
 pub const SurfaceConfig = struct {
     name: []const u8 = "bar",
     entry: []const u8 = "index.html",
@@ -41,6 +56,7 @@ pub const Config = struct {
     ui_path: []const u8, // always absolute
     log_level: LogLevel,
     surfaces: []const SurfaceConfig,
+    plugins: []const PluginConfig,
 };
 
 // Shape zig-yaml parses into; field names must match YAML keys.
@@ -50,6 +66,7 @@ pub const ParsedConfig = struct {
     log_level: LogLevel = .info,
     // When absent, a single default bar surface is synthesised.
     surfaces: ?[]const SurfaceConfig = null,
+    plugins: ?[]const PluginConfig = null,
 };
 
 /// Compute the XDG config path from env var strings.
@@ -141,6 +158,7 @@ pub fn buildConfig(arena: std.mem.Allocator, parsed: ParsedConfig) !Config {
         .ui_path = try resolveUiPath(arena, parsed.ui_path),
         .log_level = parsed.log_level,
         .surfaces = surfaces,
+        .plugins = parsed.plugins orelse &.{},
     };
 }
 

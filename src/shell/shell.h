@@ -77,6 +77,14 @@ typedef int (*shell_timer_fn)(void *user_data);
 uint32_t shell_timer_add(unsigned int interval_ms, shell_timer_fn fn, void *user_data);
 void     shell_timer_remove(uint32_t source_id);
 
+// Register an fd for read (or HUP/ERR) readiness on the GLib main loop.
+// fn(fd, user_data) is called when data is available; return 1 to keep watching, 0 to stop.
+// Returns a GLib source id suitable for shell_fd_remove; 0 on failure.
+// Must be called from the GLib main thread.
+typedef int (*shell_fd_fn)(int fd, void *user_data);
+uint32_t shell_fd_add(int fd, shell_fd_fn fn, void *user_data);
+void     shell_fd_remove(uint32_t source_id);
+
 // Implemented by Zig. C/GLib log forwarding calls this narrow ABI instead of
 // exposing GTK/GLib headers to Zig.
 void zig_shell_log_from_c(int level, const char *scope, const char *message);

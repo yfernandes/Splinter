@@ -16,6 +16,7 @@ pub const MessageType = enum {
     command,
     reply,
     @"error",
+    identify,
 };
 
 pub const ErrorCode = enum {
@@ -76,6 +77,7 @@ pub const Envelope = struct {
                     if (!isValidChannel(channel)) return error.InvalidChannel;
                 }
             },
+            .identify => {}, // payload carries manifest; no channel or id required
         }
     }
 };
