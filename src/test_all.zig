@@ -39,4 +39,5 @@ test {
     _ = @import("services/mpris/types.zig");
     _ = @import("services/network/types.zig");
     _ = @import("services/bluetooth/types.zig");
+    _ = @import("services/notifications/types.zig");
 }

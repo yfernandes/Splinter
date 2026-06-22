@@ -23,6 +23,10 @@ export type EventPayloads = {
   'network.state': { available: boolean; state?: number | null; connectivity?: number | null };
   'bt.adapters': { adapters: Array<{ path: string; address?: string | null; alias?: string | null; powered: boolean; discovering: boolean; discoverable: boolean }> };
   'bt.devices': { devices: Array<{ path: string; adapter?: string | null; address?: string | null; alias?: string | null; icon?: string | null; connected: boolean; paired: boolean; battery?: number | null }> };
+  'notifications.posted': { id: number; appName: string; appIcon: string; summary: string; body: string; actions: Array<{ key: string; label: string }>; image?: { kind: string; value: string; width?: number | null; height?: number | null; rowstride?: number | null; hasAlpha?: boolean | null } | null; expireTimeoutMs: number };
+  'notifications.closed': { id: number; reason: string };
+  'tray.items': { items: Array<{ id: string; busName: string; objectPath: string; title?: string | null; status?: string | null; icon?: { kind: string; value: string; width?: number | null; height?: number | null } | null; tooltip?: string | null }> };
+  'tray.menu': { id: string; items: Array<{ id: number; parentId?: number | null; label: string; enabled: boolean; visible: boolean }> };
   'audio.sinks': { nodes: Array<{ id: number; name: string; nick: string; volume: number; muted: boolean }> };
   'audio.sources': { nodes: Array<{ id: number; name: string; nick: string; volume: number; muted: boolean }> };
   'audio.default': { sink?: string | null; source?: string | null };
@@ -44,6 +48,11 @@ export type CommandArgs = {
   'bt.disconnect': { device: string };
   'bt.pair': { device: string };
   'bt.remove': { device: string; adapter?: string | null };
+  'notifications.invoke': { id: number; action: string };
+  'notifications.close': { id: number };
+  'tray.activate': { id: string; x: number; y: number; secondary: boolean };
+  'tray.menu.open': { id: string };
+  'tray.menu.click': { id: string; itemId: number };
   'audio.setVolume': { id: number; volume: number };
   'audio.setMute': { id: number; muted: boolean };
   'audio.setDefault': { name: string; kind: string };
@@ -68,6 +77,11 @@ export type CommandReplies = {
   'bt.disconnect': { ok: boolean; error?: string | null };
   'bt.pair': { ok: boolean; error?: string | null };
   'bt.remove': { ok: boolean; error?: string | null };
+  'notifications.invoke': { ok: boolean; error?: string | null };
+  'notifications.close': { ok: boolean; error?: string | null };
+  'tray.activate': { ok: boolean; error?: string | null };
+  'tray.menu.open': { ok: boolean; error?: string | null };
+  'tray.menu.click': { ok: boolean; error?: string | null };
   'audio.setVolume': { ok: boolean };
   'audio.setMute': { ok: boolean };
   'audio.setDefault': { ok: boolean };

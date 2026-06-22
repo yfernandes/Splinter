@@ -266,6 +266,26 @@ pub const Conn = struct {
     pub fn unregisterObject(self: *Conn, registration_id: u32) void {
         c.shell_dbus_unregister_object(self.handle, registration_id);
     }
+
+    pub fn emitSignal(
+        self: *Conn,
+        destination_bus_name: ?[*:0]const u8,
+        object_path: [*:0]const u8,
+        interface_name: [*:0]const u8,
+        signal_name: [*:0]const u8,
+        params_text: ?[*:0]const u8,
+        params_type: ?[*:0]const u8,
+    ) Error!void {
+        if (c.shell_dbus_emit_signal(
+            self.handle,
+            if (destination_bus_name) |d| d else null,
+            object_path,
+            interface_name,
+            signal_name,
+            if (params_text) |p| p else null,
+            if (params_type) |t| t else null,
+        ) != 0) return error.CallFailed;
+    }
 };
 
 // ---------------------------------------------------------------------------
@@ -278,12 +298,33 @@ pub const OwnedName = struct {
     pub fn acquire(
         bus_type: BusType,
         name: [*:0]const u8,
-        on_acquired: ?NameAcquiredFn,
-        on_lost: ?NameLostFn,
+        on_acquired: NameAcquiredFn,
+        on_lost: NameLostFn,
+        user: ?*anyopaque,
+    ) OwnedName {
+        return acquireWithOptions(bus_type, name, false, on_acquired, on_lost, user);
+    }
+
+    pub fn acquireReplacing(
+        bus_type: BusType,
+        name: [*:0]const u8,
+        on_acquired: NameAcquiredFn,
+        on_lost: NameLostFn,
+        user: ?*anyopaque,
+    ) OwnedName {
+        return acquireWithOptions(bus_type, name, true, on_acquired, on_lost, user);
+    }
+
+    pub fn acquireWithOptions(
+        bus_type: BusType,
+        name: [*:0]const u8,
+        replace_existing: bool,
+        on_acquired: NameAcquiredFn,
+        on_lost: NameLostFn,
         user: ?*anyopaque,
     ) OwnedName {
         const id = c.shell_dbus_own_name(
-            @intFromEnum(bus_type), name, on_acquired, on_lost, user,
+            @intFromEnum(bus_type), name, if (replace_existing) 1 else 0, on_acquired, on_lost, user,
         );
         return .{ .owner_id = id };
     }

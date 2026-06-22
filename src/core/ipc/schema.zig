@@ -198,6 +198,72 @@ pub const BluetoothDeviceList = struct {
     devices: []const BluetoothDeviceItem,
 };
 
+// ---- Desktop integration payloads ----
+
+pub const NotificationImage = struct {
+    kind: []const u8,
+    value: []const u8,
+    width: ?i64 = null,
+    height: ?i64 = null,
+    rowstride: ?i64 = null,
+    hasAlpha: ?bool = null,
+};
+
+pub const NotificationAction = struct {
+    key: []const u8,
+    label: []const u8,
+};
+
+pub const NotificationPosted = struct {
+    id: u32,
+    appName: []const u8,
+    appIcon: []const u8,
+    summary: []const u8,
+    body: []const u8,
+    actions: []const NotificationAction,
+    image: ?NotificationImage,
+    expireTimeoutMs: i64,
+};
+
+pub const NotificationClosed = struct {
+    id: u32,
+    reason: []const u8,
+};
+
+pub const TrayIcon = struct {
+    kind: []const u8,
+    value: []const u8,
+    width: ?i64 = null,
+    height: ?i64 = null,
+};
+
+pub const TrayItem = struct {
+    id: []const u8,
+    busName: []const u8,
+    objectPath: []const u8,
+    title: ?[]const u8,
+    status: ?[]const u8,
+    icon: ?TrayIcon,
+    tooltip: ?[]const u8,
+};
+
+pub const TrayItemList = struct {
+    items: []const TrayItem,
+};
+
+pub const TrayMenuItem = struct {
+    id: i64,
+    parentId: ?i64,
+    label: []const u8,
+    enabled: bool,
+    visible: bool,
+};
+
+pub const TrayMenu = struct {
+    id: []const u8,
+    items: []const TrayMenuItem,
+};
+
 // ---- MPRIS media payloads ----
 
 pub const MediaPlaybackStatus = enum {
@@ -384,6 +450,43 @@ pub const BluetoothCommandReply = struct {
     @"error": ?[]const u8,
 };
 
+// ---- Desktop integration commands ----
+
+pub const NotificationInvokeArgs = struct {
+    id: u32,
+    action: []const u8,
+};
+
+pub const NotificationCloseArgs = struct {
+    id: u32,
+};
+
+pub const NotificationCommandReply = struct {
+    ok: bool,
+    @"error": ?[]const u8,
+};
+
+pub const TrayActivateArgs = struct {
+    id: []const u8,
+    x: i64 = 0,
+    y: i64 = 0,
+    secondary: bool = false,
+};
+
+pub const TrayMenuOpenArgs = struct {
+    id: []const u8,
+};
+
+pub const TrayMenuClickArgs = struct {
+    id: []const u8,
+    itemId: i64,
+};
+
+pub const TrayCommandReply = struct {
+    ok: bool,
+    @"error": ?[]const u8,
+};
+
 // ---- Registry ----
 
 pub const Event = struct {
@@ -417,6 +520,10 @@ pub const events = [_]Event{
     .{ .channel = "network.state", .payload = NetworkState },
     .{ .channel = "bt.adapters", .payload = BluetoothAdapterList },
     .{ .channel = "bt.devices", .payload = BluetoothDeviceList },
+    .{ .channel = "notifications.posted", .payload = NotificationPosted },
+    .{ .channel = "notifications.closed", .payload = NotificationClosed },
+    .{ .channel = "tray.items", .payload = TrayItemList },
+    .{ .channel = "tray.menu", .payload = TrayMenu },
     .{ .channel = "audio.sinks",    .payload = AudioNodeList },
     .{ .channel = "audio.sources",  .payload = AudioNodeList },
     .{ .channel = "audio.default",  .payload = AudioDefault },
@@ -438,6 +545,11 @@ pub const commands = [_]Command{
     .{ .channel = "bt.disconnect",      .args = BluetoothDeviceArgs,     .reply = BluetoothCommandReply },
     .{ .channel = "bt.pair",            .args = BluetoothDeviceArgs,     .reply = BluetoothCommandReply },
     .{ .channel = "bt.remove",          .args = BluetoothRemoveArgs,     .reply = BluetoothCommandReply },
+    .{ .channel = "notifications.invoke", .args = NotificationInvokeArgs, .reply = NotificationCommandReply },
+    .{ .channel = "notifications.close",  .args = NotificationCloseArgs,  .reply = NotificationCommandReply },
+    .{ .channel = "tray.activate",      .args = TrayActivateArgs,       .reply = TrayCommandReply },
+    .{ .channel = "tray.menu.open",     .args = TrayMenuOpenArgs,       .reply = TrayCommandReply },
+    .{ .channel = "tray.menu.click",    .args = TrayMenuClickArgs,      .reply = TrayCommandReply },
     .{ .channel = "audio.setVolume",    .args = AudioSetVolumeArgs,   .reply = AudioSetVolumeReply },
     .{ .channel = "audio.setMute",      .args = AudioSetMuteArgs,     .reply = AudioSetMuteReply },
     .{ .channel = "audio.setDefault",   .args = AudioSetDefaultArgs,  .reply = AudioSetDefaultReply },

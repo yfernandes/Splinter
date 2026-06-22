@@ -122,21 +122,21 @@ pub fn arrayIter(array_text: [*:0]const u8, cb: ArrayCallback, ctx: ?*anyopaque)
 /// Escape s for use as a single-quoted string in GVariant text format.
 /// Returns an owned slice; caller frees with allocator.free().
 fn escapeString(allocator: std.mem.Allocator, s: []const u8) ![]u8 {
-    var buf = std.ArrayList(u8).init(allocator);
-    errdefer buf.deinit();
-    try buf.append('\'');
+    var buf: std.ArrayList(u8) = .empty;
+    errdefer buf.deinit(allocator);
+    try buf.append(allocator, '\'');
     for (s) |ch| {
         switch (ch) {
-            '\\' => try buf.appendSlice("\\\\"),
-            '\'' => try buf.appendSlice("\\'"),
-            '\n' => try buf.appendSlice("\\n"),
-            '\r' => try buf.appendSlice("\\r"),
-            '\t' => try buf.appendSlice("\\t"),
-            else => try buf.append(ch),
+            '\\' => try buf.appendSlice(allocator, "\\\\"),
+            '\'' => try buf.appendSlice(allocator, "\\'"),
+            '\n' => try buf.appendSlice(allocator, "\\n"),
+            '\r' => try buf.appendSlice(allocator, "\\r"),
+            '\t' => try buf.appendSlice(allocator, "\\t"),
+            else => try buf.append(allocator, ch),
         }
     }
-    try buf.append('\'');
-    return buf.toOwnedSlice();
+    try buf.append(allocator, '\'');
+    return buf.toOwnedSlice(allocator);
 }
 
 /// Build a one-string args tuple: "('value',)".
@@ -144,7 +144,7 @@ fn escapeString(allocator: std.mem.Allocator, s: []const u8) ![]u8 {
 pub fn argStr(allocator: std.mem.Allocator, s: []const u8) ![:0]u8 {
     const escaped = try escapeString(allocator, s);
     defer allocator.free(escaped);
-    return std.fmt.allocPrintZ(allocator, "({s},)", .{escaped});
+    return allocPrintZ(allocator, "({s},)", .{escaped});
 }
 
 /// Build a two-string args tuple: "('a', 'b')".
@@ -153,17 +153,17 @@ pub fn argStr2(allocator: std.mem.Allocator, a: []const u8, b: []const u8) ![:0]
     defer allocator.free(ea);
     const eb = try escapeString(allocator, b);
     defer allocator.free(eb);
-    return std.fmt.allocPrintZ(allocator, "({s}, {s})", .{ ea, eb });
+    return allocPrintZ(allocator, "({s}, {s})", .{ ea, eb });
 }
 
 /// Build a one-uint32 args tuple: "(uint32 N)".
 pub fn argU32(allocator: std.mem.Allocator, n: u32) ![:0]u8 {
-    return std.fmt.allocPrintZ(allocator, "(uint32 {d})", .{n});
+    return allocPrintZ(allocator, "(uint32 {d})", .{n});
 }
 
 /// Build a boolean arg tuple: "(true)" or "(false)".
 pub fn argBool(allocator: std.mem.Allocator, v: bool) ![:0]u8 {
-    return std.fmt.allocPrintZ(allocator, "({s})", .{if (v) "true" else "false"});
+    return allocPrintZ(allocator, "({s})", .{if (v) "true" else "false"});
 }
 
 /// Build a one-int64 args tuple: "(int64 N)".
@@ -176,7 +176,14 @@ pub fn argI64(allocator: std.mem.Allocator, n: i64) ![:0]u8 {
 
 /// Build an empty args tuple "()".
 pub fn argNone(allocator: std.mem.Allocator) ![:0]u8 {
-    return std.fmt.allocPrintZ(allocator, "()", .{});
+    return allocPrintZ(allocator, "()", .{});
+}
+
+fn allocPrintZ(allocator: std.mem.Allocator, comptime fmt: []const u8, args: anytype) ![:0]u8 {
+    var out: std.Io.Writer.Allocating = .init(allocator);
+    errdefer out.deinit();
+    try out.writer.print(fmt, args);
+    return out.toOwnedSliceSentinel(0);
 }
 
 /// Write a uint32 value token (no surrounding tuple).

@@ -50,6 +50,7 @@ typedef void (*ShellDBusMethodFn)(
     const char *interface_name,
     const char *method_name,
     const char *params_text,
+    const char *sender,
     void       *invocation,
     void       *user
 );
@@ -195,6 +196,7 @@ ShellDBusSubId shell_dbus_object_manager_watch_removed(
 uint32_t shell_dbus_own_name(
     int                     bus_type,
     const char             *name,
+    int                     replace_existing,
     ShellDBusNameAcquiredFn on_acquired,
     ShellDBusNameLostFn     on_lost,
     void                   *user
@@ -228,6 +230,20 @@ void shell_dbus_return_error(
 );
 
 void shell_dbus_unregister_object(ShellDBusConn *conn, uint32_t registration_id);
+
+// Emit a signal from an exported or owned object path.
+// params_text: GVariant text tuple matching the signal args, or NULL for no args.
+// params_type: optional GVariant tuple type, e.g. "(uu)".
+// Returns 0 on success, -1 on parse/emit failure.
+int shell_dbus_emit_signal(
+    ShellDBusConn *conn,
+    const char    *destination_bus_name,
+    const char    *object_path,
+    const char    *interface_name,
+    const char    *signal_name,
+    const char    *params_text,
+    const char    *params_type
+);
 
 // ---------------------------------------------------------------------------
 // GVariant text helpers  (C-side parsing avoids a full Zig GVariant parser)

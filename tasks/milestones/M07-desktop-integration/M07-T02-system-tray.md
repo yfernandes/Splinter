@@ -2,7 +2,7 @@
 id: M07-T02
 title: System tray (StatusNotifier + DBusMenu)
 milestone: M07
-status: todo
+status: done
 priority: P1
 estimate: L
 depends_on: [M04-T01]
@@ -25,15 +25,15 @@ bus, and drive their activation and context menus (DBusMenu) from the UI.
 
 ## Acceptance criteria
 
-- [ ] Watcher: try to own the name; if taken, become a host client; register our host id.
-- [ ] Track items (seed from `RegisteredStatusNotifierItems`, follow register/unregister).
-- [ ] Per item, read props and publish `tray.items { id, title, status, icon, tooltip }`.
-- [ ] Icon resolution: prefer `IconName` (theme lookup); else decode `IconPixmap` with
+- [x] Watcher: try to own the name; if taken, become a host client; register our host id.
+- [x] Track items (seed from `RegisteredStatusNotifierItems`, follow register/unregister).
+- [x] Per item, read props and publish `tray.items { id, title, status, icon, tooltip }`.
+- [x] Icon resolution: prefer `IconName` (theme lookup); else decode `IconPixmap` with
       big-endian→host conversion (research §6 swap).
-- [ ] Activation command `tray.activate { id, x, y }` → `Activate`/`SecondaryActivate`.
-- [ ] DBusMenu: fetch the menu tree from the item's `Menu` path; publish `tray.menu`;
+- [x] Activation command `tray.activate { id, x, y }` → `Activate`/`SecondaryActivate`.
+- [x] DBusMenu: fetch the menu tree from the item's `Menu` path; publish `tray.menu`;
       command `tray.menu.click { id, itemId }` triggers the DBusMenu event.
-- [ ] Live updates on `NewIcon`/`NewToolTip`/`NewStatus`.
+- [x] Live updates on `NewIcon`/`NewToolTip`/`NewStatus`.
 
 ## Implementation notes
 

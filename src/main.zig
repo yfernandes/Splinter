@@ -19,6 +19,8 @@ const audio_svc = @import("services/audio/service.zig");
 const mpris_svc = @import("services/mpris/service.zig");
 const network_svc = @import("services/network/service.zig");
 const bluetooth_svc = @import("services/bluetooth/service.zig");
+const notifications_svc = @import("services/notifications/service.zig");
+const tray_svc = @import("services/tray/service.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
 comptime {
     _ = @import("core/assets/resolver.zig");
@@ -141,6 +143,24 @@ export fn main() c_int {
         break :blk null;
     };
     defer if (bluetooth_service) |*svc| svc.stop();
+
+    var notification_service: ?notifications_svc.NotificationService = notifications_svc.NotificationService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        log.warn("notification service failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (notification_service) |*svc| svc.stop();
+
+    var tray_service: ?tray_svc.TrayService = tray_svc.TrayService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        log.warn("tray service failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (tray_service) |*svc| svc.stop();
 
     // Dev mode: start a bundle file-watcher that reloads the WebView on change.
     var watcher: ?dev_watcher.Watcher = startDevWatcher(cfg.ui_path);

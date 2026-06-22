@@ -2,7 +2,7 @@
 id: M07-T01
 title: Notification server
 milestone: M07
-status: todo
+status: done
 priority: P1
 estimate: L
 depends_on: [M04-T01]
@@ -24,17 +24,17 @@ for the UI to render, dismiss, and action.
 
 ## Acceptance criteria
 
-- [ ] Own the name; if already owned, fail with a clear conflict message.
-- [ ] Export the interface (introspection XML via M04-T01 export support).
-- [ ] `Notify` parses app name, replaces-id, icon, summary, body, actions, hints, timeout;
+- [x] Own the name; if already owned, fail with a clear conflict message.
+- [x] Export the interface (introspection XML via M04-T01 export support).
+- [x] `Notify` parses app name, replaces-id, icon, summary, body, actions, hints, timeout;
       assigns an id; publishes `notifications.posted`.
-- [ ] `CloseNotification` + timeout expiry → emit `NotificationClosed` and publish
+- [x] `CloseNotification` + timeout expiry → emit `NotificationClosed` and publish
       `notifications.closed`.
-- [ ] Action invocation from the UI → command `notifications.invoke { id, action }` → emit
+- [x] Action invocation from the UI → command `notifications.invoke { id, action }` → emit
       `ActionInvoked`.
-- [ ] Decode `image-data` `(iiibiiay)` and `image-path`/named-icon hints into something the
+- [x] Decode `image-data` `(iiibiiay)` and `image-path`/named-icon hints into something the
       UI can display (base64 data URL or resolved path).
-- [ ] `GetCapabilities` advertises what we actually support (actions, body, body-markup…).
+- [x] `GetCapabilities` advertises what we actually support (actions, body, icon-static).
 
 ## Implementation notes
 

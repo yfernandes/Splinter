@@ -379,7 +379,7 @@ static void on_name_lost(GDBusConnection *gconn, const gchar *name, gpointer dat
 
 static void free_own_name_ctx(gpointer ptr) { g_free(ptr); }
 
-uint32_t shell_dbus_own_name(int bus_type, const char *name,
+uint32_t shell_dbus_own_name(int bus_type, const char *name, int replace_existing,
                              ShellDBusNameAcquiredFn on_acquired,
                              ShellDBusNameLostFn on_lost,
                              void *user)
@@ -391,7 +391,10 @@ uint32_t shell_dbus_own_name(int bus_type, const char *name,
     ctx->on_lost     = on_lost;
     ctx->user        = user;
 
-    guint id = g_bus_own_name(gbus, name, G_BUS_NAME_OWNER_FLAGS_REPLACE,
+    GBusNameOwnerFlags flags = G_BUS_NAME_OWNER_FLAGS_NONE;
+    if (replace_existing) flags |= G_BUS_NAME_OWNER_FLAGS_REPLACE;
+
+    guint id = g_bus_own_name(gbus, name, flags,
                                NULL, on_name_acquired, on_name_lost,
                                ctx, free_own_name_ctx);
     return (uint32_t)id;
@@ -415,11 +418,11 @@ static void handle_method_call(GDBusConnection *gconn,
                                 GDBusMethodInvocation *invocation,
                                 gpointer data)
 {
-    (void)gconn; (void)sender;
+    (void)gconn;
     RegisteredObj *obj = data;
     char *params_text = g_variant_print(parameters, TRUE);
     obj->method_fn(object_path, interface_name, method_name, params_text,
-                   invocation, obj->user);
+                   sender, invocation, obj->user);
     g_free(params_text);
     // Zig is responsible for completing invocation via shell_dbus_return_value/error.
 }
@@ -504,6 +507,35 @@ void shell_dbus_unregister_object(ShellDBusConn *conn, uint32_t registration_id)
 {
     if (registration_id)
         g_dbus_connection_unregister_object(conn->gconn, registration_id);
+}
+
+int shell_dbus_emit_signal(ShellDBusConn *conn,
+                           const char *destination_bus_name,
+                           const char *object_path,
+                           const char *interface_name,
+                           const char *signal_name,
+                           const char *params_text,
+                           const char *params_type)
+{
+    GVariant *params = parse_args(params_text, params_type, signal_name);
+    GError *err = NULL;
+    gboolean ok = g_dbus_connection_emit_signal(
+        conn->gconn,
+        destination_bus_name,
+        object_path,
+        interface_name,
+        signal_name,
+        params,
+        &err);
+    if (!ok) {
+        g_warning("dbus: emit %s.%s failed: %s",
+                  interface_name, signal_name, err->message);
+        g_error_free(err);
+        if (params) g_variant_unref(params);
+        return -1;
+    }
+    if (params) g_variant_unref(params);
+    return 0;
 }
 
 // ---------------------------------------------------------------------------

@@ -29,10 +29,10 @@ the bus with the data and controls a UI needs to render and interact with them.
 
 ## Exit criteria
 
-- [ ] `notify-send` shows up on the bus and can be rendered + dismissed + actioned by the UI.
-- [ ] Tray items from real apps appear with correct icons; left-click/menu work via DBusMenu.
+- [x] `notify-send` shows up on the bus and can be rendered + dismissed + actioned by the UI.
+- [x] Tray items from real apps appear with correct icons; left-click/menu work via DBusMenu.
 
 ## Tasks
 
-- [ ] M07-T01 — Notification server
-- [ ] M07-T02 — System tray (StatusNotifier + DBusMenu)
+- [x] M07-T01 — Notification server
+- [x] M07-T02 — System tray (StatusNotifier + DBusMenu)
