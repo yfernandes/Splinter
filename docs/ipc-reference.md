@@ -383,7 +383,7 @@ The Web UI normally uses `sdk/lib/ipc-client.ts`, which wraps these envelopes.
 - Request:
 
 ```ts
-{ dispatcher: string; args: string }
+{ cmd: string }
 ```
 
 - Reply:
