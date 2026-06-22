@@ -21,7 +21,7 @@ paint with too.
 
 The product is the **Zig daemon + TypeScript SDK**: a typed, reactive IPC bus that turns raw
 Linux subsystem noise into clean channel events, and a client library shell authors drop
-into their own UI bundles. The reference bundle in `ui/` is a minimal harness for developing
+into their own UI bundles. The reference bundle in `shell/` is a minimal harness for developing
 and testing the framework — not the shell itself.
 
 The bet: web tech is the most productive, most hireable, most theme-able UI stack in
@@ -59,8 +59,8 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 │  • user-supplied; loaded via  zig-shell <path-to-bundle>       │
 │  • declarative widgets, reactive state, theming                │
 │  • zero direct knowledge of GTK or of any Linux subsystem      │
-│  • talks to the core ONLY through the IPC SDK (ui/lib/)        │
-│  (ui/ in this repo = reference/test harness, not "the shell")  │
+│  • talks to the core ONLY through the IPC SDK (sdk/lib/)       │
+│  (shell/ in this repo = reference/test harness)                │
 └───────────────────────────┬──────────────────────────────────┘
                             │  IPC  (typed JSON message envelopes)
                             │  subscribe / command / event / reply
@@ -77,15 +77,16 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 │  • output manager: one surface set per monitor                 │
 │  • IPC socket open to ALL clients: UI, CLI, Lua, plugins       │
 └───────────────────────────┬──────────────────────────────────┘
-                            │  narrow C ABI  (the seam)
+                            │  narrow C ABI
 ┌───────────────────────────┴──────────────────────────────────┐
-│  C SHIM  (src/shell.c — plumbing only, barely changes)         │
+│  C HELPERS  (colocated plumbing; barely changes)               │
 │  • GTK4 app + window lifecycle                                 │
 │  • gtk4-layer-shell surface config                            │
 │  • WebKitWebView embed + message-handler relay                │
+│  • subsystem glue for GObject / PipeWire / Wayland APIs        │
 └───────────────────────────┬──────────────────────────────────┘
                             ▼
-                  GTK4 · gtk4-layer-shell · WebKitGTK
+                  GTK4 · gtk4-layer-shell · WebKitGTK · GIO · PipeWire
 ```
 
 ### Load-bearing decisions
@@ -102,7 +103,7 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
    message that doesn't typecheck can't be sent from either end. The UI is authored in
    TypeScript. See `M01-T04`.
 
-3. **The C shim stays thin — but C/C++ and `cImport` are tools, not taboos.** `src/shell.c`
+3. **The C helpers stay thin — but C/C++ and `cImport` are tools, not taboos.** `src/shell/`
    stays a minimal GObject adapter (GTK init, layer-shell, WebKit embed, message relay)
    because Zig 0.16 translate-c chokes on GTK's `_Pragma` macros — that's a *technical*
    constraint, not a stylistic one. Elsewhere: prefer native Zig, but `@cImport` is fine on
@@ -111,7 +112,7 @@ via a scripting language (Lua) and a plugin system. See `M10`. The plugin mechan
 
 4. **Zig owns all state and all subsystem I/O.** Every service module turns a noisy Linux
    subsystem into clean reactive state and publishes it on a channel. Adding a feature =
-   adding a service module + a channel, never touching `shell.c`.
+   adding a service module + a channel; C glue, when needed, lives beside that module.
 
 5. **One core, many surfaces.** A single daemon drives every monitor's bar/overlay/lock
    surface. The output manager maps `GdkMonitor`s to surface sets.
@@ -151,7 +152,18 @@ better option, not on principle.
 
 ## 3. Conventions & Standards
 
-These are mandatory. Consistency is the point — tooling and humans both rely on it.
+These are defaults unless stated otherwise. Consistency is the point — tooling and humans
+both rely on it — but use judgement where the guidance is about code shape rather than task
+metadata.
+
+### 3.0 Code shape
+
+- Prefer small, well-scoped files over huge all-in-one modules.
+- Soft test-splitting rule: if a source file crosses roughly 500 lines mostly because of its
+  tests, move those tests into a sibling `*_tests.zig` or `tests.zig` file and register it in
+  `src/test_all.zig`.
+- This is readability guidance, not a hard gate. Keep cohesive code together when splitting
+  would make navigation worse.
 
 ### 3.1 Directory layout
 

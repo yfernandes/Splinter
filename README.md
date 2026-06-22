@@ -15,22 +15,21 @@ A Hyprland shell bar built in Zig. GTK4 window with gtk4-layer-shell anchored to
 
 ```
 src/
-  main.zig          ← Zig entry point (arrives in M00-T02; owns IPC/state/output)
-  c/                ← the C seam — thin GObject plumbing, the only C in the tree
-    shell.c           gtk init, layer-shell config, webkit embed, IPC relay
-    shell.h           narrow GTK-free API the Zig core calls
-    main.c            temporary C entry (replaced by main.zig in M00-T02)
+  main.zig          ← Zig entry point; owns IPC/state/service startup
+  shell/            ← GTK runtime: app lifecycle, surfaces, monitors, main-loop helpers
+    shell.h           narrow GTK-free ABI imported by Zig
   core/             ← Zig application core
-    ipc/ config/ log/ output/ state/
-  services/         ← one module per subsystem (hyprland, audio, dbus, …)
-ui/                 ← web front-end (HTML/CSS/TypeScript), talks IPC only
+    ipc/ config/ log/ output/ assets/ state/
+  services/         ← one module per subsystem (hyprland, audio, dbus, ...)
+shell/              ← reference bundle (HTML/CSS/TypeScript), talks IPC only
   index.html  lib/  widgets/  themes/  fixtures/
 protocols/          ← vendored Wayland protocol XML (M08)
 ```
 
-Each directory has a `README.md` describing its role. The C seam is stable
-plumbing; everything interesting is Zig above it, and the UI is web tech that
-only ever speaks the typed IPC bus. Planning lives in `Tasks/`.
+Each major directory has a `README.md` describing its role. C helpers live next
+to the Zig module or runtime surface they support; they stay narrow plumbing,
+while application policy lives in Zig and the UI only speaks the typed IPC bus.
+Planning lives in `tasks/`.
 
 ## Dependencies
 

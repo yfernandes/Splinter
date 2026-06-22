@@ -5,10 +5,9 @@ const std = @import("std");
 // build-exe.  `zig cc` (clang driver mode) uses LLD in a compatible way and
 // links successfully, so we drive compilation through addSystemCommand.
 //
-// Source discovery: the C seam is globbed as `src/c/*.c` by the shell, so adding
-// a file under src/c/ needs no edit here.  (We chose the shell glob over a
-// configure-time std.fs scan: simpler, robust across Zig versions, and the
-// hermeticity gain of an in-Zig scan is negligible for this project.)
+// Source discovery: C helpers live beside the Zig modules they support.  The
+// final link command discovers them with `find src -name '*.c' -print` so adding
+// a small helper in a semantic module does not require editing this file.
 
 pub fn build(b: *std.Build) void {
     const zig = b.graph.zig_exe;
@@ -47,22 +46,26 @@ pub fn build(b: *std.Build) void {
     const compile_zig = b.addSystemCommand(&.{
         zig,         "build-obj",
         "--dep",     "yaml",
-        "-Isrc/c",
+        "-Isrc/shell",
+        "-Isrc/services/dbus",
+        "-Isrc/services/audio",
         "-Mroot=src/main.zig",
     });
     compile_zig.addPrefixedFileArg("-Myaml=", yaml_dep.path("src/lib.zig"));
     compile_zig.addArg(b.fmt("-femit-bin={s}", .{obj_out}));
     compile_zig.step.dependOn(&mkdir_obj.step);
 
-    // Step 2: link main.o + C seam via `zig cc` with pkg-config inline.
-    // src/c/*.c no longer includes main.c (removed); Zig owns main().
+    // Step 2: link main.o + C helpers via `zig cc` with pkg-config inline.
+    // Zig owns main(); C owns GTK/GObject/PipeWire/GIO glue.
     const dev_flag = if (dev) "-DZIG_SHELL_DEV=1" else "";
     const compile = b.addSystemCommand(&.{
         "sh", "-c",
         b.fmt(
             "mkdir -p {[dir]s}/bin && " ++
-                "{[zig]s} cc -std=c11 -Isrc/c {[dev]s} " ++
-                "src/c/*.c " ++
+                "{[zig]s} cc -std=c11 " ++
+                "-Isrc/shell -Isrc/core/ipc -Isrc/core/assets -Isrc/core/log " ++
+                "-Isrc/services/dbus -Isrc/services/audio {[dev]s} " ++
+                "$(find src -name '*.c' -print) " ++
                 "{[obj]s} " ++
                 "$(pkg-config --cflags --libs {[pkgs]s}) " ++
                 "-o {[out]s}",

@@ -45,15 +45,15 @@ port or socket, making it the right default for the shipped bar.
   void shell_set_inbound_handler(shell_inbound_fn fn, void *user);
   void shell_post_to_webview(const char *json);
   ```
-- In `src/c/ipc.c`: `webkit_user_content_manager_register_script_message_handler(ucm, "core")`
+- In `src/core/ipc/webkit_transport.c`: `webkit_user_content_manager_register_script_message_handler(ucm, "core")`
   and connect `script-message-received`; pull the JS value as a string, call the registered
   Zig handler. For core→JS, prefer pushing onto a JS-side queue function
   (`window.__zigShellInbound(json)`) rather than constructing DOM — keep C dumb.
 - Escaping for core→JS: use `webkit_web_view_call_async_javascript_function` with a
   `GVariant` string argument, not manual interpolation into a JavaScript source string.
   The function body stays tiny: `window.__zigShellInbound(json);`.
-- Keep the relay in `src/c/ipc.c`; `shell.c` should only create the WebView/window and call
-  the installer. No app logic belongs in either C file.
+- Keep the relay in `src/core/ipc/webkit_transport.c`; `src/shell/surface.c` should only
+  create the WebView/window and call the installer. No app logic belongs in either C file.
 
 ## Open questions
 
@@ -72,8 +72,8 @@ port or socket, making it the right default for the shipped bar.
 ## Resolution
 
 - Added `shell_set_inbound_handler` and `shell_post_to_webview` to the GTK-free seam header.
-- `src/c/ipc.c` registers `window.webkit.messageHandlers.core` and forwards only string messages
-  to Zig; C never parses channel or payload data.
+- `src/core/ipc/webkit_transport.c` registers `window.webkit.messageHandlers.core` and
+  forwards only string messages to Zig; C never parses channel or payload data.
 - Core→JS uses `webkit_web_view_call_async_javascript_function` with a `json` string
   argument and a tiny body, `window.__zigShellInbound(json);`.
 - A document-start user script installs a default `window.__zigShellInbound` queue so early
@@ -84,7 +84,8 @@ port or socket, making it the right default for the shipped bar.
 
 ## References
 
-- `src/c/shell.c` (WebKit embed), `src/c/ipc.c` (WebKit IPC relay), `src/c/shell.h`
+- `src/shell/surface.c` (WebKit embed), `src/core/ipc/webkit_transport.c` (WebKit IPC relay),
+  `src/shell/shell.h`
 - depends on M01-T02; consumed by M01-T05
 - WebKitGTK 6.0 UserContentManager / evaluate_javascript docs
 - Context7 `/websites/webkitgtk_reference_webkitgtk_stable`, `WebKitWebView` docs for

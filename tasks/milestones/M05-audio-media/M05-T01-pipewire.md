@@ -21,7 +21,7 @@ them.
   `media.class` (`Audio/Sink`, `Audio/Source`, `Stream/Output/Audio`); volume/mute live in
   `SPA_PARAM_Props` SPA pods (`channelVolumes`, `channelMap`, `mute`).
 - This is the most involved native-C integration (SPA pod building/parsing). The C-heavy SPA
-  code lives in `src/c/`; Zig drives it and owns state.
+  code lives beside the audio service in `src/services/audio/`; Zig drives it and owns state.
 
 ## Acceptance criteria
 

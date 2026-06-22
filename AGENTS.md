@@ -66,7 +66,9 @@ Refactor safety should come from covering stable, logic-dense pure code:
 - config-to-struct mapping
 - endianness conversion
 
-The C seam in `src/c/` and the GTK/D-Bus/PipeWire/Wayland callback plumbing are intentionally exempt. Do not add mock-heavy tests for glue. If a coverage gate is ever added, scope it to pure directories only.
+The GTK/D-Bus/PipeWire/Wayland callback plumbing is intentionally exempt from pure-unit coverage. Do not add mock-heavy tests for glue. If a coverage gate is ever added, scope it to pure modules only.
+
+Prefer small, well-scoped source files over large all-in-one modules. As a soft rule, if a file crosses roughly 500 lines mostly because of its `test` blocks, split those tests into a sibling `*_tests.zig` or `tests.zig` file and import it from `src/test_all.zig`. Use judgement: a cohesive file is better than a mechanical split.
 
 Pure modules register themselves in `src/test_all.zig` via `_ = @import("...")`.
 
@@ -75,9 +77,9 @@ Pure modules register themselves in `src/test_all.zig` via `_ = @import("...")`.
 `build.zig` drives compilation through `zig cc` via `addSystemCommand`, not `addExecutable` or `zig build-exe`. This is deliberate:
 
 - `zig build-exe` hits `unhandled relocation type R_X86_64_PC64` in `crt1.o:.sframe` from GCC 16, and `-flld` segfaults on the same input. Only `zig cc` links correctly here.
-- Never `@cImport` GTK/GLib/WebKit headers. Their `_Pragma`-bearing macros crash Zig 0.16 translate-c. All GTK interaction stays in `src/c/`.
-- `@cImport` is fine for clean headers, such as this repository's own `src/c/shell.h`.
-- C sources are discovered by shell glob, `src/c/*.c`, and pkg deps live in one array in `build.zig`. Add a `.c` file or system lib without restructuring.
+- Never `@cImport` GTK/GLib/WebKit headers. Their `_Pragma`-bearing macros crash Zig 0.16 translate-c. GTK/WebKit interaction stays behind clean headers in `src/shell/` and module-local C helpers.
+- `@cImport` is fine for clean opaque headers, such as `src/shell/shell.h`, `src/services/dbus/dbus.h`, and `src/services/audio/pipewire.h`.
+- C sources are discovered with `find src -name '*.c' -print` in `build.zig`, and pkg deps live in one array there. Add a `.c` file next to the module it supports without restructuring the build.
 - `build.zig.zon` requires a valid `.fingerprint` on Zig 0.16. If adding deps and the fingerprint is wrong, `zig build` prints the correct value; copy it instead of guessing.
 
 ## Architecture
@@ -85,20 +87,20 @@ Pure modules register themselves in `src/test_all.zig` via `_ = @import("...")`.
 The four layers are:
 
 ```text
-Web UI (TS, in WebKitGTK) --typed JSON IPC--> Zig core --narrow C ABI--> C seam --> GTK4
+Web UI (TS, in WebKitGTK) --typed JSON IPC--> Zig core/services --narrow C ABI--> C helpers --> GTK/GIO/PipeWire
 ```
 
-1. Web UI (`ui/`, TypeScript): widgets and theming. It has zero knowledge of GTK or Linux subsystems. It talks to the core only through message-passing IPC.
+1. Web UI (`shell/`, TypeScript reference bundle): widgets and theming. It has zero knowledge of GTK or Linux subsystems. It talks to the core only through message-passing IPC.
 2. Zig core (`src/core/`, `src/services/`): owns logic, state, and subsystem I/O. An IPC broker routes events up and commands down. Service modules turn noisy subsystems into clean reactive state on channels.
-3. C seam (`src/c/`): thin GObject adapter for GTK app/window lifecycle, layer-shell config, WebKit embed, and message relay. Plumbing only; application logic does not belong here.
-4. GTK4, gtk4-layer-shell, and WebKitGTK.
+3. C helpers: thin adapters colocated with their semantic owner. `src/shell/` owns GTK app/window lifecycle, layer-shell config, and WebKit embed; service modules own subsystem glue such as GIO D-Bus and PipeWire. Plumbing only; application logic does not belong here.
+4. GTK4, gtk4-layer-shell, WebKitGTK, GIO, PipeWire, and other system libraries.
 
 Load-bearing principles:
 
 - IPC, not FFI, is the Zig-to-UI boundary. The UI exchanges JSON envelopes, never calls Zig functions or sees GObjects.
 - The IPC boundary is fully type-safe. One schema is the source of truth. The current lean is canonical Zig types with generated TypeScript via comptime reflection.
 - A wrong channel or payload should fail to compile in the UI and be rejected at the Zig broker.
-- Adding a feature means adding a Zig service module plus a channel. It should not touch `src/c/`.
+- Adding a feature usually means adding a Zig service module plus a channel. If it needs C glue, keep that glue beside the service and expose only a narrow clean header.
 - GTK/WebKit calls happen on the GLib main loop. Service threads marshal onto it before publishing to the broker.
 
 ## Project-Wide Directions

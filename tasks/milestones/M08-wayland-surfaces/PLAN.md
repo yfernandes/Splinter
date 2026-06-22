@@ -20,8 +20,8 @@ bus: session lock, idle notification, foreign-toplevel management, and screencop
 
 - **Reuse GDK's `wl_display`** via `gdk_wayland_display_get_wl_display` rather than opening a
   second connection (research §2). Bind our extra globals in a registry listener on it.
-- **Generate bindings with wayland-scanner** from the protocol XML into C, compiled in
-  `src/c/`; Zig drives via small opaque wrappers (same seam discipline as GTK).
+- **Generate bindings with wayland-scanner** from the protocol XML into C, compiled beside
+  the Wayland service; Zig drives via small opaque wrappers (same seam discipline as GTK).
 - **Foreign-toplevel** here is the compositor-agnostic window list — complementary to
   Hyprland's `clients` (M03); a Hyprland-only setup can prefer M03, but this generalises.
 

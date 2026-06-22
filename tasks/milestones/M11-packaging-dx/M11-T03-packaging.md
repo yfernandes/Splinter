@@ -13,7 +13,7 @@ tags: [packaging, build, dx, sdk]
 
 Make the framework installable and usable by shell authors without building from source.
 Two distinct distribution artifacts: (1) the **daemon binary** for end users / distro
-packagers, and (2) the **TypeScript SDK** (`ui/lib/`) for shell authors who import it into
+packagers, and (2) the **TypeScript SDK** (`sdk/lib/`) for shell authors who import it into
 their own UI bundles.
 
 ## Context
@@ -23,21 +23,21 @@ shell authors supply their own bundle via `zig-shell <path-to-bundle>`. Packagin
 reflect this split:
 
 - **Daemon** (`zig-shell` binary): what distro packages; what end users install. It does
-  not embed or install `ui/` — shell authors are responsible for their own bundle.
-- **SDK** (`ui/lib/ipc-types.ts` + `ui/lib/ipc-client.ts`): what shell authors import.
+  not embed or install `shell/` — shell authors are responsible for their own bundle.
+- **SDK** (`sdk/lib/ipc-types.ts` + `sdk/lib/ipc-client.ts`): what shell authors import.
   Needs a distribution channel (npm / JSR / vendored tarball) so they can depend on it
   without cloning this repo.
-- **Reference bundle** (`ui/`): distributed separately as an example/starting point for
+- **Reference bundle** (`shell/`): distributed separately as an example/starting point for
   shell authors — not embedded in the daemon.
 
 ## Acceptance criteria
 
-- [ ] `zig build install` produces only the daemon binary in a documented prefix; no `ui/`
+- [ ] `zig build install` produces only the daemon binary in a documented prefix; no `shell/`
       files are installed alongside it.
 - [ ] SDK published or versioned in a form shell authors can import without cloning this
       repo — decide the distribution channel (npm, JSR, or versioned release tarball) and
       ship it.
-- [ ] Reference bundle (`ui/`) is available as a standalone release artifact (tarball or
+- [ ] Reference bundle (`shell/`) is available as a standalone release artifact (tarball or
       repo tag) that shell authors can download and use as a starting point.
 - [ ] Runtime dependency list documented (build + runtime), per distro where it differs.
 - [ ] At least one packaging recipe for the daemon (PKGBUILD/AUR, or a Nix flake).
@@ -54,7 +54,7 @@ reflect this split:
   step; (3) npm — widest reach but requires `package.json` + possible transpile step. Pick
   the simplest that unblocks shell authors; upgrade if demand warrants.
 - Pin/document the webkitgtk-6.0 vs webkit2gtk-4.1 distinction — a known footgun.
-- The `ui/` path in the repo is the reference bundle, not a daemon asset. Don't add logic
+- The `shell/` path in the repo is the reference bundle, not a daemon asset. Don't add logic
   to install it automatically; document it as "fork this for your shell".
 
 ## Open questions

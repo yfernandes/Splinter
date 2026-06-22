@@ -1,20 +1,24 @@
-# `src/core/` — the Zig application core
+# `src/core/` — application core
 
-Everything above the seam. Pure Zig, no GObject. Owns IPC, state, and the
-surface lifecycle; service modules (`src/services/`) plug into it.
+Application infrastructure shared by the shell runtime and services. Most of it
+is pure Zig; small C helpers live here when the semantic owner is a core module
+(for example WebKit IPC transport, asset scheme registration, or GLib log
+forwarding).
 
 | Subdir    | Role | Milestone |
 | --------- | ---- | --------- |
-| `ipc/`    | message broker, envelope, transport interface, typed schema | M01 |
-| `config/` | YAML config discovery + parsing into a typed struct         | M00-T03 |
-| `log/`    | leveled, scoped logging facility                            | M00-T04 |
-| `output/` | output manager — one surface set per `GdkMonitor`           | M02 |
-| `state/`  | normalised reactive state store (the single source of truth)| M01/M03 |
+| `ipc/`    | broker, envelope, typed schema, WebKit transport glue | M01 |
+| `assets/` | UI bundle asset resolver and WebKit app-scheme glue | M02 |
+| `config/` | YAML config discovery + parsing into a typed struct | M00-T03 |
+| `log/`    | leveled, scoped logging facility and GLib log forwarding | M00-T04 |
+| `output/` | output manager — one surface set per monitor | M02 |
+| `state/`  | normalised reactive state store (the single source of truth) | M01/M03 |
 
 ## Conventions
 
 - The IPC broker is the spine: services `publish` events and `registerCommand`;
-  the UI subscribes/commands over the transport. Nothing here touches GTK
-  directly — it calls the `src/c/` seam.
+  the UI subscribes/commands over the transport.
+- Zig modules import only translate-c-safe headers. GTK/GLib/WebKit types stay
+  in C implementation files.
 - Threading rule (defined in `M01-T02`): GTK/WebKit calls happen on the GLib main
   loop; service threads marshal onto it before publishing.

@@ -21,7 +21,7 @@ desktop state on screen and clickable control, end to end.
 - The widget is added to the M02-T03 reference bundle skeleton and runs against M02-T04
   per-monitor surfaces — the first real channel rendered in the live bar.
 - zig-shell is a framework; the workspaces widget here is **reference bundle code** (in
-  `ui/`), not a convention shell authors must follow. Theming and polish come in M11-T02.
+  `shell/`), not a convention shell authors must follow. Theming and polish come in M11-T02.
 
 ## Acceptance criteria
 

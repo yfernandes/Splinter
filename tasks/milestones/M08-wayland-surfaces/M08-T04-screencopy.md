@@ -31,8 +31,8 @@ thumbnails/previews surfaced to the UI.
 
 ## Implementation notes
 
-- `wl_shm` buffer management (mmap'd pool) is the real work — keep it in `src/c/` alongside
-  the generated protocol, expose pixels to Zig for encoding.
+- `wl_shm` buffer management (mmap'd pool) is the real work — keep it beside the Wayland
+  service alongside the generated protocol, expose pixels to Zig for encoding.
 - Encoding to PNG can be Zig-side (or stb/libpng) — prefer writing a file for full captures
   and base64 only for small thumbnails to keep the bus light.
 - This is the lowest-priority M08 item; gate behind demand.

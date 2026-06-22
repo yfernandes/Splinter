@@ -34,8 +34,8 @@ dialog.
 ## Implementation notes
 
 - This is GObject-heavy (a custom `PolkitAgentListener` subclass) — the GObject subclassing
-  lives in `src/c/`; Zig handles the policy/relay. Reuse M09-T01's secret discipline for the
-  password leg.
+  lives beside the auth service; Zig handles the policy/relay. Reuse M09-T01's secret
+  discipline for the password leg.
 - The password conversation typically still goes through PAM under the hood; share the
   M09-T01 helper where possible.
 

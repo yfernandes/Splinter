@@ -18,7 +18,7 @@ Make Zig own `main()`. The C shim becomes a library that Zig drives, realising t
 
 - Today `src/main.c:3` is `int main()` calling `shell_run()`. The target (architecture
   memory) is `main.zig` calling the C seam.
-- The seam header `src/shell.h` already exposes an opaque `shell_run(void)` precisely so Zig
+- The seam header `src/shell/shell.h` exposes an opaque `shell_run(void)` precisely so Zig
   never sees a GTK type — `main.zig` can `@cImport("shell.h")` safely (it has no GTK/GLib
   includes, no `_Pragma`).
 
@@ -51,5 +51,5 @@ Make Zig own `main()`. The C shim becomes a library that Zig drives, realising t
 
 ## References
 
-- `src/main.c`, `src/shell.h`, `src/shell.c`
+- `src/main.zig`, `src/shell/shell.h`, `src/shell/shell.c`
 - memory: project-architecture, feedback-build

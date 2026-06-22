@@ -10,10 +10,10 @@ built on it): zig-shell is the framework; end users write their own UI bundles a
 them with `zig-shell <path-to-bundle>`.
 
 The framework has three parts: a **Zig core** (daemon — all logic, state, subsystem I/O),
-a **thin C seam** to GTK4/WebKitGTK, and a **TypeScript SDK** (`ui/lib/`) that shell
+thin C helpers for GTK4/WebKitGTK and subsystem glue, and a **TypeScript SDK** (`sdk/lib/`) that shell
 authors import into their UI bundles to get a typed, reactive IPC client.
 
-The `ui/` directory in this repo is the **reference/test harness** — a minimal bundle used
+The `shell/` directory in this repo is the **reference/test harness** — a minimal bundle used
 to exercise the IPC and surface machinery during development. It is not "the shell".
 
 Early-stage: a working POC plus a detailed plan in `tasks/`.
@@ -40,11 +40,15 @@ before writing against any library API, even ones you think you know.
 - **Testing policy — test the pure core, not the glue.** Refactor safety comes from covering
   the stable, logic-dense, *pure* code: parsers (Hyprland event stream, `/proc`, SPA pods),
   the IPC envelope/schema codec, state reducers, config→struct mapping, endianness
-  conversion. Aim high there (these are pure — ~near-total coverage is natural). The C seam
-  (`src/c/`) and the GTK/D-Bus/PipeWire/Wayland callback plumbing are **intentionally
+  conversion. Aim high there (these are pure — ~near-total coverage is natural). The
+  GTK/D-Bus/PipeWire/Wayland callback plumbing is **intentionally
   exempt** — the architecture keeps logic above the seam precisely so it stays unit-testable;
   don't write mock-heavy tests for glue. **No blanket coverage gate** (it would reward fake
   tests for hard-to-reach glue); if a gate is ever added, scope it to the pure dirs only.
+  Prefer small, well-scoped source files over huge all-in-one modules. Soft rule: if a file
+  goes past roughly 500 lines mostly because of `test` blocks, split those tests into a
+  sibling `*_tests.zig` or `tests.zig` and import it from `src/test_all.zig`; use judgement,
+  not line-count theater.
   Run with `zig build test`; pure modules register themselves in `src/test_all.zig` via
   `_ = @import("…")`.
 
@@ -77,10 +81,12 @@ Follow Conventional Commits: `type(scope): summary` (`feat`, `fix`, `docs`, `ref
   GCC 16 (a Zig 0.16 bug); `-flld` segfaults on the same input. Only `zig cc` (clang driver
   + LLD) links correctly.
 - **Never `@cImport` GTK/GLib/WebKit headers.** Their `_Pragma`-bearing macros
-  (`G_GNUC_BEGIN_IGNORE_DEPRECATIONS`) crash Zig 0.16's translate-c. All GTK interaction
-  stays in `src/c/`. `@cImport` is fine on *clean* headers (e.g. our own `src/c/shell.h`).
-- C sources are discovered by shell glob (`src/c/*.c`) and pkg deps live in one array in
-  `build.zig` — add a `.c` file or a system lib without restructuring.
+  (`G_GNUC_BEGIN_IGNORE_DEPRECATIONS`) crash Zig 0.16's translate-c. GTK/WebKit interaction
+  stays behind clean headers in `src/shell/`; `@cImport` is fine on *clean* opaque headers
+  such as `src/shell/shell.h`, `src/services/dbus/dbus.h`, and `src/services/audio/pipewire.h`.
+- C sources are discovered with `find src -name '*.c' -print` and pkg deps live in one array
+  in `build.zig` — add a `.c` file next to its owning module or add a system lib without
+  restructuring.
 - `build.zig.zon` requires a **valid `.fingerprint`** on Zig 0.16. If you add deps and the
   fingerprint is wrong, `zig build` prints the correct value — copy it, don't guess.
 
@@ -89,20 +95,21 @@ Follow Conventional Commits: `type(scope): summary` (`feat`, `fix`, `docs`, `ref
 Four layers, top to bottom — the boundaries between them are the whole design:
 
 ```
-Web UI (TS, in WebKitGTK)  --typed JSON IPC-->  Zig core  --narrow C ABI-->  C seam --> GTK4
+Web UI (TS, in WebKitGTK)  --typed JSON IPC-->  Zig core/services  --narrow C ABI-->  C helpers --> GTK/GIO/PipeWire
 ```
 
 1. **Shell author's UI bundle** (TypeScript, any framework): the user-provided bundle that
    zig-shell loads into the WebView. Has **zero** knowledge of GTK or any Linux subsystem.
-   Talks to the core **only** through the TypeScript SDK and message-passing IPC. The `ui/`
+   Talks to the core **only** through the TypeScript SDK and message-passing IPC. The `shell/`
    directory in this repo is the reference/test bundle — not "the shell".
 2. **Zig core** (`src/core/`, `src/services/`): owns all logic, state, and subsystem I/O. An
    IPC broker routes events up / commands down; each service module turns one noisy
    subsystem (Hyprland, PipeWire, D-Bus, sysfs…) into clean reactive state on a channel.
-3. **C seam** (`src/c/`): a thin GObject adapter — GTK app/window lifecycle, layer-shell
-   config, WebKit embed, and message relay. **Plumbing only**; application logic never
-   leaks here. It "barely changes once written."
-4. GTK4 + gtk4-layer-shell + WebKitGTK.
+3. **C helpers**: thin adapters colocated with the modules they support. `src/shell/` owns
+   GTK app/window lifecycle, layer-shell config, WebKit embed, and main-loop helpers;
+   subsystem C glue lives beside its service (for example D-Bus and PipeWire). **Plumbing
+   only**; application logic never leaks here.
+4. GTK4 + gtk4-layer-shell + WebKitGTK + GIO + PipeWire.
 
 Load-bearing principles (violating these is almost always wrong):
 
@@ -112,17 +119,18 @@ Load-bearing principles (violating these is almost always wrong):
 - **The IPC boundary is fully type-safe.** One schema is the source of truth (leaning: Zig
   types canonical, generate TypeScript via comptime reflection). A wrong channel/payload
   must fail to compile in the UI and be rejected at the Zig broker.
-- **The TypeScript SDK is a public library.** `ui/lib/` is distributed so shell authors can
+- **The TypeScript SDK is a public library.** `sdk/lib/` is distributed so shell authors can
   import it into their own bundles. Its API is a stable public surface — design changes
   there are breaking changes for downstream shell authors.
-- **Adding a feature = adding a Zig service module + a channel.** It should not touch
-  `src/c/`. Service modules follow the shape documented in `src/services/README.md`.
+- **Adding a feature = adding a Zig service module + a channel.** If it needs C glue, keep
+  that glue beside the service and expose only a narrow clean header. Service modules follow
+  the shape documented in `src/services/README.md`.
 - **Threading:** GTK/WebKit calls happen on the GLib main loop; service threads marshal onto
   it before publishing to the broker.
 
-Each major directory has a `README.md` describing its role (`src/c/`, `src/core/`,
-`src/services/`, `ui/`, `protocols/`) — read those before adding files there. The current
-entry point is still C (`src/c/main.c`); the flip to `src/main.zig` is task M00-T02.
+Each major directory has a `README.md` describing its role (`src/shell/`, `src/core/`,
+`src/services/`, `shell/`, `protocols/`) — read those before adding files there. The
+current entry point is `src/main.zig`.
 
 ## Planning & conventions live in `tasks/`
 
@@ -136,7 +144,7 @@ places status lives). Task/milestone IDs are zero-padded two digits (`M01-T04`).
 ## Project-wide directions (settled; don't relitigate)
 
 - **Framework, not a single shell.** zig-shell is the platform; shell authors supply the UI
-  bundle. The `ui/` directory in this repo is the reference/test harness. Don't conflate
+  bundle. The `shell/` directory in this repo is the reference/test harness. Don't conflate
   "the product" with the reference bundle or design the API around our own test widgets.
 - **Wayland-only, by design.** No Windows/macOS ever; no X11 now or likely ever — don't add
   X11 abstractions or fallbacks. Target wlroots-style compositors (Hyprland first).

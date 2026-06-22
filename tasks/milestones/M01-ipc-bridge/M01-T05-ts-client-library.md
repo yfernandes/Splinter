@@ -24,7 +24,7 @@ downstream shell authors.
   the bus, so it must feel native to web developers (promises, callbacks, no GObject smell)
   and give them autocomplete + compile-time errors on channels and payloads.
 - zig-shell is a **framework**: shell authors run `zig-shell <path-to-bundle>` with their
-  own UI bundle. This library is what those bundles import. The `ui/` directory in this repo
+  own UI bundle. This library is what those bundles import. The `shell/` directory in this repo
   is the reference/test harness, not "the shell".
 - The transport underneath is the WebKit relay (M01-T03): JS→core via
   `webkit.messageHandlers.core.postMessage`, core→JS via a global dispatch hook
@@ -47,7 +47,7 @@ downstream shell authors.
       loads a fixtures module so widgets render with fake data. Toggle via env/flag.
 - [x] Reconnection/handshake: a `ready` exchange so the UI knows the bus is live; document
       behaviour if the relay isn't ready at first paint.
-- [x] Shipped as a TypeScript ES module under `ui/lib/`; the build/typecheck step is
+- [x] Shipped as a TypeScript ES module under `sdk/lib/`; the build/typecheck step is
       documented (and must stay light — see M02-T02 dev workflow).
 
 ## Implementation notes

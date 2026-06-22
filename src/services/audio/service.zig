@@ -2,7 +2,7 @@ const std = @import("std");
 const broker_mod = @import("../../core/ipc/broker.zig");
 const types = @import("types.zig");
 
-const c = @cImport(@cInclude("audio.h"));
+const c = @cImport(@cInclude("pipewire.h"));
 
 const log = std.log.scoped(.audio);
 

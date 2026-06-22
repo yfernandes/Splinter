@@ -20,7 +20,7 @@ JSON or ZON — for readability.**
 
 - The shell is a long-running daemon; config is read once at boot (hot-reload is a later
   nicety, not now).
-- Config must locate the **UI bundle** (the `ui/` directory or a path) so M02's asset server
+- Config must locate the **UI bundle** (the `shell/` directory or a path) so M02's asset server
   knows what to serve.
 - This is *static, declarative* config only. **Dynamic/programmatic config and scripting are
   Lua's job (M10)** — keep this layer simple and data-only; don't grow it toward a DSL.
@@ -34,7 +34,7 @@ JSON or ZON — for readability.**
 - [ ] Missing config → documented defaults, daemon still boots.
 - [ ] Parsed into a typed struct (e.g. `Config{ ui_path, log_level, bar: {...} }`).
 - [ ] Malformed YAML fails loudly with a useful message and line context, not a panic.
-- [ ] Defaults and schema documented (a `config.example.yaml` in repo root or `ui/`).
+- [ ] Defaults and schema documented (a `config.example.yaml` in repo root).
 
 ## Implementation notes
 

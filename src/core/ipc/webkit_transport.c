@@ -1,6 +1,6 @@
 #include <webkit/webkit.h>
 
-#include "ipc.h"
+#include "webkit_transport.h"
 #include "shell.h"
 
 static shell_inbound_fn shell_inbound_handler = NULL;

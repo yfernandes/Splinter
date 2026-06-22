@@ -17,7 +17,8 @@ each surface's role (anchor/size/layer/exclusive zone/namespace) driven by confi
 
 ## Context
 
-- POC creates exactly one window with hardcoded anchors/zone at `src/shell.c:8–35`.
+- POC created exactly one window with hardcoded anchors/zone; current surface creation lives
+  in `src/shell/surface.c`.
 - gtk4-layer-shell + GDK abstract monitors: `gtk_layer_set_monitor(win, GdkMonitor)`, and
   `GdkDisplay::monitor-added`/`removed` for hotplug (research §5). Raw `wl_output` is *not*
   needed here — that's reserved for M08 protocols GTK doesn't wrap.
@@ -52,5 +53,5 @@ each surface's role (anchor/size/layer/exclusive zone/namespace) driven by confi
 
 ## References
 
-- `src/shell.c:8` (`on_activate`), research §5 (multi-monitor / GdkMonitor)
+- `src/shell/output.c`, `src/shell/surface.c`, research §5 (multi-monitor / GdkMonitor)
 - depends on M00-T03 (surface config), M02-T01 (asset entry points)

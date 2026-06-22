@@ -15,7 +15,7 @@ the internals.
 zig-shell is a **framework**. The deliverables here are aimed at shell authors, not just
 end users of a single bar. The two distributable artifacts are:
 1. The **daemon binary** (`zig-shell`) — what end users install.
-2. The **TypeScript SDK** (`ui/lib/`) — what shell authors import into their own UI bundles.
+2. The **TypeScript SDK** (`sdk/lib/`) — what shell authors import into their own UI bundles.
 
 ## Scope
 
@@ -26,11 +26,11 @@ end users of a single bar. The two distributable artifacts are:
   shells.
 - **Channel/command reference:** generate or maintain the catalogue of bus channels and
   commands (the SDK's public API surface for shell authors).
-- **SDK distribution:** publish or vendor `ui/lib/` so shell authors can import it without
+- **SDK distribution:** publish or vendor `sdk/lib/` so shell authors can import it without
   cloning this repo (npm / JSR / vendored release tarball — decide in M11-T03).
 - **Daemon distribution:** reproducible build, install layout, packaging (AUR/Nix/flake),
   runtime dependency documentation.
-- **Reference bundle:** a starter shell bundle (`ui/` in this repo — bar with workspaces,
+- **Reference bundle:** a starter shell bundle (`shell/` in this repo — bar with workspaces,
   clock, audio, battery, tray) that shell authors can fork as a starting point.
 
 ## Decisions

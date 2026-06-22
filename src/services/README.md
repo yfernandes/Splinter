@@ -2,8 +2,9 @@
 
 One subdirectory per Linux subsystem. Each module turns a noisy subsystem into
 clean reactive state and publishes it on the IPC bus, and registers any commands
-the UI can invoke. Adding a feature = adding a module here + its channels — never
-editing `src/c/`.
+the UI can invoke. Adding a feature = adding a module here + its channels. If a
+subsystem needs C glue, place it beside the service and expose a narrow opaque
+header for Zig.
 
 ## Module convention (the shape every service follows)
 

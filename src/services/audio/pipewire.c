@@ -18,7 +18,7 @@
 #include <stdio.h>
 
 #include "shell.h"
-#include "audio.h"
+#include "pipewire.h"
 
 // ---------------------------------------------------------------------------
 // Internal types

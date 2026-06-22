@@ -1,7 +1,8 @@
 const std = @import("std");
 const builtin = @import("builtin");
-// Import only the public, translate-c-safe seam. Internal C headers such as
-// ipc.h/log.h may include GTK/GLib/WebKit types and must stay C-only.
+// Import only the public, translate-c-safe seam. Internal C headers such as the
+// WebKit IPC and GLib log adapters may include GTK/GLib/WebKit types and must
+// stay C-only.
 const seam = @cImport({
     @cInclude("shell.h");
 });

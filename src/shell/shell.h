@@ -5,7 +5,7 @@
 // Opaque entry point — hides all GTK/GLib types from Zig's translate-c.
 // GTK4's headers use _Pragma() inside macro expansions which Zig 0.16's
 // translate-c cannot handle; all GTK/GLib/WebKit interaction lives behind
-// this header in src/c/*.c.
+// translate-c-safe headers and C helpers in the relevant source modules.
 void shell_run(void);
 
 typedef void (*shell_inbound_fn)(const char *json, void *user);

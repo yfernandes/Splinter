@@ -26,14 +26,13 @@ modules.
 ## Acceptance criteria
 
 - [x] Source tree created (each dir carries a `README.md` describing its role):
-  - `src/c/` — the C seam (`shell.c`, `shell.h`, `main.c`); only C in the tree
-  - `src/core/{ipc,config,log,output,state}/` — Zig application core
+  - `src/shell/` — GTK shell runtime and clean `shell.h` ABI
+  - `src/core/{ipc,config,log,output,state}/` — application core
   - `src/services/` — one module per subsystem (convention documented in its README)
-  - `ui/{lib,widgets,themes,fixtures}/` + `index.html` — web front-end (TS)
+  - `shell/{widgets,themes}/` + `index.html` — reference bundle (TS)
   - `protocols/` — vendored Wayland protocol XML (M08)
-  - `src/main.zig` — **reserved for M00-T02** (the entry-point flip); `src/c/main.c` is
-    the temporary entry until then. T01 is tree + build only.
-- [x] `build.zig` globs `src/c/*.c` for the compile list rather than naming files.
+  - `src/main.zig` — Zig entry point.
+- [x] `build.zig` discovers C sources for the compile list rather than naming files.
 - [x] pkg-config dependency list lives in one Zig array (`gtk4`, `gtk4-layer-shell-0`,
       `webkitgtk-6.0`) and is expanded into the link line.
 - [x] A `build.zig.zon` exists for Zig package dependencies (empty now; later milestones add
@@ -48,10 +47,10 @@ modules.
 
 ```
 src/
-  c/        shell.c shell.h main.c   (+ README) — the seam, globbed by build.zig
-  core/     ipc/ config/ log/ output/ state/ (.gitkeep + README) — Zig core
+  shell/    shell.c shell.h surface.c output.c main_loop.c (+ README) — GTK runtime
+  core/     ipc/ config/ log/ output/ state/ assets/ (+ README) — application core
   services/ (README only) — per-service modules added per milestone
-ui/         index.html lib/ widgets/ themes/ fixtures/ (+ README) — web front-end
+shell/      index.html widgets/ themes/ (+ README) — reference bundle
 protocols/  (README only) — vendored Wayland XML, filled in M08
 build.zig  build.zig.zon
 ```
@@ -61,10 +60,10 @@ build.zig  build.zig.zon
 - `src/services/` is intentionally **not** pre-populated with empty per-service dirs;
   the module convention + the planned list live in `src/services/README.md`, and each dir
   is created when its milestone starts (avoids premature empty scaffolding).
-- Build: kept the `addSystemCommand` + `zig cc` approach. C sources are the shell glob
-  `src/c/*.c`; pkg names live in one Zig array joined via `std.mem.join`; `-Isrc/c` is on
-  the include path. Appending a system lib (M03+: `libpipewire-0.3`, `gio-2.0`, …) is one
-  entry in the `pkgs` array.
+- Build: kept the `addSystemCommand` + `zig cc` approach. C sources are discovered under
+  `src/`; pkg names live in one Zig array joined via `std.mem.join`; semantic include paths
+  are on the compile line. Appending a system lib (M03+: `libpipewire-0.3`, `gio-2.0`, ...)
+  is one entry in the `pkgs` array.
 - `build.zig.zon`: name `.zig_shell`, version `0.0.0`, `minimum_zig_version` `0.16.0`,
   empty `.dependencies`. Note Zig 0.16 **requires a valid `.fingerprint`** — generate it by
   building once (Zig prints the value to use) rather than hand-guessing.
@@ -73,9 +72,9 @@ build.zig  build.zig.zon
 
 ## Open questions
 
-- ~~Glob at configure time (`std.fs`) vs. a shell glob.~~ **Resolved:** shell glob
-  `src/c/*.c`. Simpler, robust across Zig versions, and the hermeticity gain of an in-Zig
-  scan is negligible here. Documented in `build.zig`.
+- ~~Glob at configure time (`std.fs`) vs. shell-time discovery.~~ **Resolved:** shell-time
+  discovery. Simpler, robust across Zig versions, and the hermeticity gain of an in-Zig scan
+  is negligible here. Documented in `build.zig`.
 
 ## References
 

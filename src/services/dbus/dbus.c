@@ -9,7 +9,7 @@
 #include <stdlib.h>
 
 #include "dbus.h"
-#include "log.h"
+#include "glib_log.h"
 
 // ---------------------------------------------------------------------------
 // Internal types

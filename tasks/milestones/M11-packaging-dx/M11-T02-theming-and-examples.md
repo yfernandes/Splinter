@@ -11,7 +11,7 @@ tags: [frontend, theming, examples, dx, sdk]
 
 ## Objective
 
-Ship a polished, forkable reference bundle (`ui/`) that demonstrates what zig-shell can do:
+Ship a polished, forkable reference bundle (`shell/`) that demonstrates what zig-shell can do:
 a full bar exercising the major service channels, a CSS design token theming system, and the
 documentation that makes it the obvious starting point for new shell authors. This task
 finalises the frontend story that M02-T03 deliberately deferred.

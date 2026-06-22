@@ -1,6 +1,6 @@
 #include <webkit/webkit.h>
 
-#include "asset.h"
+#include "webkit_scheme.h"
 #include "shell.h"
 
 static char *g_bundle_root = NULL;

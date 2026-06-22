@@ -20,7 +20,7 @@ re-deriving GVariant marshalling and signal plumbing.
 - Research §4 recommends GIO (`gio-2.0`) over raw `libdbus` because GLib/GTK is already
   linked and the main loop is shared.
 - GIO is C/GObject — so, per the project seam rule, the GObject-touching parts live in a thin
-  C file under `src/c/` and Zig calls a clean opaque API. GVariant building/parsing is the
+  C file under `src/services/dbus/` and Zig calls a clean opaque API. GVariant building/parsing is the
   fiddly part to wrap well.
 
 ## Acceptance criteria

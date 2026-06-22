@@ -13,7 +13,7 @@ tags: [sdk, docs, reference-bundle]
 
 Two things that belong together at this stage:
 
-1. **Reference bundle skeleton** (`ui/`): a minimal but real implementation that exercises
+1. **Reference bundle skeleton** (`shell/`): a minimal but real implementation that exercises
    the full framework stack — IPC client wired to a live channel, rendered in the WebView via
    the asset scheme, reloadable. This is what M03-T03 (walking skeleton) builds on.
 
@@ -25,7 +25,7 @@ Two things that belong together at this stage:
 ## Context
 
 zig-shell is a **framework**. It doesn't impose a UI framework, a reactive library, or a
-theming system on shell authors. The SDK (`ui/lib/`) provides the IPC primitives; what shell
+theming system on shell authors. The SDK (`sdk/lib/`) provides the IPC primitives; what shell
 authors build on top is their choice. M02-T03 is about making that choice well-supported and
 well-documented — not made for them.
 
@@ -60,9 +60,9 @@ skeleton that proves end-to-end connectivity and gives M03-T03 something to add 
 
 ## Open questions
 
-- Where the SDK guide lives: `ui/README.md` is for the repo's UI directory specifically;
+- Where the SDK guide lives: `shell/README.md` is for the repo's reference bundle specifically;
   a `docs/sdk.md` or `docs/shell-authors.md` may be a better home as the project matures.
-  Start in `ui/README.md`, note the intent to move in M11.
+  Start in `shell/README.md`, note the intent to move in M11.
 
 ## References
 

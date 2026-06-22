@@ -16,7 +16,7 @@ structured output, and presents the existing bar. The POC's behaviour is preserv
 - Flip entry point: `main.c` → `main.zig` (Zig owns `main`, calls into the C shim).
 - Restructure the build so adding `.c` and `.zig` files is trivial and the `zig cc` link
   line is generated, not hand-maintained.
-- Establish a source tree convention (`src/core/`, `src/services/`, `src/c/`, `ui/`).
+- Establish a source tree convention (`src/core/`, `src/services/`, `src/shell/`, `shell/`).
 - Config loading (path resolution + parse) and a logging facility.
 
 ## Out of scope

@@ -1,7 +1,7 @@
 #pragma once
 // PipeWire audio service — opaque C API, safe to @cImport from Zig.
 // No PipeWire or SPA types cross this header; all pw_*/spa_* interaction
-// stays in audio.c.
+// stays in pipewire.c.
 //
 // Threading: PipeWire runs on a pw_thread_loop. All *Fn callbacks are
 // marshalled onto the GLib main loop via shell_schedule_idle before firing,

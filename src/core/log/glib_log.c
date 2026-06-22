@@ -1,6 +1,6 @@
 #include <glib.h>
 
-#include "log.h"
+#include "glib_log.h"
 #include "shell.h"
 
 enum {

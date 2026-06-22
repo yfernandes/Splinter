@@ -12,14 +12,14 @@ follow, and have the output manager spawn the right surfaces on the right monito
 ## Context
 
 zig-shell is a **framework**: shell authors run `zig-shell <path-to-bundle>`, where
-`<path-to-bundle>` is their own UI bundle (HTML/CSS/TypeScript). The `ui/` directory in
+`<path-to-bundle>` is their own UI bundle (HTML/CSS/TypeScript). The `shell/` directory in
 this repo is the **reference/test bundle** used to develop and exercise the runtime — not
 the end-user shell.
 
 ## Scope
 
 - **Asset delivery:** how a shell author's UI bundle reaches the WebView (custom URI scheme
-  pointing at the user-supplied path, vs local HTTP). `ui/` is the reference bundle used
+  pointing at the user-supplied path, vs local HTTP). `shell/` is the reference bundle used
   for testing this mechanism.
 - **Hot reload:** edit-save-see-it loop for shell authors, plus the browser-dev story
   leaning on M01 mock mode (develop with no daemon/compositor running).
@@ -40,7 +40,7 @@ the end-user shell.
 ## Exit criteria
 
 - [x] The daemon accepts a bundle path argument and serves it to the WebView via the chosen
-      scheme (no more hardcoded `data:` URI); the reference bundle in `ui/` is used to
+      scheme (no more hardcoded `data:` URI); the reference bundle in `shell/` is used to
       verify this.
 - [ ] Editing a bundle file and reloading shows the change without rebuilding the daemon.
 - [ ] A widget can be authored against the M01 SDK and a documented convention, with no
