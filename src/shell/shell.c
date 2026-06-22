@@ -2,6 +2,7 @@
 
 #include "../core/assets/webkit_scheme.h"
 #include "../core/log/glib_log.h"
+#include "../services/wayland/wayland.h"
 #include "shell.h"
 #include "shell_internal.h"
 
@@ -26,6 +27,7 @@ static void on_activate(GtkApplication *app, gpointer data) {
 
     shell_asset_install();
     shell_output_manager_init();
+    shell_wayland_on_activate(NULL, NULL);
 }
 
 void shell_run(void) {

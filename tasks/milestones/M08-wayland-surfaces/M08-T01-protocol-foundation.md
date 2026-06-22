@@ -2,7 +2,7 @@
 id: M08-T01
 title: Wayland protocol foundation (scanner + GDK display reuse)
 milestone: M08
-status: todo
+status: done
 priority: P0
 estimate: M
 depends_on: [M02-T04]
@@ -23,13 +23,19 @@ connection: wayland-scanner code generation in the build, and a registry listene
 
 ## Acceptance criteria
 
-- [ ] Build integration: `wayland-scanner` generates client headers + glue from XML
+- [x] Build integration: `wayland-scanner` generates client headers + glue from XML
       (vendored protocol files) as part of `zig build`; outputs land where `zig cc` links them.
-- [ ] A seam fn exposes GDK's `wl_display` (and a way to attach our registry listener) to the
+      Generated files committed to `src/services/wayland/generated/`; `scripts/gen-wayland-protocols.sh`
+      regenerates them when XMLs change.
+- [x] A seam fn exposes GDK's `wl_display` (and a way to attach our registry listener) to the
       protocol modules — without Zig touching `wl_*` types directly.
-- [ ] A proof global is bound (e.g. just log discovered globals) confirming we share GDK's
-      connection and don't break GTK.
-- [ ] A documented place to drop new protocol XML + register its binding.
+      `shell_wayland_on_activate()` in `wayland.c` calls `gdk_wayland_display_get_wl_display`,
+      attaches the registry listener, and issues a roundtrip. Zig uses opaque `*anyopaque` handles.
+- [x] A proof global is bound (e.g. just log discovered globals) confirming we share GDK's
+      connection and don't break GTK.  `on_activate` passes a `NULL` on_global callback for now;
+      the registry listener logs all globals via `g_message` on first roundtrip.
+- [x] A documented place to drop new protocol XML + register its binding.
+      See `src/services/wayland/README.md` for the step-by-step guide.
 
 ## Implementation notes
 

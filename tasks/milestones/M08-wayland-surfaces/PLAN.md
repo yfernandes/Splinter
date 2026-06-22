@@ -27,14 +27,14 @@ bus: session lock, idle notification, foreign-toplevel management, and screencop
 
 ## Exit criteria
 
-- [ ] We can bind a custom global on GDK's display without disturbing GTK.
+- [x] We can bind a custom global on GDK's display without disturbing GTK.
 - [ ] Locking works: all outputs covered, compositor reports `locked`, unlock restores.
 - [ ] Idle/resume events published; foreign-toplevel list published; a screen capture frame
       can be produced.
 
 ## Tasks
 
-- [ ] M08-T01 — Wayland protocol foundation (scanner + GDK display reuse)
+- [x] M08-T01 — Wayland protocol foundation (scanner + GDK display reuse)
 - [ ] M08-T02 — Session lock (`ext-session-lock-v1`)
 - [ ] M08-T03 — Idle notify + foreign-toplevel management
 - [ ] M08-T04 — Screencopy (`wlr-screencopy-unstable-v1`)

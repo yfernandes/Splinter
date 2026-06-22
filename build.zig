@@ -17,13 +17,14 @@ pub fn build(b: *std.Build) void {
     const dev = b.option(bool, "dev", "Enable dev mode: WebKit devtools + file-watcher auto-reload") orelse false;
 
     // System libraries resolved via pkg-config.  Append here as milestones land,
-    // e.g. "libpipewire-0.3", "gio-2.0", "wayland-client", "lua-5.4".
+    // e.g. "gio-2.0", "wayland-client", "lua-5.4".
     const pkgs = [_][]const u8{
         "gtk4",
         "gtk4-layer-shell-0",
         "webkitgtk-6.0",
         "gio-2.0",
         "libpipewire-0.3",
+        "wayland-client",
     };
     const pkg_str = std.mem.join(b.allocator, " ", &pkgs) catch @panic("OOM");
 
@@ -50,6 +51,7 @@ pub fn build(b: *std.Build) void {
         "-Isrc/shell",
         "-Isrc/services/dbus",
         "-Isrc/services/audio",
+        "-Isrc/services/wayland",
         "-Mroot=src/main.zig",
     });
     compile_zig.addPrefixedFileArg("-Myaml=", yaml_dep.path("src/lib.zig"));
@@ -65,7 +67,8 @@ pub fn build(b: *std.Build) void {
             "mkdir -p {[dir]s}/bin && " ++
                 "{[zig]s} cc -std=c11 " ++
                 "-Isrc/shell -Isrc/core/ipc -Isrc/core/assets -Isrc/core/log " ++
-                "-Isrc/services/dbus -Isrc/services/audio {[dev]s} " ++
+                "-Isrc/services/dbus -Isrc/services/audio " ++
+                "-Isrc/services/wayland -Isrc/services/wayland/generated {[dev]s} " ++
                 "$(find src -name '*.c' -print) " ++
                 "{[obj]s} " ++
                 "$(pkg-config --cflags --libs {[pkgs]s}) " ++
