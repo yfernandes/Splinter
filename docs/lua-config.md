@@ -5,10 +5,10 @@
 zig-shell loads config from one of two places under `$XDG_CONFIG_HOME/zig-shell/`
 (falling back to `~/.config/zig-shell/`):
 
-| File | When to use |
-|---|---|
-| `config.yaml` | Simple, static setup — the recommended default. |
-| `shell.lua` | Dynamic setup: variables, conditionals, YAML fragment composition, event hooks. |
+| File          | When to use                                                                     |
+| ------------- | ------------------------------------------------------------------------------- |
+| `config.yaml` | Simple, static setup — the recommended default.                                 |
+| `shell.lua`   | Dynamic setup: variables, conditionals, YAML fragment composition, event hooks. |
 
 Both files produce the same validated `Config` struct. There is no difference in what
 they can express — only in how you express it. If `shell.lua` is present it takes
@@ -26,21 +26,21 @@ Both YAML and Lua map to the same struct. All fields are optional; defaults are 
 
 ```yaml
 # config.yaml equivalent
-ui_path: shell          # path to the UI bundle; relative paths resolved from CWD
-log_level: info         # debug | info | warn | err
+ui_path: shell # path to the UI bundle; relative paths resolved from CWD
+log_level: info # debug | info | warn | err
 
 surfaces:
   - name: bar
     entry: index.html
-    layer: top                # background | bottom | top | overlay
+    layer: top # background | bottom | top | overlay
     anchor_left: true
     anchor_right: true
     anchor_top: false
     anchor_bottom: true
-    width: 0                  # 0 = full width
+    width: 0 # 0 = full width
     height: 40
     exclusive_zone: 40
-    keyboard_mode: none       # none | exclusive | on_demand
+    keyboard_mode: none # none | exclusive | on_demand
     # monitors: [DP-1]        # omit to show on all monitors
 
 plugins: []
