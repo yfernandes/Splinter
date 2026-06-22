@@ -592,6 +592,24 @@ pub const TrayCommandReply = struct {
     @"error": ?[]const u8,
 };
 
+// ---- Greetd greeter payloads (M09-T03) ----
+
+pub const GreetdPhase = enum { idle, creating, prompting, responding, ready, done };
+
+pub const GreetdState = struct {
+    phase: GreetdPhase,
+    username: ?[]const u8 = null,
+    message: ?[]const u8 = null,
+    messageType: ?[]const u8 = null,
+    errorType: ?[]const u8 = null,
+};
+
+pub const GreetdAuthenticateArgs = struct { username: []const u8 };
+pub const GreetdRespondArgs = struct { response: ?[]const u8 = null };
+pub const GreetdStartArgs = struct { cmd: []const []const u8, env: []const []const u8 };
+pub const GreetdCancelArgs = struct {};
+pub const GreetdCommandReply = struct { ok: bool, @"error": ?[]const u8 = null };
+
 // ---- Registry ----
 
 pub const Event = struct {
@@ -639,6 +657,7 @@ pub const events = [_]Event{
     .{ .channel = "session.state",  .payload = SessionLockState },
     .{ .channel = "idle.state",     .payload = IdleState },
     .{ .channel = "toplevels.list", .payload = ToplevelList },
+    .{ .channel = "greetd.state",  .payload = GreetdState },
 };
 
 pub const commands = [_]Command{
@@ -676,6 +695,10 @@ pub const commands = [_]Command{
     .{ .channel = "toplevels.activate",     .args = ToplevelIdArgs,           .reply = ToplevelCommandReply },
     .{ .channel = "toplevels.close",        .args = ToplevelIdArgs,           .reply = ToplevelCommandReply },
     .{ .channel = "toplevels.setMaximized", .args = ToplevelSetMaximizedArgs, .reply = ToplevelCommandReply },
+    .{ .channel = "greetd.authenticate", .args = GreetdAuthenticateArgs, .reply = GreetdCommandReply },
+    .{ .channel = "greetd.respond",      .args = GreetdRespondArgs,      .reply = GreetdCommandReply },
+    .{ .channel = "greetd.start",        .args = GreetdStartArgs,        .reply = GreetdCommandReply },
+    .{ .channel = "greetd.cancel",       .args = GreetdCancelArgs,       .reply = GreetdCommandReply },
 };
 
 pub fn isEventChannel(channel: []const u8) bool {

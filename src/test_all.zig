@@ -43,4 +43,6 @@ test {
     _ = @import("services/auth/proto.zig");
     _ = @import("services/auth/reducer.zig");
     _ = @import("services/auth/polkit_reducer.zig");
+    _ = @import("services/greetd/ipc.zig");
+    _ = @import("services/greetd/reducer.zig");
 }

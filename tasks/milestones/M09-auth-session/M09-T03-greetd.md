@@ -2,7 +2,7 @@
 id: M09-T03
 title: greetd greeter client
 milestone: M09
-status: todo
+status: done
 priority: P2
 estimate: M
 depends_on: [M01-T02]
@@ -23,12 +23,12 @@ the rest of the shell.
 
 ## Acceptance criteria
 
-- [ ] Connect to `GREETD_SOCK`; framed length-prefixed JSON read/write.
-- [ ] `create_session { username }`; handle `auth_message` (relay prompt to UI).
-- [ ] `post_auth_message_response { response }` from the UI (secret-handled per M09-T01).
-- [ ] On success, `start_session { cmd, env }` to launch the compositor.
-- [ ] Errors (`auth_error`) surfaced; retry path works.
-- [ ] Channels/commands: `greetd.state`, `greetd.authenticate`, `greetd.start`.
+- [x] Connect to `GREETD_SOCK`; framed length-prefixed JSON read/write.
+- [x] `create_session { username }`; handle `auth_message` (relay prompt to UI).
+- [x] `post_auth_message_response { response }` from the UI (secret-handled per M09-T01).
+- [x] On success, `start_session { cmd, env }` to launch the compositor.
+- [x] Errors (`auth_error`) surfaced; retry path works.
+- [x] Channels/commands: `greetd.state`, `greetd.authenticate`, `greetd.start`.
 
 ## Implementation notes
 
