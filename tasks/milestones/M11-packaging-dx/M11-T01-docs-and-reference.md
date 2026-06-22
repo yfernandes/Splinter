@@ -2,7 +2,7 @@
 id: M11-T01
 title: Config schema, channel/command reference & docs
 milestone: M11
-status: todo
+status: done
 priority: P1
 estimate: M
 depends_on: [M02-T04]
@@ -24,13 +24,13 @@ shell.
 
 ## Acceptance criteria
 
-- [ ] Documented config schema with every option, default, and which service consumes it.
-- [ ] A single channel/command reference: per channel, the payload schema and which service
+- [x] Documented config schema with every option, default, and which service consumes it.
+- [x] A single channel/command reference: per channel, the payload schema and which service
       owns it; per command, request/reply shapes.
-- [ ] Each existing service task's payloads are reflected here (cross-check M03–M09, plus
+- [x] Each existing service task's payloads are reflected here (cross-check M03–M09, plus
       the `ext.*` extension channels from M10).
-- [ ] A "build your first bar" guide tying config + UI + bus together end to end.
-- [ ] Decide maintenance model — but strongly prefer generation (M01-T04 already makes the
+- [x] A "build your first bar" guide tying config + UI + bus together end to end.
+- [x] Decide maintenance model — but strongly prefer generation (M01-T04 already makes the
       schema the source of truth).
 
 ## Implementation notes

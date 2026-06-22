@@ -55,6 +55,6 @@ end users of a single bar. The two distributable artifacts are:
 
 ## Tasks
 
-- [ ] M11-T01 — Config schema, channel/command reference & docs
+- [x] M11-T01 — Config schema, channel/command reference & docs
 - [ ] M11-T02 — Reference bundle: widgets, theming & shell author guide
 - [ ] M11-T03 — Daemon packaging & SDK distribution

@@ -14,6 +14,7 @@ pub fn build(b: *std.Build) void {
     const out = b.pathJoin(&.{ b.install_path, "bin", "zig-shell" });
     const yaml_dep = b.dependency("zig_yaml", .{});
     const generated_ipc_types = "sdk/lib/ipc-types.ts";
+    const generated_ipc_reference = "docs/ipc-reference.md";
     const dev = b.option(bool, "dev", "Enable dev mode: WebKit devtools + file-watcher auto-reload") orelse false;
 
     // System libraries resolved via pkg-config.  Append here as milestones land.
@@ -93,9 +94,17 @@ pub fn build(b: *std.Build) void {
     b.step("ipc-types", "Generate TypeScript IPC types from the Zig schema").dependOn(&ipc_types.step);
     b.getInstallStep().dependOn(&ipc_types.step);
 
+    const ipc_reference = addIpcDocsCommand(b, zig, generated_ipc_reference, false);
+    b.step("ipc-reference", "Generate Markdown IPC reference from the Zig schema").dependOn(&ipc_reference.step);
+    b.getInstallStep().dependOn(&ipc_reference.step);
+
     const check_ipc_types = addIpcCodegenCommand(b, zig, generated_ipc_types, true);
     check_ipc_types.step.dependOn(&ipc_types.step);
     b.step("check-ipc-types", "Verify generated TypeScript IPC types are in sync").dependOn(&check_ipc_types.step);
+
+    const check_ipc_reference = addIpcDocsCommand(b, zig, generated_ipc_reference, true);
+    check_ipc_reference.step.dependOn(&ipc_reference.step);
+    b.step("check-ipc-reference", "Verify generated Markdown IPC reference is in sync").dependOn(&check_ipc_reference.step);
 
     // Bundle the reference shell UI (requires npm / esbuild in shell/).
     // Run `zig build shell` once before `zig build run` to produce shell/dist/main.js.
@@ -122,6 +131,7 @@ pub fn build(b: *std.Build) void {
     tests.root_module.addImport("yaml", yaml_dep.module("yaml"));
     const run_tests = b.addRunArtifact(tests);
     run_tests.step.dependOn(&check_ipc_types.step);
+    run_tests.step.dependOn(&check_ipc_reference.step);
     b.step("test", "Run pure-core unit tests").dependOn(&run_tests.step);
 
     // shell-ctl: thin IPC CLI client.  Pure Zig, no C or libc, so it avoids the
@@ -163,5 +173,30 @@ fn addIpcCodegenCommand(
     }) catch @panic("OOM");
     if (check) argv.append(b.allocator, "--check") catch @panic("OOM");
     argv.append(b.allocator, generated_ipc_types) catch @panic("OOM");
+    return b.addSystemCommand(argv.items);
+}
+
+fn addIpcDocsCommand(
+    b: *std.Build,
+    zig: []const u8,
+    generated_ipc_reference: []const u8,
+    check: bool,
+) *std.Build.Step.Run {
+    var argv: std.ArrayList([]const u8) = .empty;
+    argv.appendSlice(b.allocator, &.{
+        zig,
+        "run",
+        "--dep",
+        "schema",
+        "--dep",
+        "envelope",
+        "-Mroot=src/tools/ipc_codegen.zig",
+        "-Mschema=src/core/ipc/schema.zig",
+        "-Menvelope=src/core/ipc/envelope.zig",
+        "--",
+        "--markdown",
+    }) catch @panic("OOM");
+    if (check) argv.append(b.allocator, "--check") catch @panic("OOM");
+    argv.append(b.allocator, generated_ipc_reference) catch @panic("OOM");
     return b.addSystemCommand(argv.items);
 }

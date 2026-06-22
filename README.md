@@ -53,3 +53,11 @@ zig build run    # build and launch
 ```
 
 Requires a running Wayland compositor that supports `zwlr_layer_shell_v1` (Hyprland, sway, etc.).
+
+## Author Docs
+
+- [Config reference](docs/config-reference.md)
+- [Generated IPC reference](docs/ipc-reference.md)
+- [Build your first bar](docs/first-bar.md)
+- [Lua config](docs/lua-config.md)
+- [Extension recipes](docs/extension-recipes.md)
