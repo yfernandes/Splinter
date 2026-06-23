@@ -47,6 +47,7 @@ typedef struct {
     int         anchor_bottom;
     int         exclusive_zone; // pixels; 0 = none
     int         keyboard_mode;  // SHELL_KEYBOARD_MODE_* constant
+    int         passthrough_input; // 1 = set empty wl_region so pointer events pass through
 } ShellSurfaceSpec;
 
 // Create a GTK layer-shell window with a WebView.
@@ -56,6 +57,14 @@ void *shell_create_surface(const ShellSurfaceSpec *spec);
 
 // Destroy a surface by handle returned from shell_create_surface.
 void shell_destroy_surface(void *handle);
+
+// Change the exclusive zone of an existing layer-shell surface at runtime.
+// Wraps gtk_layer_set_exclusive_zone(). Must be called from the GLib main thread.
+void shell_set_exclusive_zone(void *handle, int zone);
+
+// Set an empty Wayland input region on a surface so pointer events pass through.
+// Must be called after the surface is realized (wl_surface is valid).
+void shell_set_input_region_empty(void *handle);
 
 // --- Popup surface (M12-T01) ---
 

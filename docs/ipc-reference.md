@@ -904,6 +904,70 @@ The Web UI normally uses `sdk/lib/ipc-client.ts`, which wraps these envelopes.
 { ok: boolean; error?: string | null }
 ```
 
+### `shell.surface.set_exclusive_zone`
+
+- Owner: `shell/runtime`
+- Direction: UI or script to service; correlated reply from service
+- Request:
+
+```ts
+{ name: string; zone: number }
+```
+
+- Reply:
+
+```ts
+{ ok: boolean }
+```
+
+### `shell.popup.open`
+
+- Owner: `shell/runtime`
+- Direction: UI or script to service; correlated reply from service
+- Request:
+
+```ts
+{ url?: string | null; width?: number | null; height?: number | null }
+```
+
+- Reply:
+
+```ts
+{ ok: boolean }
+```
+
+### `shell.popup.close`
+
+- Owner: `shell/runtime`
+- Direction: UI or script to service; correlated reply from service
+- Request:
+
+```ts
+{  }
+```
+
+- Reply:
+
+```ts
+{ ok: boolean }
+```
+
+### `shell.popup.toggle`
+
+- Owner: `shell/runtime`
+- Direction: UI or script to service; correlated reply from service
+- Request:
+
+```ts
+{  }
+```
+
+- Reply:
+
+```ts
+{ ok: boolean }
+```
+
 ### `greetd.authenticate`
 
 - Owner: `services/greetd`

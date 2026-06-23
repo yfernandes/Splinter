@@ -452,6 +452,17 @@ pub const BluetoothCommandReply = struct {
 
 
 
+// ---- Surface commands (M12-T02) ----
+
+pub const ShellSurfaceSetExclusiveZoneArgs = struct {
+    name: []const u8,
+    zone: i64,
+};
+
+pub const ShellSurfaceSetExclusiveZoneReply = struct {
+    ok: bool,
+};
+
 // ---- Popup commands (M12-T01) ----
 
 pub const ShellPopupOpenArgs = struct {
@@ -709,6 +720,7 @@ pub const commands = [_]Command{
     .{ .channel = "toplevels.activate",     .args = ToplevelIdArgs,           .reply = ToplevelCommandReply },
     .{ .channel = "toplevels.close",        .args = ToplevelIdArgs,           .reply = ToplevelCommandReply },
     .{ .channel = "toplevels.setMaximized", .args = ToplevelSetMaximizedArgs, .reply = ToplevelCommandReply },
+    .{ .channel = "shell.surface.set_exclusive_zone", .args = ShellSurfaceSetExclusiveZoneArgs, .reply = ShellSurfaceSetExclusiveZoneReply },
     .{ .channel = "shell.popup.open",   .args = ShellPopupOpenArgs,   .reply = ShellPopupReply },
     .{ .channel = "shell.popup.close",  .args = ShellPopupCloseArgs,  .reply = ShellPopupReply },
     .{ .channel = "shell.popup.toggle", .args = ShellPopupCloseArgs,  .reply = ShellPopupReply },

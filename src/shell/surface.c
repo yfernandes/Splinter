@@ -1,11 +1,37 @@
 #include <gtk/gtk.h>
 #include <gtk4-layer-shell/gtk4-layer-shell.h>
 #include <webkit/webkit.h>
+#include <gdk/wayland/gdkwayland.h>
+#include <wayland-client.h>
 
 #include "../core/ipc/webkit_transport.h"
 #include "output.h"
 #include "shell.h"
 #include "shell_internal.h"
+
+void shell_set_exclusive_zone(void *handle, int zone) {
+    gtk_layer_set_exclusive_zone(GTK_WINDOW(handle), zone);
+}
+
+void shell_set_input_region_empty(void *handle) {
+    GtkWidget *widget = GTK_WIDGET(handle);
+    GdkSurface *gdk_surface = gtk_native_get_surface(GTK_NATIVE(widget));
+    if (!gdk_surface) return;
+    struct wl_surface *wl_surf = gdk_wayland_surface_get_wl_surface(gdk_surface);
+    if (!wl_surf) return;
+    GdkDisplay *display = gdk_display_get_default();
+    struct wl_compositor *compositor = gdk_wayland_display_get_wl_compositor(display);
+    if (!compositor) return;
+    struct wl_region *region = wl_compositor_create_region(compositor);
+    wl_surface_set_input_region(wl_surf, region);
+    wl_region_destroy(region);
+    wl_surface_commit(wl_surf);
+}
+
+static void on_realize_passthrough(GtkWidget *widget, gpointer user_data) {
+    (void)user_data;
+    shell_set_input_region_empty(widget);
+}
 
 void *shell_create_surface(const ShellSurfaceSpec *spec) {
     GtkApplication *app = shell_get_app();
@@ -54,6 +80,10 @@ void *shell_create_surface(const ShellSurfaceSpec *spec) {
     webkit_web_view_load_uri(wv, spec->entry_uri ? spec->entry_uri : "app://local/index.html");
 
     gtk_window_set_child(win, wv_widget);
+
+    if (spec->passthrough_input)
+        g_signal_connect(win_widget, "realize", G_CALLBACK(on_realize_passthrough), NULL);
+
     gtk_window_present(win);
 
     return win_widget;

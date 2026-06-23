@@ -48,6 +48,7 @@ pub const SurfaceConfig = struct {
     height: u32 = 40,
     exclusive_zone: i32 = 40,
     keyboard_mode: KeyboardMode = .none,
+    passthrough_input: bool = false,
     // null = all monitors; otherwise filter by connector name.
     monitors: ?[]const []const u8 = null,
 };

@@ -75,6 +75,7 @@ export type CommandArgs = {
   'toplevels.activate': { id: number };
   'toplevels.close': { id: number };
   'toplevels.setMaximized': { id: number; maximized: boolean };
+  'shell.surface.set_exclusive_zone': { name: string; zone: number };
   'shell.popup.open': { url?: string | null; width?: number | null; height?: number | null };
   'shell.popup.close': {  };
   'shell.popup.toggle': {  };
@@ -119,6 +120,7 @@ export type CommandReplies = {
   'toplevels.activate': { ok: boolean; error?: string | null };
   'toplevels.close': { ok: boolean; error?: string | null };
   'toplevels.setMaximized': { ok: boolean; error?: string | null };
+  'shell.surface.set_exclusive_zone': { ok: boolean };
   'shell.popup.open': { ok: boolean };
   'shell.popup.close': { ok: boolean };
   'shell.popup.toggle': { ok: boolean };

@@ -4,6 +4,9 @@ import type { EventPayloads } from '../sdk/lib/ipc-types.js';
 const ipc = IpcClient.create();
 await ipc.ready;
 
+// Which monitor this bar instance is on — injected via URL query param by the output manager.
+const currentMonitor = new URLSearchParams(window.location.search).get('monitor') ?? '';
+
 // -- DOM refs --
 const barLeft = document.getElementById('bar-left')!;
 const barClock = document.getElementById('bar-clock')!;
@@ -12,6 +15,19 @@ const barRight = document.getElementById('bar-right')!;
 // Open/close the popup on bar click; workspace buttons stop propagation.
 document.getElementById('bar')!.addEventListener('click', () => {
   ipc.command('shell.popup.toggle', {}).catch(() => {});
+});
+
+// Hide/show bar toggle.
+let barVisible = true;
+const bar = document.getElementById('bar')!;
+document.getElementById('toggle-btn')!.addEventListener('click', (e) => {
+  e.stopPropagation();
+  barVisible = !barVisible;
+  bar.classList.toggle('hidden', !barVisible);
+  ipc.command('shell.surface.set_exclusive_zone', {
+    name: 'bar',
+    zone: barVisible ? 40 : 0,
+  }).catch(() => {});
 });
 
 // -- Clock (center region) --
@@ -26,16 +42,21 @@ function tick(): void {
 tick();
 setInterval(tick, 1000);
 
-// -- Workspaces (left region) -- hyprland.workspaces + hyprland.activeworkspace channels --
-let workspaces: EventPayloads['hyprland.workspaces']['workspaces'] = [];
+// -- Workspaces (left region) --
+// Show only workspaces assigned to this monitor; highlight the one active on THIS monitor
+// (not the globally focused one — each monitor has its own active workspace).
+type Workspace = EventPayloads['hyprland.workspaces']['workspaces'][number];
+
+let allWorkspaces: Workspace[] = [];
+let monitorActiveWsName = '';
 
 function renderWorkspaces(): void {
+  const mine = allWorkspaces.filter((ws) => ws.monitor === currentMonitor);
   barLeft.replaceChildren(
-    ...workspaces.map((ws) => {
+    ...mine.map((ws) => {
       const btn = document.createElement('button');
-      btn.className = ws.active ? 'ws active' : 'ws';
+      btn.className = ws.name === monitorActiveWsName ? 'ws active' : 'ws';
       btn.textContent = ws.name;
-      // Stop propagation so the bar click handler doesn't open the popup.
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         ipc.command('hyprland.dispatch', { cmd: `hl.dsp.focus({ workspace = ${ws.id} })` }).catch(() => {});
@@ -45,16 +66,16 @@ function renderWorkspaces(): void {
   );
 }
 
-// hyprland.workspaces carries active flags already; re-render on each update.
 store(ipc, 'hyprland.workspaces').on((p) => {
-  workspaces = p.workspaces;
+  allWorkspaces = p.workspaces;
   renderWorkspaces();
 });
 
-// activeworkspace fires on focus change before a full workspaces update arrives;
-// patch the active flag immediately so the highlight doesn't lag.
-store(ipc, 'hyprland.activeworkspace').on((p) => {
-  workspaces = workspaces.map((ws) => ({ ...ws, active: ws.id === p.id }));
+// hyprland.monitors carries the active workspace per monitor — use that for the highlight
+// instead of hyprland.activeworkspace (which only reflects the globally focused monitor).
+store(ipc, 'hyprland.monitors').on((p) => {
+  const mine = p.monitors.find((m) => m.name === currentMonitor);
+  if (mine) monitorActiveWsName = mine.activeWorkspaceName;
   renderWorkspaces();
 });
 

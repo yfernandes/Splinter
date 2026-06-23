@@ -87,6 +87,29 @@
         color: #101318;
       }
 
+      /* Bar hide/show transition */
+      #bar {
+        transition: transform 0.2s ease;
+      }
+      #bar.hidden {
+        transform: translateY(-100%);
+      }
+
+      /* Toggle button */
+      #toggle-btn {
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        margin-left: 8px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+        font: 11px system-ui, sans-serif;
+        cursor: pointer;
+      }
+      #toggle-btn:hover { color: var(--accent); border-color: var(--accent); }
+
     </style>
   </head>
   <body>
@@ -94,6 +117,7 @@
       <div id="bar-left"></div>
       <div id="bar-clock">--:--:--</div>
       <div id="bar-right"></div>
+      <button id="toggle-btn" title="hide/show bar">–</button>
     </div>
 
     <script type="module" src="./dist/main.js"></script>

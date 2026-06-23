@@ -26,6 +26,21 @@ surfaces:
     # Omit or set null to show on all monitors.
     # monitors: [DP-1, HDMI-A-1]
 
+  # Cosmetic border surface — renders rounded-corner artwork as a transparent overlay.
+  # passthrough_input: true makes pointer events fall through to windows beneath.
+  - name: border
+    entry: border.html
+    layer: overlay
+    anchor_left: true
+    anchor_right: true
+    anchor_top: true
+    anchor_bottom: true
+    width: 0
+    height: 0
+    exclusive_zone: 0
+    keyboard_mode: none
+    passthrough_input: true
+
 # Out-of-process plugins to spawn at startup.
 # Plugin channels must live under ext.<plugin-name>.*.
 plugins: []

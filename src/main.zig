@@ -91,6 +91,7 @@ export fn main() c_int {
 
     out_mgr = output_manager.OutputManager.init(std.heap.page_allocator, cfg, &ipc_broker);
     out_mgr_ready = true;
+    out_mgr.registerCommands(&ipc_broker);
 
     // Hyprland service (optional: absent when not running under Hyprland).
     var hypr: ?hyprland.HyprlandService = hyprland.HyprlandService.start(

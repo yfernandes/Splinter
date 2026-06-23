@@ -4,6 +4,7 @@ const seam = @cImport({
 });
 const config = @import("../config/config.zig");
 const ipc = @import("../ipc/broker.zig");
+const schema = @import("../ipc/schema.zig");
 const logger = @import("../log/log.zig");
 
 const log = logger.scoped(.output);
@@ -159,6 +160,7 @@ pub const OutputManager = struct {
                 .anchor_bottom = if (sc.anchor_bottom) 1 else 0,
                 .exclusive_zone = sc.exclusive_zone,
                 .keyboard_mode = @intFromEnum(sc.keyboard_mode),
+                .passthrough_input = if (sc.passthrough_input) 1 else 0,
             };
 
             const handle = seam.shell_create_surface(&spec);
@@ -188,6 +190,22 @@ pub const OutputManager = struct {
         }
     }
 
+    pub fn registerCommands(self: *OutputManager, broker: *ipc.Broker) void {
+        broker.registerCommand("shell.surface.set_exclusive_zone", .{
+            .context = self,
+            .call = handleSetExclusiveZone,
+        }) catch |err| {
+            log.err("failed to register shell.surface.set_exclusive_zone: {s}", .{@errorName(err)});
+        };
+    }
+
+    fn findSurfaceByName(self: *OutputManager, name: []const u8) ?*anyopaque {
+        for (self.surfaces.items) |s| {
+            if (std.mem.eql(u8, s.name, name)) return s.handle;
+        }
+        return null;
+    }
+
     fn publishMonitors(self: *OutputManager) void {
         // Build a temporary JSON Value tree for the payload; use a scratch arena so
         // everything is freed in one shot after broker.publish() returns.
@@ -205,6 +223,23 @@ pub const OutputManager = struct {
         };
     }
 };
+
+fn handleSetExclusiveZone(context: *anyopaque, allocator: std.mem.Allocator, payload: std.json.Value) anyerror!std.json.Value {
+    const self: *OutputManager = @ptrCast(@alignCast(context));
+    const args = try std.json.parseFromValue(schema.ShellSurfaceSetExclusiveZoneArgs, allocator, payload, .{ .ignore_unknown_fields = true });
+    defer args.deinit();
+
+    const handle = self.findSurfaceByName(args.value.name);
+    if (handle) |h| {
+        seam.shell_set_exclusive_zone(h, @intCast(args.value.zone));
+    } else {
+        log.warn("set_exclusive_zone: surface '{s}' not found", .{args.value.name});
+    }
+
+    var obj: std.json.ObjectMap = .empty;
+    try obj.put(allocator, try allocator.dupe(u8, "ok"), .{ .bool = handle != null });
+    return .{ .object = obj };
+}
 
 fn targetsMonitor(sc: config.SurfaceConfig, connector: []const u8) bool {
     const filter = sc.monitors orelse return true; // null = all monitors

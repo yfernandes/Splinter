@@ -50,3 +50,4 @@ compositor place the window as a floating toplevel.
 ## Tasks
 
 - [x] M12-T01 — Popup surface: IPC command, GTK window, reference popup page
+- [x] M12-T02 — Caelestia-style border surface + dynamic exclusive zone
