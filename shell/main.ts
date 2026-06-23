@@ -24,7 +24,7 @@ document.getElementById('toggle-btn')!.addEventListener('click', (e) => {
   e.stopPropagation();
   barVisible = !barVisible;
   bar.classList.toggle('hidden', !barVisible);
-  ipc.command('shell.surface.set_exclusive_zone', {
+  ipc.command('shell.surface.setExclusiveZone', {
     name: 'bar',
     zone: barVisible ? 40 : 0,
   }).catch(() => {});

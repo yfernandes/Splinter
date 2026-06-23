@@ -904,7 +904,7 @@ The Web UI normally uses `sdk/lib/ipc-client.ts`, which wraps these envelopes.
 { ok: boolean; error?: string | null }
 ```
 
-### `shell.surface.set_exclusive_zone`
+### `shell.surface.setExclusiveZone`
 
 - Owner: `shell/runtime`
 - Direction: UI or script to service; correlated reply from service

@@ -191,11 +191,11 @@ pub const OutputManager = struct {
     }
 
     pub fn registerCommands(self: *OutputManager, broker: *ipc.Broker) void {
-        broker.registerCommand("shell.surface.set_exclusive_zone", .{
+        broker.registerCommand("shell.surface.setExclusiveZone", .{
             .context = self,
             .call = handleSetExclusiveZone,
         }) catch |err| {
-            log.err("failed to register shell.surface.set_exclusive_zone: {s}", .{@errorName(err)});
+            log.err("failed to register shell.surface.setExclusiveZone: {s}", .{@errorName(err)});
         };
     }
 
