@@ -247,6 +247,10 @@ parallel.
 | M09 | Auth & Session      | polkit agent, greetd, PAM helper                             | M01        |
 | M10 | Extensibility       | Lua config VM + out-of-process plugins + `shell-ctl` CLI       | M01…M07    |
 | M11 | Packaging & DX      | Config schema, theming, distribution, docs, examples         | M02…M10    |
+| M13 | System Services     | Idle inhibitor, screen recorder, VPN status, GameMode        | M03, M08   |
+| M14 | Audio Analysis      | PipeWire capture pipeline, CAVA bars, beat tracker, lyrics   | M05        |
+| M15 | App & File Services | App database (XDG + SQLite), filesystem model, image cache   | M01        |
+| M16 | Reference Plugin    | Plugin SDK docs + VPN manager (canonical plugin example)     | M10        |
 
 A **walking skeleton** (the smallest end-to-end slice worth demoing) is:
 `M00` + `M01` + the workspaces slice of `M03` + a single bar widget in `M02`. Get there first;
