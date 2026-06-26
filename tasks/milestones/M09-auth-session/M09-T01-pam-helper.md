@@ -2,7 +2,7 @@
 id: M09-T01
 title: PAM subprocess helper
 milestone: M09
-status: in_progress
+status: in-progress
 priority: P1
 estimate: L
 depends_on: [M01-T02]
