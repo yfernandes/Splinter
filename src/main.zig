@@ -30,6 +30,7 @@ const auth_svc = @import("services/auth/service.zig");
 const polkit_svc = @import("services/auth/polkit_service.zig");
 const greetd_svc = @import("services/greetd/service.zig");
 const popup_svc = @import("services/popup/service.zig");
+const idle_inhibitor_svc = @import("services/idle_inhibitor/service.zig");
 const socket_server_mod = @import("core/ipc/socket_server.zig");
 const plugin_manager_mod = @import("core/plugins/manager.zig");
 // Pull in zig_shell_resolve_asset export symbol (called by C's app:// handler).
@@ -255,6 +256,15 @@ export fn main() c_int {
         break :blk null;
     };
     defer if (popup_service) |*svc| svc.stop();
+
+    var idle_inhibitor_service: ?idle_inhibitor_svc.IdleInhibitorService = idle_inhibitor_svc.IdleInhibitorService.start(
+        std.heap.page_allocator,
+        &ipc_broker,
+    ) catch |err| blk: {
+        log.warn("idle inhibitor service failed to start: {s}", .{@errorName(err)});
+        break :blk null;
+    };
+    defer if (idle_inhibitor_service) |*svc| svc.stop();
 
     var screencopy_service: ?screencopy_svc.ScreencopyService = screencopy_svc.ScreencopyService.start(
         std.heap.page_allocator,

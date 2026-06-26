@@ -63,6 +63,7 @@ pub fn build(b: *std.Build) void {
         "-Isrc/services/toplevels",
         "-Isrc/services/screencopy",
         "-Isrc/services/auth",
+        "-Isrc/services/idle_inhibitor",
         "-Mroot=src/main.zig",
     });
     compile_zig.addPrefixedFileArg("-Myaml=", yaml_dep.path("src/lib.zig"));
@@ -80,7 +81,7 @@ pub fn build(b: *std.Build) void {
                 "-Isrc/shell -Isrc/core/ipc -Isrc/core/assets -Isrc/core/log " ++
                 "-Isrc/services/dbus -Isrc/services/audio " ++
                 "-Isrc/services/wayland -Isrc/services/wayland/generated " ++
-                "-Isrc/services/session_lock -Isrc/services/idle -Isrc/services/toplevels -Isrc/services/screencopy -Isrc/services/auth {[dev]s} " ++
+                "-Isrc/services/session_lock -Isrc/services/idle -Isrc/services/toplevels -Isrc/services/screencopy -Isrc/services/auth -Isrc/services/idle_inhibitor {[dev]s} " ++
                 "$(find src -name '*.c' -print) " ++
                 "{[obj]s} " ++
                 "$(pkg-config --cflags --libs {[pkgs]s}) " ++

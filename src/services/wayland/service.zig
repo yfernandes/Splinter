@@ -36,3 +36,11 @@ pub fn toplevelManager() ?*anyopaque {
 pub fn screencopyManager() ?*anyopaque {
     return c.shell_wayland_get_screencopy_manager(c.shell_wayland_get_ctx());
 }
+
+pub fn idleInhibitManager() ?*anyopaque {
+    return c.shell_wayland_get_idle_inhibit_manager(c.shell_wayland_get_ctx());
+}
+
+pub fn inhibitorSurface() ?*anyopaque {
+    return c.shell_wayland_get_inhibitor_surface(c.shell_wayland_get_ctx());
+}

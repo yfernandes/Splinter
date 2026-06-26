@@ -61,3 +61,5 @@ struct ext_session_lock_manager_v1     *shell_wayland_get_session_lock_manager(S
 struct ext_idle_notifier_v1            *shell_wayland_get_idle_notifier(ShellWaylandCtx *ctx);
 struct zwlr_foreign_toplevel_manager_v1 *shell_wayland_get_toplevel_manager(ShellWaylandCtx *ctx);
 struct zwlr_screencopy_manager_v1      *shell_wayland_get_screencopy_manager(ShellWaylandCtx *ctx);
+struct zwp_idle_inhibit_manager_v1     *shell_wayland_get_idle_inhibit_manager(ShellWaylandCtx *ctx);
+struct wl_surface                      *shell_wayland_get_inhibitor_surface(ShellWaylandCtx *ctx);

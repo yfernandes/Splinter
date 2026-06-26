@@ -51,7 +51,7 @@ layer. This milestone ports that group into the Zig daemon.
 
 ## Tasks
 
-- [ ] M13-T01 — Idle Inhibitor service
+- [x] M13-T01 — Idle Inhibitor service
 - [ ] M13-T02 — Screen Recorder service
 - [x] ~~M13-T03 — VPN Status service~~ (cancelled → moved to M16-T02)
 - [ ] M13-T04 — GameMode toggle service

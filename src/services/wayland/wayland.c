@@ -12,6 +12,7 @@
 #include "generated/ext-idle-notify-v1-client-protocol.h"
 #include "generated/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h"
 #include "generated/wlr-screencopy-unstable-v1-client-protocol.h"
+#include "generated/idle-inhibit-unstable-v1-client-protocol.h"
 
 struct ShellWaylandCtx {
     struct wl_display  *display;
@@ -20,10 +21,15 @@ struct ShellWaylandCtx {
     // Bound globals — NULL if the compositor did not advertise them.
     struct wl_seat                          *seat;
     struct wl_shm                           *shm;
+    struct wl_compositor                    *compositor;
     struct ext_session_lock_manager_v1      *session_lock_manager;
     struct ext_idle_notifier_v1             *idle_notifier;
     struct zwlr_foreign_toplevel_manager_v1 *toplevel_manager;
     struct zwlr_screencopy_manager_v1       *screencopy_manager;
+    struct zwp_idle_inhibit_manager_v1      *idle_inhibit_manager;
+
+    // Bare surface created on demand for idle inhibitor (needs a mapped surface).
+    struct wl_surface                       *inhibitor_surface;
 
     ShellWaylandGlobalFn on_global;
     void                *user;
@@ -53,10 +59,12 @@ static void registry_global_cb(
 
     BIND("wl_seat",                           seat,                 wl_seat_interface,                           5)
     BIND("wl_shm",                            shm,                  wl_shm_interface,                            1)
+    BIND("wl_compositor",                     compositor,           wl_compositor_interface,                     4)
     BIND("ext_session_lock_manager_v1",       session_lock_manager, ext_session_lock_manager_v1_interface,       1)
     BIND("ext_idle_notifier_v1",              idle_notifier,        ext_idle_notifier_v1_interface,              2)
     BIND("zwlr_foreign_toplevel_manager_v1",  toplevel_manager,     zwlr_foreign_toplevel_manager_v1_interface,  3)
     BIND("zwlr_screencopy_manager_v1",        screencopy_manager,   zwlr_screencopy_manager_v1_interface,        3)
+    BIND("zwp_idle_inhibit_manager_v1",       idle_inhibit_manager, zwp_idle_inhibit_manager_v1_interface,       1)
 
 #undef BIND
 }
@@ -137,6 +145,8 @@ ShellWaylandCtx *shell_wayland_get_ctx(void) {
 void shell_wayland_free(ShellWaylandCtx *ctx) {
     if (!ctx) return;
 
+    if (ctx->idle_inhibit_manager) zwp_idle_inhibit_manager_v1_destroy(ctx->idle_inhibit_manager);
+    if (ctx->inhibitor_surface)   wl_surface_destroy(ctx->inhibitor_surface);
     if (ctx->screencopy_manager)  zwlr_screencopy_manager_v1_destroy(ctx->screencopy_manager);
     if (ctx->toplevel_manager)    zwlr_foreign_toplevel_manager_v1_stop(ctx->toplevel_manager);
     if (ctx->idle_notifier)       ext_idle_notifier_v1_destroy(ctx->idle_notifier);
@@ -173,4 +183,21 @@ struct zwlr_foreign_toplevel_manager_v1 *shell_wayland_get_toplevel_manager(Shel
 
 struct zwlr_screencopy_manager_v1 *shell_wayland_get_screencopy_manager(ShellWaylandCtx *ctx) {
     return ctx ? ctx->screencopy_manager : NULL;
+}
+
+struct zwp_idle_inhibit_manager_v1 *shell_wayland_get_idle_inhibit_manager(ShellWaylandCtx *ctx) {
+    return ctx ? ctx->idle_inhibit_manager : NULL;
+}
+
+// Returns a bare wl_surface usable as the inhibitor anchor surface.
+// Created on first call; committed so the compositor considers it extant.
+// The choice of surface does not affect inhibition scope for wlroots compositors.
+struct wl_surface *shell_wayland_get_inhibitor_surface(ShellWaylandCtx *ctx) {
+    if (!ctx || !ctx->compositor) return NULL;
+    if (!ctx->inhibitor_surface) {
+        ctx->inhibitor_surface = wl_compositor_create_surface(ctx->compositor);
+        if (ctx->inhibitor_surface)
+            wl_surface_commit(ctx->inhibitor_surface);
+    }
+    return ctx->inhibitor_surface;
 }

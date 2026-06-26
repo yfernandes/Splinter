@@ -2,7 +2,7 @@
 id: M13-T01
 title: Idle Inhibitor service
 milestone: M13
-status: todo
+status: done
 priority: P1
 estimate: S
 depends_on: [M08-T01]
