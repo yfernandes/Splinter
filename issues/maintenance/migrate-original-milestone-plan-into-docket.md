@@ -1,11 +1,11 @@
 ---
 id: migrate-original-milestone-plan-into-docket
 title: Migrate original milestone plan into docket
-status: ready-for-agent
+status: in-progress
 priority: P2
-owner: human
-owner_type: human
-agent_id: null
+owner: codex
+owner_type: agent
+agent_id: codex
 tags: [maintenance]
 created_at: 2026-06-29
 closed_at: null
