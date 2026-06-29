@@ -1,14 +1,14 @@
 ---
 id: migrate-original-milestone-plan-into-docket
 title: Migrate original milestone plan into docket
-status: in-progress
+status: done
 priority: P2
 owner: codex
 owner_type: agent
 agent_id: codex
 tags: [maintenance]
 created_at: 2026-06-29
-closed_at: null
+closed_at: 2026-06-29
 ---
 
 ## Context
@@ -33,14 +33,14 @@ notes, open questions, and research references.
 
 ## Acceptance Criteria
 
-- [ ] Every task file under `tasks-original/milestones/` has a corresponding
+- [x] Every task file under `tasks-original/milestones/` has a corresponding
       Docket issue.
-- [ ] Docket issue IDs preserve the original lowercased task IDs, such as
+- [x] Docket issue IDs preserve the original lowercased task IDs, such as
       `m00-t01`.
-- [ ] Milestone context from each `PLAN.md` is represented in Docket.
-- [ ] Docket root docs describe this repository's scopes and workflow, not the
+- [x] Milestone context from each `PLAN.md` is represented in Docket.
+- [x] Docket root docs describe this repository's scopes and workflow, not the
       installer defaults.
-- [ ] `./task lint` and `./task list --json` succeed after migration.
+- [x] `./task lint` and `./task list --json` succeed after migration.
 
 ## References
 
