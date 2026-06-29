@@ -25,6 +25,12 @@ const SurfaceHandle = struct {
     handle: *anyopaque,
 };
 
+const StrutHandle = struct {
+    monitor_id: i32,
+    edge: u8, // 0=left 1=right 2=top 3=bottom
+    handle: *anyopaque,
+};
+
 pub const OutputManager = struct {
     allocator: std.mem.Allocator,
     surfaces_cfg: []const config.SurfaceConfig,
@@ -32,6 +38,7 @@ pub const OutputManager = struct {
     broker: *ipc.Broker,
     monitors: std.ArrayList(MonitorRecord),
     surfaces: std.ArrayList(SurfaceHandle),
+    struts: std.ArrayList(StrutHandle),
 
     pub fn init(
         allocator: std.mem.Allocator,
@@ -45,6 +52,7 @@ pub const OutputManager = struct {
             .broker = broker,
             .monitors = std.ArrayList(MonitorRecord).empty,
             .surfaces = std.ArrayList(SurfaceHandle).empty,
+            .struts = std.ArrayList(StrutHandle).empty,
         };
     }
 
@@ -56,6 +64,8 @@ pub const OutputManager = struct {
             self.allocator.free(s.name);
         }
         self.surfaces.deinit(self.allocator);
+        for (self.struts.items) |s| seam.shell_destroy_strut(s.handle);
+        self.struts.deinit(self.allocator);
     }
 
     pub fn onMonitorAdded(
@@ -225,6 +235,12 @@ pub const OutputManager = struct {
         }) catch |err| {
             log.err("failed to register shell.surface.setExclusiveZone: {s}", .{@errorName(err)});
         };
+        broker.registerCommand("shell.surface.claimEdge", .{
+            .context = self,
+            .call = handleClaimEdge,
+        }) catch |err| {
+            log.err("failed to register shell.surface.claimEdge: {s}", .{@errorName(err)});
+        };
     }
 
     fn findSurfaceByName(self: *OutputManager, name: []const u8) ?*anyopaque {
@@ -266,6 +282,55 @@ fn handleSetExclusiveZone(context: *anyopaque, allocator: std.mem.Allocator, pay
 
     var obj: std.json.ObjectMap = .empty;
     try obj.put(allocator, try allocator.dupe(u8, "ok"), .{ .bool = handle != null });
+    return .{ .object = obj };
+}
+
+fn handleClaimEdge(context: *anyopaque, allocator: std.mem.Allocator, payload: std.json.Value) anyerror!std.json.Value {
+    const self: *OutputManager = @ptrCast(@alignCast(context));
+    const args = try std.json.parseFromValue(schema.ShellSurfaceClaimEdgeArgs, allocator, payload, .{ .ignore_unknown_fields = true });
+    defer args.deinit();
+
+    const edge: u8 = if (std.mem.eql(u8, args.value.edge, "left")) 0
+        else if (std.mem.eql(u8, args.value.edge, "right")) 1
+        else if (std.mem.eql(u8, args.value.edge, "top")) 2
+        else if (std.mem.eql(u8, args.value.edge, "bottom")) 3
+        else return error.InvalidEdge;
+
+    // Destroy existing struts for this edge across all monitors.
+    var i: usize = 0;
+    while (i < self.struts.items.len) {
+        if (self.struts.items[i].edge == edge) {
+            seam.shell_destroy_strut(self.struts.items[i].handle);
+            _ = self.struts.swapRemove(i);
+        } else {
+            i += 1;
+        }
+    }
+
+    // Create a new strut on every known monitor if pixels > 0.
+    if (args.value.pixels > 0) {
+        for (self.monitors.items) |m| {
+            const handle = seam.shell_create_strut(@intCast(edge), @intCast(args.value.pixels), m.id);
+            if (handle) |h| {
+                self.struts.append(self.allocator, .{
+                    .monitor_id = m.id,
+                    .edge = edge,
+                    .handle = h,
+                }) catch |err| {
+                    seam.shell_destroy_strut(h);
+                    log.err("OOM tracking strut: {s}", .{@errorName(err)});
+                };
+            } else {
+                log.err("failed to create strut for edge={d} pixels={d} on monitor {d}", .{ edge, args.value.pixels, m.id });
+            }
+        }
+        log.info("edge claim: {s} = {d}px ({d} struts)", .{ args.value.edge, args.value.pixels, self.struts.items.len });
+    } else {
+        log.info("edge claim: {s} released", .{args.value.edge});
+    }
+
+    var obj = std.json.ObjectMap.empty;
+    try obj.put(allocator, try allocator.dupe(u8, "ok"), .{ .bool = true });
     return .{ .object = obj };
 }
 

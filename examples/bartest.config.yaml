@@ -22,13 +22,14 @@ surfaces:
     anchor_bottom: true
     width: 0
     height: 0
-    exclusive_zone: 0
-    keyboard_mode: none
+    # -1: overlay ignores other surfaces' exclusive zones.
+    # The strut created by shell.surface.claimEdge owns the actual reservation.
+    exclusive_zone: -1
+    keyboard_mode: on_demand
     transparent_surface: true
     low_memory_webkit: true
-    # Uncomment to test only one monitor. Use the connector names printed in logs,
-    # for example: DP-2, HDMI-A-1, or DP-1.
+    # passthrough_input omitted: full surface receives input so open panels work.
+    # CSS pointer-events:none on the root div passes clicks through to the desktop
+    # in areas where no interactive surface is rendered.
+    # Uncomment to restrict to one monitor:
     # monitors: [DP-2]
-    # BarWrapper is 48px wide; 64px gives the blob/padding a little room.
-    # Height 0 means "use the monitor height" when width is set.
-    input_region_width: 64

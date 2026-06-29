@@ -463,6 +463,19 @@ pub const ShellSurfaceSetExclusiveZoneReply = struct {
     ok: bool,
 };
 
+// Claim (or release) an exclusive zone from a screen edge by creating/destroying
+// a thin invisible strut window. The caller's surface continues to render
+// full-screen; the strut is independent. edge: "left"|"right"|"top"|"bottom".
+// pixels=0 releases all struts for that edge.
+pub const ShellSurfaceClaimEdgeArgs = struct {
+    edge: []const u8,
+    pixels: i64 = 0,
+};
+
+pub const ShellSurfaceClaimEdgeReply = struct {
+    ok: bool,
+};
+
 
 // ---- Popup commands (M12-T01) ----
 
@@ -722,6 +735,7 @@ pub const commands = [_]Command{
     .{ .channel = "toplevels.close",        .args = ToplevelIdArgs,           .reply = ToplevelCommandReply },
     .{ .channel = "toplevels.setMaximized", .args = ToplevelSetMaximizedArgs, .reply = ToplevelCommandReply },
     .{ .channel = "shell.surface.setExclusiveZone", .args = ShellSurfaceSetExclusiveZoneArgs, .reply = ShellSurfaceSetExclusiveZoneReply },
+    .{ .channel = "shell.surface.claimEdge",        .args = ShellSurfaceClaimEdgeArgs,        .reply = ShellSurfaceClaimEdgeReply },
     .{ .channel = "shell.popup.open",   .args = ShellPopupOpenArgs,   .reply = ShellPopupReply },
     .{ .channel = "shell.popup.close",  .args = ShellPopupCloseArgs,  .reply = ShellPopupReply },
     .{ .channel = "shell.popup.toggle", .args = ShellPopupCloseArgs,  .reply = ShellPopupReply },

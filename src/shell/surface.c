@@ -110,6 +110,69 @@ static void on_realize_input_rect(GtkWidget *widget, gpointer user_data) {
     g_free(user_data);
 }
 
+void *shell_create_strut(int edge, int pixels, int monitor_id) {
+    GtkApplication *app = shell_get_app();
+    if (!app || pixels <= 0) return NULL;
+
+    GtkWidget *win_widget = gtk_application_window_new(app);
+    GtkWindow  *win = GTK_WINDOW(win_widget);
+
+    install_transparent_surface_css();
+    gtk_widget_add_css_class(win_widget, "zig-shell-transparent-surface");
+
+    gtk_layer_init_for_window(win);
+    gtk_layer_set_namespace(win, "zig-shell-strut");
+    gtk_layer_set_layer(win, GTK_LAYER_SHELL_LAYER_TOP);
+    gtk_layer_set_keyboard_mode(win, GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
+
+    GdkMonitor *monitor = shell_monitor_for_id(monitor_id);
+    if (monitor) gtk_layer_set_monitor(win, monitor);
+
+    // Anchor to three edges to form the reservation; set the fixed dimension
+    // to `pixels`, the spanning dimension to 1 (compositor stretches it).
+    switch (edge) {
+        case 0: // left
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_LEFT,   TRUE);
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_TOP,    TRUE);
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
+            gtk_window_set_default_size(win, pixels, 1);
+            break;
+        case 1: // right
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_RIGHT,  TRUE);
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_TOP,    TRUE);
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
+            gtk_window_set_default_size(win, pixels, 1);
+            break;
+        case 2: // top
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_TOP,    TRUE);
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_LEFT,   TRUE);
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_RIGHT,  TRUE);
+            gtk_window_set_default_size(win, 1, pixels);
+            break;
+        case 3: // bottom
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_LEFT,   TRUE);
+            gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_RIGHT,  TRUE);
+            gtk_window_set_default_size(win, 1, pixels);
+            break;
+        default:
+            gtk_window_destroy(win);
+            return NULL;
+    }
+
+    gtk_layer_set_exclusive_zone(win, pixels);
+
+    // No input — the strut is invisible and must never eat pointer events.
+    g_signal_connect(win_widget, "realize", G_CALLBACK(on_realize_passthrough), NULL);
+
+    gtk_window_present(win);
+    return win;
+}
+
+void shell_destroy_strut(void *handle) {
+    if (handle) gtk_window_destroy(GTK_WINDOW(handle));
+}
+
 void *shell_create_surface(const ShellSurfaceSpec *spec) {
     GtkApplication *app = shell_get_app();
     if (!app) {

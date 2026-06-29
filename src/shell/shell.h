@@ -76,6 +76,21 @@ void shell_set_input_region_empty(void *handle);
 // the rectangle pass through to windows beneath. Must be called after realize.
 void shell_set_input_region_rect(void *handle, int x, int y, int width, int height);
 
+// --- Edge reservation (strut) ---
+//
+// A strut is a thin, transparent, input-passthrough layer-shell window whose
+// only purpose is to claim an exclusive zone from a screen edge. It carries no
+// WebView — the main overlay surface continues to render full-screen content.
+//
+// edge: 0=left, 1=right, 2=top, 3=bottom
+// pixels: reservation width/height in logical px (must be > 0)
+// monitor_id: opaque id from zig_shell_monitor_added; -1 = compositor default
+//
+// Returns an opaque handle (GtkWindow*) or NULL on failure.
+// Must be called from the GLib main thread.
+void *shell_create_strut(int edge, int pixels, int monitor_id);
+void shell_destroy_strut(void *handle);
+
 // --- Popup surface (M12-T01) ---
 
 // Called when the popup window is closed by the compositor or user.
