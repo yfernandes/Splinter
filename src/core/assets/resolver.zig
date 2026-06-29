@@ -58,10 +58,23 @@ fn resolve(
         if (std.mem.eql(u8, seg, "..")) return error.PathTraversal;
     }
 
-    const full = try std.fs.path.join(alloc, &.{ root, path });
+    var fallback_path: ?[]u8 = null;
+    defer if (fallback_path) |p| alloc.free(p);
+
+    var full = try std.fs.path.join(alloc, &.{ root, path });
     defer alloc.free(full);
 
-    const fd = try std.posix.openat(std.posix.AT.FDCWD, full, .{ .ACCMODE = .RDONLY }, 0);
+    const fd = std.posix.openat(std.posix.AT.FDCWD, full, .{ .ACCMODE = .RDONLY }, 0) catch |err| switch (err) {
+        error.FileNotFound => blk: {
+            if (std.fs.path.extension(path).len != 0) return err;
+            alloc.free(full);
+            const fallback_full = try std.fs.path.join(alloc, &.{ root, "200.html" });
+            full = fallback_full;
+            fallback_path = try alloc.dupe(u8, "200.html");
+            break :blk try std.posix.openat(std.posix.AT.FDCWD, full, .{ .ACCMODE = .RDONLY }, 0);
+        },
+        else => return err,
+    };
     defer std.Io.Threaded.closeFd(fd);
 
     var list: std.ArrayList(u8) = .empty;
@@ -78,7 +91,7 @@ fn resolve(
     const bytes = try list.toOwnedSlice(alloc);
     out_bytes.* = bytes.ptr;
     out_len.* = bytes.len;
-    out_mime.* = mimeType(path);
+    out_mime.* = mimeType(fallback_path orelse path);
 }
 
 test "mimeType extension lookup" {
@@ -89,4 +102,30 @@ test "mimeType extension lookup" {
     try t.expectEqualStrings("text/css; charset=utf-8", std.mem.span(mimeType("style.css")));
     try t.expectEqualStrings("image/png", std.mem.span(mimeType("icon.png")));
     try t.expectEqualStrings("application/octet-stream", std.mem.span(mimeType("data.bin")));
+}
+
+test "extensionless SPA path falls back to 200.html" {
+    const alloc = std.testing.allocator;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+
+    const io = std.testing.io;
+    try tmp.dir.writeFile(io, .{ .sub_path = "200.html", .data = "<!doctype html>spa" });
+
+    const root = try std.fs.path.join(alloc, &.{ ".zig-cache", "tmp", &tmp.sub_path });
+    defer alloc.free(root);
+    const root_z = try alloc.dupeZ(u8, root);
+    defer alloc.free(root_z);
+    const path_z = try alloc.dupeZ(u8, "/bartest");
+    defer alloc.free(path_z);
+
+    var bytes: [*]u8 = undefined;
+    var len: usize = 0;
+    var mime: [*:0]const u8 = undefined;
+    defer zig_shell_free_asset(bytes, len);
+
+    try resolve(root_z.ptr, path_z.ptr, &bytes, &len, &mime);
+
+    try std.testing.expectEqualStrings("<!doctype html>spa", bytes[0..len]);
+    try std.testing.expectEqualStrings("text/html; charset=utf-8", std.mem.span(mime));
 }
