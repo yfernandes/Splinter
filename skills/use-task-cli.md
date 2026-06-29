@@ -39,7 +39,8 @@ The `./task` script is the only sanctioned way to mutate `assignments.yaml`,
         └── prd.md            ← PRD template
 ```
 
-Current scopes: `backend`, `frontend`, `libs`, `cms`
+Current scopes mirror roadmap milestones, such as `M00-foundation`,
+`M01-ipc-bridge`, and `M14-audio-analysis`.
 
 ---
 
@@ -49,16 +50,17 @@ Current scopes: `backend`, `frontend`, `libs`, `cms`
 
 ```bash
 ./task list --status needs-triage
-./task list --scope backend --status needs-triage
+./task list --status ready-for-agent
+./task list --scope M14-audio-analysis --status ready-for-agent
 ./task list --json   # machine-readable
 ```
 
-Pick a task. Note its `id` field (the slug, e.g. `stripe-webhook-route`).
+Pick a task. Note its `id` field (the slug, e.g. `m14-t01`).
 
 ### 2. Triage the task
 
 ```bash
-./task triage stripe-webhook-route ready-for-agent
+./task triage m14-t01 ready-for-agent
 ```
 
 Use `ready-for-agent` for fully specified work that an AFK agent can claim,
@@ -68,7 +70,7 @@ details are required.
 ### 3. Claim the task
 
 ```bash
-./task claim stripe-webhook-route \
+./task claim m14-t01 \
   --owner gemini \
   --agent gemini \
   --lease 120          # lease in minutes; required for agents
@@ -82,7 +84,7 @@ details are required.
 For human owners (no lease needed):
 
 ```bash
-./task claim stripe-webhook-route --owner yago
+./task claim m14-t01 --owner yago
 ```
 
 ### 4. Do the work
@@ -95,13 +97,13 @@ Work normally. The claim is yours for the lease duration.
 with your portion and a human should review):
 
 ```bash
-./task release stripe-webhook-route
+./task release m14-t01
 ```
 
 **Close** — mark it done, archive the issue file, release the assignment:
 
 ```bash
-./task close stripe-webhook-route
+./task close m14-t01
 ```
 
 ---
@@ -111,9 +113,9 @@ with your portion and a human should review):
 When you identify work that isn't tracked yet:
 
 ```bash
-./task new backend "Add rate limiting to cart endpoint"
-./task new product "Checkout v2 PRD" --template prd
-# prints: issues/backend/add-rate-limiting-to-cart-endpoint.md
+./task new M14-audio-analysis "Add waveform peak channel"
+./task new M16-reference-plugin "Reference plugin PRD" --template prd
+# prints: issues/M14-audio-analysis/add-waveform-peak-channel.md
 ```
 
 The file is created from `issues/templates/issue.md` by default with
@@ -127,7 +129,7 @@ You can also drop a bullet in `flow.md > ## Issue Scratchpad` and let
 ```markdown
 ## Issue Scratchpad
 
-- Cart API returns 500 when item quantity exceeds stock — should be 422 with a message
+- CAVA bars should expose peak hold values for the reference visualizer
 ```
 
 Then run:
@@ -240,7 +242,7 @@ files alone.
 | Goal               | Command                                          |
 | ------------------ | ------------------------------------------------ |
 | List triage issues | `./task list --status needs-triage`              |
-| List by scope      | `./task list --scope backend`                    |
+| List by scope      | `./task list --scope M14-audio-analysis`         |
 | Create issue       | `./task new <scope> <title>`                     |
 | Create PRD issue   | `./task new <scope> <title> --template prd`      |
 | Claim task         | `./task claim <id> --agent <name> --lease <min>` |

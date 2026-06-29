@@ -1,4 +1,4 @@
-# Docket
+# Docket for zig-shell
 
 A lightweight, terminal-first issue tracker built for teams that live in the CLI and work alongside AI agents. No database, no web UI — just structured Markdown files, a single `./task` script, and git.
 
@@ -24,18 +24,18 @@ Most issue trackers are built around the browser. docket is built around the ter
 # Install (see SETUP.md for full instructions)
 curl -fsSL https://raw.githubusercontent.com/yfernandes/docket/refs/heads/main/scripts/setup.sh | bash
 
-# Create an issue
-./task new backend "Add rate limiting to cart endpoint"
+# Create an issue in a milestone scope
+./task new M14-audio-analysis "Add waveform peak channel"
 
 # Or create a PRD-shaped issue
-./task new product "Checkout v2 PRD" --template prd
+./task new M16-reference-plugin "Reference plugin PRD" --template prd
 
 # Triage it, then claim it and start working
-./task triage add-rate-limiting-to-cart-endpoint ready-for-agent
-./task claim add-rate-limiting-to-cart-endpoint --owner you
+./task triage add-waveform-peak-channel ready-for-agent
+./task claim add-waveform-peak-channel --owner you
 
 # Close it when done
-./task close add-rate-limiting-to-cart-endpoint
+./task close add-waveform-peak-channel
 ```
 
 ---
@@ -90,7 +90,10 @@ Use `--template <name>` with `new` or `ingest` when the issue body should use
 | `skills/agents/*.md`        | Preconfigured skills for common AI agents   |
 | `skills/use-task-cli.md`    | Generic fallback skill for unlisted agents  |
 
-Built-in scopes: `backend`, `frontend`, `libs`, `cms` — add more by creating folders under `issues/`.
+Project scopes mirror roadmap milestones, such as `M00-foundation`,
+`M01-ipc-bridge`, `M14-audio-analysis`, and `M16-reference-plugin`. Each scope
+keeps migrated milestone context in `backlog.md`, live issues at the scope
+root, and completed work in `done/`.
 
 Built-in templates:
 

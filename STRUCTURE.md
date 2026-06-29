@@ -1,7 +1,7 @@
 # Tasks Workspace Structure
 
-Domain-based issue tracker for the Acme Store repo. `./task` is the CLI
-for all mutations — see `skills/README.md` for agent usage.
+Milestone-based issue tracker for `zig-shell`. `./task` is the CLI for all
+task lifecycle mutations — see `skills/README.md` for agent usage.
 
 ## Layout
 
@@ -28,23 +28,17 @@ for all mutations — see `skills/README.md` for agent usage.
 │   ├── templates/
 │   │   ├── issue.md            ← default implementation/slice template
 │   │   └── prd.md              ← PRD template
-│   ├── backend/
+│   ├── M00-foundation/
 │   │   ├── backlog.md
 │   │   ├── <slug>.md
 │   │   └── done/
 │   │       └── YYYY-MM-DD-<slug>.md
-│   ├── frontend/
+│   ├── M01-ipc-bridge/
 │   │   ├── backlog.md
 │   │   ├── <slug>.md
 │   │   └── done/
 │   │       └── YYYY-MM-DD-<slug>.md
-│   ├── libs/
-│   │   ├── backlog.md
-│   │   ├── <slug>.md
-│   │   └── done/
-│   └── cms/
-│       ├── backlog.md
-│       └── done/
+│   └── ...
 └── archive/                    ← historical only, not operational
 ```
 
@@ -119,12 +113,29 @@ ingest, health checks. Prefer a matching file in `skills/agents/`; use
 
 ## Scopes
 
-| Scope      | Purpose                                  |
-| ---------- | ---------------------------------------- |
-| `backend`  | API, services, data layer                |
-| `frontend` | Storefront UI, checkout, client-side     |
-| `libs`     | Shared packages and utilities            |
-| `cms`      | Content management and editorial tooling |
+Scopes mirror the roadmap milestones. Each scope owns its migrated `PLAN.md`
+context in `backlog.md`, live task issues at the scope root, and completed or
+cancelled work in `done/`.
+
+| Scope                         | Purpose                                      |
+| ----------------------------- | -------------------------------------------- |
+| `M00-foundation`              | Build, source tree, config, logging          |
+| `M01-ipc-bridge`              | Typed IPC envelopes, broker, WebKit relay    |
+| `M02-web-runtime`             | Asset delivery, hot reload, output surfaces  |
+| `M03-hyprland`                | Hyprland socket, state, dispatch integration |
+| `M04-system-state`            | D-Bus foundation, stats, brightness, power   |
+| `M05-audio-media`             | PipeWire audio and MPRIS                     |
+| `M06-connectivity`            | NetworkManager and BlueZ                     |
+| `M07-desktop-integration`     | Notifications and system tray                |
+| `M08-wayland-surfaces`        | Wayland protocols and special surfaces       |
+| `M09-auth-session`            | PAM, polkit, greetd                          |
+| `M10-extensibility`           | Lua, plugins, shell CLI                      |
+| `M11-packaging-dx`            | Docs, examples, packaging                    |
+| `M12-on-demand-surfaces`      | Popup and dynamic layer-shell surfaces       |
+| `M13-system-services`         | Idle, recording, VPN, GameMode services      |
+| `M14-audio-analysis`          | Capture, visualizer, beat, lyrics services   |
+| `M15-app-file-services`       | App database, filesystem model, image cache  |
+| `M16-reference-plugin`        | Plugin SDK and reference plugin              |
 
 ## Notes
 

@@ -19,13 +19,15 @@ is the only sanctioned way to mutate `assignments.yaml`, rendered sections of
 └── skills/
 ```
 
-Current scopes: `backend`, `frontend`, `libs`, `cms`.
+Current scopes mirror roadmap milestones, such as `M00-foundation`,
+`M01-ipc-bridge`, and `M14-audio-analysis`.
 
 ## Standard lifecycle
 
 1. Inspect available work.
 
    ```bash
+   ./task list --status ready-for-agent
    ./task list --status needs-triage
    ./task list --json
    ```
