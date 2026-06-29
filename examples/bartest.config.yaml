@@ -1,0 +1,34 @@
+# Quick full-scale test against the side-by-side Svelte clone.
+#
+# From this directory:
+#   cd ../svelte-shell && bun run build
+#   cd ../zig-shell
+#   mkdir -p /tmp/zig-shell-bartest/zig-shell
+#   cp examples/bartest.config.yaml /tmp/zig-shell-bartest/zig-shell/config.yaml
+#   XDG_CONFIG_HOME=/tmp/zig-shell-bartest zig build run
+#
+# Or copy this file to $XDG_CONFIG_HOME/zig-shell/config.yaml.
+
+ui_path: ../svelte-shell/build
+log_level: debug
+
+surfaces:
+  - name: bartest
+    entry: bartest
+    layer: overlay
+    anchor_left: true
+    anchor_right: true
+    anchor_top: true
+    anchor_bottom: true
+    width: 0
+    height: 0
+    exclusive_zone: 0
+    keyboard_mode: none
+    transparent_surface: true
+    low_memory_webkit: true
+    # Uncomment to test only one monitor. Use the connector names printed in logs,
+    # for example: DP-2, HDMI-A-1, or DP-1.
+    # monitors: [DP-2]
+    # BarWrapper is 48px wide; 64px gives the blob/padding a little room.
+    # Height 0 means "use the monitor height" when width is set.
+    input_region_width: 64

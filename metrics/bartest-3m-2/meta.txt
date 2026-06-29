@@ -1,0 +1,7 @@
+root_pid=3310421
+command=/home/yago/projects/experiments/caelestia-zig/zig-shell/zig-out/bin/zig-shell
+config=/home/yago/projects/experiments/caelestia-zig/zig-shell/examples/bartest.config.yaml
+config_home=/home/yago/.config
+interval=5.0
+optimize=ReleaseSmall
+started_at=2026-06-28T03:59:07-0300

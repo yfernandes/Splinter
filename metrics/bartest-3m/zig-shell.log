@@ -1,0 +1,755 @@
+1782627662.610 debug [main] log level set to debug
+1782627662.610 debug [main] surfaces configured: 1
+1782627662.610 debug [main] bundle root: /home/yago/projects/experiments/caelestia-zig/zig-shell/../svelte-shell/build
+1782627662.612 info [hyprland] connected to hyprland socket2
+
+** (process:2893698): WARNING **: 03:21:02.622: dbus: org.freedesktop.DBus.Properties.Get failed: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface 'org.bluez.Battery1'
+1782627663.332 warn [idle] ext_idle_notifier_v1 not available — idle service disabled
+1782627663.332 warn [main] idle service failed to start: GlobalNotAvailable
+1782627663.332 warn [toplevels] zwlr_foreign_toplevel_manager_v1 not available — toplevels service disabled
+1782627663.332 warn [main] toplevels service failed to start: GlobalNotAvailable
+1782627663.332 info [auth] auth service started
+1782627663.332 warn [main] polkit service failed to start: UnknownChannel
+1782627663.332 info [main] greetd service disabled (GREETD_SOCK not set)
+1782627663.332 warn [idle_inhibitor] zwp_idle_inhibit_manager_v1 not available — idle inhibitor disabled
+1782627663.332 warn [main] idle inhibitor service failed to start: GlobalNotAvailable
+1782627663.332 warn [screencopy] zwlr_screencopy_manager_v1 not available — screencopy service disabled
+1782627663.332 warn [main] screencopy service failed to start: GlobalNotAvailable
+1782627663.332 info [socket_server] IPC socket listening at /run/user/1000/zig-shell/ipc.sock
+
+(process:2893698): GLib-CRITICAL **: 03:21:03.332: g_log_writer_default_set_use_stderr: assertion 'g_thread_n_created () == 0' failed
+1782627663.337 debug [Gdk] Using portal setting for org.gnome.fontconfig serial: 0
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy disable-microphone
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy disable-camera
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy old-files-age
+1782627663.337 debug [Gdk] Using portal setting for org.gnome.desktop.privacy remember-recent-files: true
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy disable-sound-output
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy send-software-usage-stats
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy report-technical-problems
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy remove-old-trash-files
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy remove-old-temp-files
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy privacy-screen
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy usb-protection
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy usb-protection-level
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy remember-app-usage
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy show-full-name-in-top-bar
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.privacy hide-identity
+1782627663.337 debug [Gdk] Using portal setting for org.gnome.desktop.privacy recent-files-max-age: -1
+1782627663.337 debug [Gdk] Ignoring portal setting for org.gnome.desktop.a11y.interface reduced-motion
+1782627663.337 debug [Gdk] Using portal setting for org.gnome.desktop.a11y.interface show-status-shapes: false
+1782627663.337 debug [Gdk] Using portal setting for org.gnome.desktop.a11y.interface high-contrast: false
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.a11y always-show-universal-access-status
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.a11y always-show-text-caret: false
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface toolkit-accessibility
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface gtk-color-palette
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface can-change-accels
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface document-font-name
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface enable-animations: true
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface cursor-blink: true
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface clock-show-weekday
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface icon-theme: 'Papirus-Dark'
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface gtk-im-preedit-style
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface scaling-factor
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface menus-have-tearoff
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface cursor-size: 24
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface clock-show-seconds
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface gtk-im-module: ''
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface gtk-timeout-initial
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface accent-color
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface gtk-theme: 'adw-gtk3-dark'
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface gtk-color-scheme
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface clock-show-date
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface cursor-blink-time: 1200
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface toolbar-icons-size
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface font-antialiasing: 'grayscale'
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface toolbar-style
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface enable-hot-corners
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface monospace-font-name
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface gtk-timeout-repeat
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface overlay-scrolling: true
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface cursor-blink-timeout: 10
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface gtk-key-theme
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface toolbar-detachable
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface font-rendering: 'automatic'
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface cursor-theme: 'default'
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface avatar-directories
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface gtk-im-status-style
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface menubar-detachable
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface text-scaling-factor: 1.0
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface show-battery-percentage
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface clock-format
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface menubar-accel
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface gtk-enable-primary-paste: false
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface color-scheme
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.interface locate-pointer
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface font-rgba-order: 'rgb'
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface font-hinting: 'slight'
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.interface font-name: 'Adwaita Sans 11'
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.sound theme-name: 'freedesktop'
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.sound event-sounds: true
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.sound input-feedback-sounds: false
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.sound allow-volume-above-100-percent
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.peripherals.mouse left-handed
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.peripherals.mouse double-click: 400
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.peripherals.mouse natural-scroll
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.peripherals.mouse middle-click-emulation
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.peripherals.mouse speed
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.peripherals.mouse accel-profile
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.peripherals.mouse drag-threshold: 8
+1782627663.338 debug [Gdk] Using portal setting for org.freedesktop.appearance contrast: 0
+1782627663.338 debug [Gdk] Using portal setting for org.freedesktop.appearance color-scheme: 1
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.input-sources sources
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.input-sources mru-sources
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.input-sources show-all-sources
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.input-sources current
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.input-sources xkb-options
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.input-sources xkb-model
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.input-sources per-window
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.calendar show-weekdate
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.calendar week-start-day
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences theme
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences focus-new-windows
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences disable-workarounds
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences num-workspaces
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences titlebar-uses-system-font
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences raise-on-click
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences titlebar-font
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences resize-with-right-button
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences auto-raise
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.wm.preferences action-right-click-titlebar: 'menu'
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences mouse-button-modifier
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.wm.preferences action-double-click-titlebar: 'toggle-maximize'
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences workspace-names
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences visual-bell-type
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.wm.preferences action-middle-click-titlebar: 'none'
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences focus-mode
+1782627663.338 debug [Gdk] Using portal setting for org.gnome.desktop.wm.preferences button-layout: 'appmenu:close'
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences auto-raise-delay
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences audible-bell
+1782627663.338 debug [Gdk] Ignoring portal setting for org.gnome.desktop.wm.preferences visual-bell
+1782627663.343 debug [GLib-GIO] _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’
+1782627663.402 info [output] monitor added: id=0 connector=DP-2 2560x1440
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+1782627663.428 debug [Gdk] Vulkan: Loader Message: linux_read_sorted_physical_devices:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:      Original order:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:            [0] AMD Radeon RX 9060 XT (RADV GFX1200)
+1782627663.428 debug [Gdk] Vulkan: Loader Message:      Sorted order:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:            [0] AMD Radeon RX 9060 XT (RADV GFX1200)  
+1782627663.428 debug [Gdk] Vulkan: Loader Message: linux_read_sorted_physical_devices:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:      Original order:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:            [0] AMD Radeon RX 9060 XT (RADV GFX1200)
+1782627663.428 debug [Gdk] Vulkan: Loader Message:      Sorted order:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:            [0] AMD Radeon RX 9060 XT (RADV GFX1200)  
+1782627663.428 debug [Gdk] Vulkan: Loader Message: Copying old device 0 into new device 0
+1782627663.428 debug [Gdk] Vulkan: Loader Message: linux_read_sorted_physical_devices:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:      Original order:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:            [0] AMD Radeon RX 9060 XT (RADV GFX1200)
+1782627663.428 debug [Gdk] Vulkan: Loader Message:      Sorted order:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:            [0] AMD Radeon RX 9060 XT (RADV GFX1200)  
+1782627663.428 debug [Gdk] Vulkan: Loader Message: Copying old device 0 into new device 0
+1782627663.428 debug [Gdk] Vulkan: Loader Message: linux_read_sorted_physical_devices:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:      Original order:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:            [0] AMD Radeon RX 9060 XT (RADV GFX1200)
+1782627663.428 debug [Gdk] Vulkan: Loader Message:      Sorted order:
+1782627663.428 debug [Gdk] Vulkan: Loader Message:            [0] AMD Radeon RX 9060 XT (RADV GFX1200)  
+1782627663.428 debug [Gdk] Vulkan: Loader Message: Copying old device 0 into new device 0
+1782627663.429 debug [Gdk] Vulkan: Loader Message: Failed to find vkGetDeviceProcAddr in layer "/usr/lib/libVkLayer_MESA_device_select.so"
+1782627663.429 debug [Gdk] Vulkan: Loader Message: vkCreateDevice layer callstack setup to:
+1782627663.429 debug [Gdk] Vulkan: Loader Message:    <Application>
+1782627663.429 debug [Gdk] Vulkan: Loader Message:      ||
+1782627663.429 debug [Gdk] Vulkan: Loader Message:    <Loader>
+1782627663.429 debug [Gdk] Vulkan: Loader Message:      ||
+1782627663.429 debug [Gdk] Vulkan: Loader Message:    <Device>
+1782627663.429 debug [Gdk] Vulkan: Loader Message:        Using "AMD Radeon RX 9060 XT (RADV GFX1200)" with driver: "/usr/lib/libvulkan_radeon.so"
+1782627663.454 info [output] surface created: 'bartest' on DP-2 (app://local/bartest?monitor=DP-2&role=bartest)
+1782627663.455 info [output] monitor added: id=1 connector=HDMI-A-1 1920x1080
+1782627663.472 info [output] surface created: 'bartest' on HDMI-A-1 (app://local/bartest?monitor=HDMI-A-1&role=bartest)
+1782627663.472 info [output] monitor added: id=2 connector=DP-1 1920x1080
+1782627663.491 info [output] surface created: 'bartest' on DP-1 (app://local/bartest?monitor=DP-1&role=bartest)
+1782627663.491 debug [glib] [wayland] Wayland foundation ready — GDK display shared
+1782627663.491 debug [glib] [session-lock] session lock ready (lock URI: app://local/lock.html)
+1782627663.494 err [notifications] cannot own org.freedesktop.Notifications; another notification server is already running
+1782627663.494 info [tray] org.kde.StatusNotifierWatcher already owned; running as StatusNotifier host client
+1782627663.524 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627663.525 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627663.533 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627678.661 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627678.661 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627678.853 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627678.853 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627678.857 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627678.859 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627733.550 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627733.550 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627733.556 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627733.556 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627733.559 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627733.562 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627733.737 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627733.738 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627735.603 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627735.603 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627735.607 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627735.609 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627736.268 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627736.268 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627736.272 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627736.272 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627736.275 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627736.278 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627741.147 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627741.147 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627741.152 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627741.154 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627742.327 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627742.327 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627742.327 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627742.327 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627744.270 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627744.270 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627744.270 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627744.270 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627754.573 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627754.575 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627893.027 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627893.029 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627893.032 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627893.034 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627907.306 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627907.306 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627907.324 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627907.324 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627907.329 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627907.332 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627913.003 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627913.003 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627913.010 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627913.010 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627913.165 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627913.165 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627913.261 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627913.261 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627913.265 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627913.267 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627923.348 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627923.348 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627923.354 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627923.354 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627982.393 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627982.393 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627982.420 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627982.420 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627982.424 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627982.427 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627982.701 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627982.701 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627982.710 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627982.710 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627983.376 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627983.376 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627983.400 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627983.400 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627983.405 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627983.410 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627984.029 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627984.029 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627984.033 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627984.033 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627989.170 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627989.170 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627989.322 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782627989.322 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628075.812 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628075.814 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628118.267 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628118.267 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628118.300 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628118.300 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628118.305 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628118.307 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628141.502 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628141.502 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628141.510 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628141.510 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.215 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.215 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.244 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.244 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.248 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.250 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.828 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.828 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.834 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.834 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.868 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628145.873 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628166.408 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628166.408 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628166.532 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628166.532 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628276.782 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628276.782 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628276.821 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628276.821 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628276.826 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628276.829 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628278.058 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628278.058 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628278.285 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628278.285 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628279.286 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628279.286 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628279.286 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628279.286 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628279.290 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628279.292 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628283.400 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628283.400 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628283.408 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628283.408 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628286.463 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628286.463 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628286.463 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628286.463 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628289.168 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628289.168 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628289.168 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628289.168 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628289.173 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628289.175 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628291.901 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628291.901 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628291.906 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628291.910 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628292.373 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628292.373 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628292.376 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628292.378 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628293.262 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628293.262 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628293.266 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628293.269 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.327 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.327 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.331 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.334 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.466 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.466 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.563 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.565 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.954 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.954 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.980 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.980 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.985 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628299.986 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628300.157 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628300.157 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628300.169 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628300.169 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628300.173 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628300.175 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628317.939 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628317.939 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628317.948 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628317.948 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628317.953 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628317.956 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628318.592 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628318.592 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628318.596 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628318.596 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628318.602 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628318.602 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628318.606 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628318.609 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628318.618 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628318.618 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628319.096 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628319.096 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628319.288 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628319.288 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628319.983 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628319.983 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628319.996 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628319.996 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628319.999 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628319.999 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628320.003 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628320.006 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628320.023 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628320.023 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628320.496 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628320.496 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628320.523 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628320.523 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628321.919 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628321.919 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628321.919 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628321.919 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628321.923 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628321.924 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628337.126 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628337.126 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628337.134 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628337.134 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628337.138 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628337.141 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628338.655 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628338.655 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628338.660 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628338.663 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628340.356 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628340.356 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628340.515 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628340.515 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628341.910 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628341.910 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628341.914 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628341.915 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628341.974 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628341.974 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628341.987 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628341.987 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628341.991 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628341.993 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628348.844 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628348.845 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628348.860 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628348.860 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628348.864 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628348.867 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628349.514 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628349.515 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628349.683 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628349.684 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628357.091 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628357.091 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628357.095 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628357.098 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628357.214 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628357.214 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628357.219 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628357.221 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628358.854 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628358.854 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628358.858 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628358.861 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628359.742 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628359.742 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628359.746 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628359.750 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.414 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.414 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.432 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.432 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.440 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.440 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.443 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.447 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.458 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.458 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.932 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628379.932 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628380.105 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628380.105 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628380.987 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628380.987 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628380.987 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628380.987 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628380.991 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628380.993 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628385.902 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628385.902 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628385.902 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628385.902 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628385.906 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628385.910 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628387.922 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628387.922 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628387.922 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628387.922 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628391.942 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628391.942 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.092 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.092 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.096 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.098 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.140 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.140 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.163 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.163 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.709 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.709 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.794 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.794 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.799 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628392.802 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628393.636 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628393.636 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628393.636 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628393.636 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628394.567 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628394.567 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628394.567 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628394.567 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628396.090 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628396.090 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628396.090 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628396.090 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.343 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.343 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.343 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.343 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.348 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.352 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.749 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.749 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.754 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.757 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.820 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628397.820 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628399.446 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628399.446 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628399.478 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628399.478 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628399.478 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628399.484 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628399.487 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628399.487 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628399.487 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628399.487 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628399.487 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628423.620 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628423.620 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628423.623 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628423.623 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628423.627 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628423.630 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628423.795 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628423.795 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628423.800 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628423.804 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.227 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.227 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.230 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.233 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.327 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.327 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.338 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.338 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.344 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.344 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.348 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.351 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.368 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.368 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.845 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628425.845 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628426.028 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628426.028 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628426.870 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628426.870 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628426.870 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628426.870 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628427.027 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628427.027 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628427.036 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628427.036 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628427.039 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628427.042 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628427.185 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628427.185 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628427.188 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628427.191 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628428.166 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628428.166 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628428.166 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628428.166 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628430.919 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628430.919 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628431.611 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628431.611 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628431.633 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628431.633 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628431.633 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628431.633 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628440.130 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628440.132 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628445.223 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628445.225 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628445.242 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628445.244 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628447.381 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628447.383 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628452.263 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628452.265 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628467.802 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628467.804 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.065 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.065 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.088 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.089 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.089 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.090 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.090 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.090 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.090 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.095 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.100 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.636 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.636 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.789 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628469.789 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628470.404 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628470.404 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628470.967 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628470.967 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628472.747 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628472.747 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628473.970 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628473.970 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628474.273 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628474.273 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628474.277 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628474.279 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628476.628 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628476.630 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628476.647 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628476.649 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628479.553 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628479.554 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628479.572 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628479.574 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628594.471 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628594.472 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628595.084 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628595.085 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628604.997 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628604.997 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628605.124 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628605.124 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628606.121 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628606.123 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628622.753 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628622.755 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628631.181 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628631.181 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628631.181 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628631.181 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628631.187 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628631.189 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628631.984 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628631.984 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628631.984 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628631.985 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628632.742 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628632.742 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628632.742 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628632.742 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628633.730 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628633.732 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628636.721 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628636.721 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628636.721 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628636.721 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628637.650 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628637.650 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628637.650 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628637.650 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628656.736 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628656.736 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628656.739 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628656.739 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628657.960 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628657.960 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628657.966 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628657.966 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628657.981 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628657.981 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628658.663 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628658.663 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628722.758 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628722.758 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628722.758 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628722.758 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628726.121 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628726.121 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628726.121 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628726.121 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628728.091 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628728.091 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628728.091 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628728.091 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628736.258 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628736.258 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628736.258 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628736.258 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628740.237 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628740.239 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628749.781 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628749.781 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628749.781 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628749.781 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628770.566 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628770.566 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628770.748 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628770.748 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628772.363 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628772.363 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628772.379 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628772.379 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628772.383 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628772.385 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628772.627 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628772.627 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628772.630 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628772.630 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628800.869 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628800.869 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628801.048 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628801.048 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628812.680 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628812.680 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628812.719 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628812.719 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628812.722 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628812.724 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628812.881 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628812.881 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628812.886 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628812.886 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628828.782 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628828.784 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628837.037 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628837.037 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628837.037 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628837.037 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628841.836 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628841.836 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628841.836 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628841.836 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628843.035 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628843.037 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628853.074 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628853.074 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628853.074 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628853.074 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628857.738 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628857.738 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628857.749 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628857.749 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628857.753 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628857.756 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628858.182 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628858.182 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628858.293 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628858.293 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628864.764 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628864.764 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628864.764 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628864.764 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628866.622 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628866.622 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628866.622 debug [hyprland] dropping malformed socket2 line: MissingDelimiter
+1782628866.622 debug [hyprland] dropping malformed socket2 line: MissingDelimiter

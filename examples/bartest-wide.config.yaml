@@ -1,0 +1,29 @@
+# Experimental single-WebView wide surface.
+#
+# This tries to make one layer-shell surface as wide as the whole monitor row
+# instead of one surface per monitor. Wayland layer-shell surfaces are usually
+# output-scoped, so the compositor may still clip this to one monitor.
+
+ui_path: ../svelte-shell/build
+log_level: debug
+
+surfaces:
+  - name: bartest-wide
+    entry: bartest
+    singleton: true
+    layer: overlay
+    anchor_left: true
+    anchor_right: false
+    anchor_top: true
+    anchor_bottom: true
+    # Yago's current row: 1920 + 2560 + 1920.
+    # Adjust if the monitor layout changes.
+    width: 6400
+    height: 0
+    exclusive_zone: 0
+    keyboard_mode: none
+    transparent_surface: true
+    low_memory_webkit: true
+    # For the wide experiment, accept input across the whole requested width so
+    # compositor clipping is easier to distinguish from input-region clipping.
+    input_region_width: 6400
