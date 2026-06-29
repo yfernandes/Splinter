@@ -17,6 +17,9 @@ pub fn build(b: *std.Build) void {
     const generated_ipc_types = "sdk/lib/ipc-types.ts";
     const generated_ipc_reference = "docs/ipc-reference.md";
     const dev = b.option(bool, "dev", "Enable dev mode: WebKit devtools + file-watcher auto-reload") orelse false;
+    const optimize = b.standardOptimizeOption(.{});
+    const zig_opt_flag = b.fmt("-O{s}", .{@tagName(optimize)});
+    const c_opt_flags = cOptimizeFlags(optimize);
 
     // System libraries resolved via pkg-config.  Append here as milestones land.
     const pkgs = [_][]const u8{
@@ -64,6 +67,7 @@ pub fn build(b: *std.Build) void {
         "-Isrc/services/screencopy",
         "-Isrc/services/auth",
         "-Isrc/services/idle_inhibitor",
+        zig_opt_flag,
         "-Mroot=src/main.zig",
     });
     compile_zig.addPrefixedFileArg("-Myaml=", yaml_dep.path("src/lib.zig"));
@@ -77,7 +81,7 @@ pub fn build(b: *std.Build) void {
         "sh", "-c",
         b.fmt(
             "mkdir -p {[dir]s}/bin && " ++
-                "{[zig]s} cc -std=c11 " ++
+                "{[zig]s} cc -std=c11 {[c_opt]s} " ++
                 "-Isrc/shell -Isrc/core/ipc -Isrc/core/assets -Isrc/core/log " ++
                 "-Isrc/services/dbus -Isrc/services/audio " ++
                 "-Isrc/services/wayland -Isrc/services/wayland/generated " ++
@@ -86,7 +90,7 @@ pub fn build(b: *std.Build) void {
                 "{[obj]s} " ++
                 "$(pkg-config --cflags --libs {[pkgs]s}) " ++
                 "-o {[out]s}",
-            .{ .dir = b.install_path, .zig = zig, .pkgs = pkg_str, .out = out, .obj = obj_out, .dev = dev_flag },
+            .{ .dir = b.install_path, .zig = zig, .c_opt = c_opt_flags, .pkgs = pkg_str, .out = out, .obj = obj_out, .dev = dev_flag },
         ),
     });
     compile.step.dependOn(&compile_zig.step);
@@ -233,4 +237,13 @@ fn addIpcDocsCommand(
     if (check) argv.append(b.allocator, "--check") catch @panic("OOM");
     argv.append(b.allocator, generated_ipc_reference) catch @panic("OOM");
     return b.addSystemCommand(argv.items);
+}
+
+fn cOptimizeFlags(optimize: std.builtin.OptimizeMode) []const u8 {
+    return switch (optimize) {
+        .Debug => "-O0 -g",
+        .ReleaseSafe => "-O2 -DNDEBUG",
+        .ReleaseFast => "-O3 -DNDEBUG",
+        .ReleaseSmall => "-Os -DNDEBUG",
+    };
 }
