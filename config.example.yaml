@@ -14,6 +14,7 @@ log_level: info
 surfaces:
   - name: bar
     entry: index.html
+    # singleton: true # experimental: create one surface total instead of one per monitor
     layer: top # background | bottom | top | overlay
     anchor_left: true
     anchor_right: true
@@ -23,8 +24,14 @@ surfaces:
     height: 40
     exclusive_zone: 40
     keyboard_mode: none # none | exclusive | on_demand
+    # transparent_surface: true # GTK/WebKit background alpha for overlay-style UIs
+    # low_memory_webkit: true # document-viewer cache model; disables unused WebKit media/page caches
+    # Optional rectangular Wayland input region. With only width set, height
+    # expands to the monitor height; pointer events outside the rect pass through.
+    # input_region_width: 64
     # Omit or set null to show on all monitors.
     # monitors: [DP-1, HDMI-A-1]
+    monitors: [DP-1]
 
   # Cosmetic border surface — renders rounded-corner artwork as a transparent overlay.
   # passthrough_input: true makes pointer events fall through to windows beneath.

@@ -48,6 +48,12 @@ typedef struct {
     int         exclusive_zone; // pixels; 0 = none
     int         keyboard_mode;  // SHELL_KEYBOARD_MODE_* constant
     int         passthrough_input; // 1 = set empty wl_region so pointer events pass through
+    int         transparent_surface; // 1 = make GTK window + WebView backgrounds transparent
+    int         low_memory_webkit; // 1 = disable browser caches/media subsystems not used by shell UI
+    int         input_region_x; // rectangular input region; ignored when width/height <= 0
+    int         input_region_y;
+    int         input_region_width;
+    int         input_region_height;
 } ShellSurfaceSpec;
 
 // Create a GTK layer-shell window with a WebView.
@@ -65,6 +71,10 @@ void shell_set_exclusive_zone(void *handle, int zone);
 // Set an empty Wayland input region on a surface so pointer events pass through.
 // Must be called after the surface is realized (wl_surface is valid).
 void shell_set_input_region_empty(void *handle);
+
+// Set a rectangular Wayland input region on a surface. Pointer events outside
+// the rectangle pass through to windows beneath. Must be called after realize.
+void shell_set_input_region_rect(void *handle, int x, int y, int width, int height);
 
 // --- Popup surface (M12-T01) ---
 

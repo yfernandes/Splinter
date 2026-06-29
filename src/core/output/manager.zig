@@ -89,7 +89,7 @@ pub const OutputManager = struct {
         };
 
         log.info("monitor added: id={d} connector={s} {d}x{d}", .{ id, conn_owned, w, h });
-        self.createSurfacesForMonitor(id, conn_owned);
+        self.createSurfacesForMonitor(id, conn_owned, w, h);
         self.publishMonitors();
     }
 
@@ -120,15 +120,24 @@ pub const OutputManager = struct {
         self.publishMonitors();
     }
 
-    fn createSurfacesForMonitor(self: *OutputManager, monitor_id: i32, connector: []const u8) void {
+    fn createSurfacesForMonitor(
+        self: *OutputManager,
+        monitor_id: i32,
+        connector: []const u8,
+        monitor_width: i32,
+        monitor_height: i32,
+    ) void {
         for (self.surfaces_cfg) |sc| {
             if (!targetsMonitor(sc, connector)) continue;
+            if (sc.singleton and self.findSurfaceByName(sc.name) != null) continue;
 
             // Build: app://local/<entry>?monitor=<connector>&role=<name>
+            const surface_monitor_id: i32 = if (sc.singleton) -1 else monitor_id;
+            const surface_connector = if (sc.singleton) "global" else connector;
             const entry_uri = std.fmt.allocPrint(
                 self.allocator,
                 "app://local/{s}?monitor={s}&role={s}",
-                .{ sc.entry, connector, sc.name },
+                .{ sc.entry, surface_connector, sc.name },
             ) catch |err| {
                 log.err("OOM building URI for surface '{s}': {s}", .{ sc.name, @errorName(err) });
                 continue;
@@ -147,10 +156,23 @@ pub const OutputManager = struct {
             };
             defer self.allocator.free(ns_z);
 
+            const input_region_width: i32 = if (sc.input_region_width > 0)
+                @intCast(sc.input_region_width)
+            else if (sc.input_region_height > 0)
+                monitor_width
+            else
+                0;
+            const input_region_height: i32 = if (sc.input_region_height > 0)
+                @intCast(sc.input_region_height)
+            else if (sc.input_region_width > 0)
+                monitor_height
+            else
+                0;
+
             const spec = seam.ShellSurfaceSpec{
                 .namespace_name = ns_z.ptr,
                 .entry_uri = entry_uri_z.ptr,
-                .monitor_id = monitor_id,
+                .monitor_id = surface_monitor_id,
                 .width = @intCast(sc.width),
                 .height = @intCast(sc.height),
                 .layer = @intFromEnum(sc.layer),
@@ -161,6 +183,12 @@ pub const OutputManager = struct {
                 .exclusive_zone = sc.exclusive_zone,
                 .keyboard_mode = @intFromEnum(sc.keyboard_mode),
                 .passthrough_input = if (sc.passthrough_input) 1 else 0,
+                .transparent_surface = if (sc.transparent_surface) 1 else 0,
+                .low_memory_webkit = if (sc.low_memory_webkit) 1 else 0,
+                .input_region_x = @intCast(sc.input_region_x),
+                .input_region_y = @intCast(sc.input_region_y),
+                .input_region_width = input_region_width,
+                .input_region_height = input_region_height,
             };
 
             const handle = seam.shell_create_surface(&spec);
@@ -176,7 +204,7 @@ pub const OutputManager = struct {
             };
 
             self.surfaces.append(self.allocator, .{
-                .monitor_id = monitor_id,
+                .monitor_id = surface_monitor_id,
                 .name = name_owned,
                 .handle = handle.?,
             }) catch |err| {
@@ -186,7 +214,7 @@ pub const OutputManager = struct {
                 continue;
             };
 
-            log.info("surface created: '{s}' on {s} ({s})", .{ sc.name, connector, entry_uri });
+            log.info("surface created: '{s}' on {s} ({s})", .{ sc.name, surface_connector, entry_uri });
         }
     }
 

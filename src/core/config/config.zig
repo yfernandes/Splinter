@@ -39,6 +39,7 @@ pub const PluginConfig = struct {
 pub const SurfaceConfig = struct {
     name: []const u8 = "bar",
     entry: []const u8 = "index.html",
+    singleton: bool = false,
     layer: Layer = .top,
     anchor_left: bool = true,
     anchor_right: bool = true,
@@ -49,6 +50,12 @@ pub const SurfaceConfig = struct {
     exclusive_zone: i32 = 40,
     keyboard_mode: KeyboardMode = .none,
     passthrough_input: bool = false,
+    transparent_surface: bool = false,
+    low_memory_webkit: bool = false,
+    input_region_x: i32 = 0,
+    input_region_y: i32 = 0,
+    input_region_width: u32 = 0,
+    input_region_height: u32 = 0,
     // null = all monitors; otherwise filter by connector name.
     monitors: ?[]const []const u8 = null,
 };
@@ -191,4 +198,3 @@ fn readFile(allocator: std.mem.Allocator, path: []const u8) ![]u8 {
     }
     return list.toOwnedSlice(allocator);
 }
-

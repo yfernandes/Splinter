@@ -45,6 +45,7 @@ test "parse full YAML config with surfaces list" {
         \\surfaces:
         \\  - name: bar
         \\    entry: bar.html
+        \\    singleton: true
         \\    layer: top
         \\    anchor_left: true
         \\    anchor_right: true
@@ -53,6 +54,10 @@ test "parse full YAML config with surfaces list" {
         \\    height: 40
         \\    exclusive_zone: 40
         \\    keyboard_mode: none
+        \\    transparent_surface: true
+        \\    low_memory_webkit: true
+        \\    input_region_width: 64
+        \\    input_region_height: 0
     ;
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -64,6 +69,7 @@ test "parse full YAML config with surfaces list" {
     try std.testing.expectEqual(1, cfg.surfaces.len);
     try std.testing.expectEqualStrings("bar", cfg.surfaces[0].name);
     try std.testing.expectEqualStrings("bar.html", cfg.surfaces[0].entry);
+    try std.testing.expectEqual(true, cfg.surfaces[0].singleton);
     try std.testing.expectEqual(.top, cfg.surfaces[0].layer);
     try std.testing.expectEqual(true, cfg.surfaces[0].anchor_left);
     try std.testing.expectEqual(true, cfg.surfaces[0].anchor_right);
@@ -72,6 +78,10 @@ test "parse full YAML config with surfaces list" {
     try std.testing.expectEqual(40, cfg.surfaces[0].height);
     try std.testing.expectEqual(40, cfg.surfaces[0].exclusive_zone);
     try std.testing.expectEqual(.none, cfg.surfaces[0].keyboard_mode);
+    try std.testing.expectEqual(true, cfg.surfaces[0].transparent_surface);
+    try std.testing.expectEqual(true, cfg.surfaces[0].low_memory_webkit);
+    try std.testing.expectEqual(64, cfg.surfaces[0].input_region_width);
+    try std.testing.expectEqual(0, cfg.surfaces[0].input_region_height);
     try std.testing.expect(cfg.surfaces[0].monitors == null);
 }
 

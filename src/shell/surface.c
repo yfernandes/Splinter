@@ -9,6 +9,54 @@
 #include "shell.h"
 #include "shell_internal.h"
 
+static void install_transparent_surface_css(void) {
+    static gboolean installed = FALSE;
+    if (installed) return;
+
+    GtkCssProvider *provider = gtk_css_provider_new();
+    gtk_css_provider_load_from_string(
+        provider,
+        "window.zig-shell-transparent-surface,"
+        "window.zig-shell-transparent-surface > * ,"
+        "webview.zig-shell-transparent-surface,"
+        "webkitwebview.zig-shell-transparent-surface,"
+        ".zig-shell-transparent-surface {"
+        "  background: transparent;"
+        "  background-color: transparent;"
+        "}"
+    );
+
+    gtk_style_context_add_provider_for_display(
+        gdk_display_get_default(),
+        GTK_STYLE_PROVIDER(provider),
+        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
+    );
+    g_object_unref(provider);
+    installed = TRUE;
+}
+
+static void apply_low_memory_webkit_context(void) {
+    static gboolean applied = FALSE;
+    if (applied) return;
+
+    webkit_web_context_set_cache_model(
+        webkit_web_context_get_default(),
+        WEBKIT_CACHE_MODEL_DOCUMENT_VIEWER
+    );
+    applied = TRUE;
+}
+
+static void apply_low_memory_webkit_settings(WebKitSettings *settings) {
+    webkit_settings_set_enable_page_cache(settings, FALSE);
+    webkit_settings_set_enable_webaudio(settings, FALSE);
+    webkit_settings_set_enable_media(settings, FALSE);
+    webkit_settings_set_enable_media_stream(settings, FALSE);
+    webkit_settings_set_enable_mediasource(settings, FALSE);
+    webkit_settings_set_enable_encrypted_media(settings, FALSE);
+    webkit_settings_set_enable_media_capabilities(settings, FALSE);
+    webkit_settings_set_enable_webrtc(settings, FALSE);
+}
+
 void shell_set_exclusive_zone(void *handle, int zone) {
     gtk_layer_set_exclusive_zone(GTK_WINDOW(handle), zone);
 }
@@ -28,9 +76,38 @@ void shell_set_input_region_empty(void *handle) {
     wl_surface_commit(wl_surf);
 }
 
+void shell_set_input_region_rect(void *handle, int x, int y, int width, int height) {
+    if (width <= 0 || height <= 0) return;
+    GtkWidget *widget = GTK_WIDGET(handle);
+    GdkSurface *gdk_surface = gtk_native_get_surface(GTK_NATIVE(widget));
+    if (!gdk_surface) return;
+    struct wl_surface *wl_surf = gdk_wayland_surface_get_wl_surface(gdk_surface);
+    if (!wl_surf) return;
+    GdkDisplay *display = gdk_display_get_default();
+    struct wl_compositor *compositor = gdk_wayland_display_get_wl_compositor(display);
+    if (!compositor) return;
+    struct wl_region *region = wl_compositor_create_region(compositor);
+    wl_region_add(region, x, y, width, height);
+    wl_surface_set_input_region(wl_surf, region);
+    wl_region_destroy(region);
+    wl_surface_commit(wl_surf);
+}
+
 static void on_realize_passthrough(GtkWidget *widget, gpointer user_data) {
     (void)user_data;
     shell_set_input_region_empty(widget);
+}
+
+static void on_realize_input_rect(GtkWidget *widget, gpointer user_data) {
+    const ShellSurfaceSpec *spec = (const ShellSurfaceSpec *)user_data;
+    shell_set_input_region_rect(
+        widget,
+        spec->input_region_x,
+        spec->input_region_y,
+        spec->input_region_width,
+        spec->input_region_height
+    );
+    g_free(user_data);
 }
 
 void *shell_create_surface(const ShellSurfaceSpec *spec) {
@@ -42,14 +119,25 @@ void *shell_create_surface(const ShellSurfaceSpec *spec) {
 
     GtkWidget *win_widget = gtk_application_window_new(app);
     GtkWindow *win = GTK_WINDOW(win_widget);
+    if (spec->low_memory_webkit)
+        apply_low_memory_webkit_context();
+
+    if (spec->transparent_surface) {
+        install_transparent_surface_css();
+        gtk_widget_add_css_class(win_widget, "zig-shell-transparent-surface");
+    }
 
     // Layer shell must be configured before the window is realized.
     gtk_layer_init_for_window(win);
     gtk_layer_set_namespace(win, spec->namespace_name ? spec->namespace_name : "zig-shell");
 
     GdkMonitor *monitor = shell_monitor_for_id(spec->monitor_id);
-    if (monitor)
+    if (monitor) {
         gtk_layer_set_monitor(win, monitor);
+    } else {
+        g_info("surface '%s': no explicit monitor set; compositor chooses output",
+               spec->namespace_name ? spec->namespace_name : "?");
+    }
 
     gtk_layer_set_layer(win, (GtkLayerShellLayer)spec->layer);
 
@@ -68,6 +156,13 @@ void *shell_create_surface(const ShellSurfaceSpec *spec) {
     GtkWidget *wv_widget = webkit_web_view_new();
     gtk_widget_set_size_request(wv_widget, w, h);
     WebKitWebView *wv = WEBKIT_WEB_VIEW(wv_widget);
+    if (spec->transparent_surface) {
+        GdkRGBA transparent = { 0.0, 0.0, 0.0, 0.0 };
+        gtk_widget_add_css_class(wv_widget, "zig-shell-transparent-surface");
+        webkit_web_view_set_background_color(wv, &transparent);
+    }
+    if (spec->low_memory_webkit)
+        apply_low_memory_webkit_settings(webkit_web_view_get_settings(wv));
 
 #ifdef ZIG_SHELL_DEV
     WebKitSettings *settings = webkit_web_view_get_settings(wv);
@@ -81,8 +176,13 @@ void *shell_create_surface(const ShellSurfaceSpec *spec) {
 
     gtk_window_set_child(win, wv_widget);
 
-    if (spec->passthrough_input)
+    if (spec->passthrough_input) {
         g_signal_connect(win_widget, "realize", G_CALLBACK(on_realize_passthrough), NULL);
+    } else if (spec->input_region_width > 0 && spec->input_region_height > 0) {
+        ShellSurfaceSpec *region_spec = g_malloc(sizeof(ShellSurfaceSpec));
+        *region_spec = *spec;
+        g_signal_connect(win_widget, "realize", G_CALLBACK(on_realize_input_rect), region_spec);
+    }
 
     gtk_window_present(win);
 
