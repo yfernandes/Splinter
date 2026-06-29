@@ -2,7 +2,7 @@
 id: M05-T01
 title: PipeWire audio service (nodes, volume/mute, defaults)
 milestone: M05
-status: todo
+status: done
 priority: P1
 estimate: L
 depends_on: [M01-T02]

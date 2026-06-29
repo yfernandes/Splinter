@@ -2,7 +2,7 @@
 id: M09-T02
 title: Polkit agent
 milestone: M09
-status: in-progress
+status: done
 priority: P2
 estimate: L
 depends_on: [M09-T01]

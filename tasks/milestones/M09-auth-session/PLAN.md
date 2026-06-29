@@ -35,6 +35,6 @@ by web-tech UIs over the bus, with credentials handled safely.
 
 ## Tasks
 
-- [ ] M09-T01 — PAM subprocess helper
-- [ ] M09-T02 — Polkit agent
+- [x] M09-T01 — PAM subprocess helper
+- [x] M09-T02 — Polkit agent
 - [x] M09-T03 — greetd greeter client

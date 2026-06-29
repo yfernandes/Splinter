@@ -33,5 +33,5 @@ MPRIS player metadata/transport controls, on the bus.
 
 ## Tasks
 
-- [ ] M05-T01 — PipeWire audio service (nodes, volume/mute, defaults)
-- [ ] M05-T02 — MPRIS media service
+- [x] M05-T01 — PipeWire audio service (nodes, volume/mute, defaults)
+- [x] M05-T02 — MPRIS media service
