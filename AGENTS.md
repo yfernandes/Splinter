@@ -113,11 +113,21 @@ Load-bearing principles:
 - Good-quality libraries are welcome. Do not hand-roll what a vetted library already does.
 - Native Zig is the default only when it is actually the better choice. C++ is allowed sparingly when a C++-only library is the right tool.
 
+## Task System
+
+Read `tasks/skills/agents/codex.md` before selecting, claiming, or closing
+Docket tasks. Use `./task` for task lifecycle state; do not hand-edit Docket
+assignment state, rendered flow sections, or issue status frontmatter.
+
 ## Tasks And Status
 
-Planning lives in `tasks/`, with a master plan in `tasks/README.md` plus milestones `M00` through `M11`.
+Planning lives in Docket under `tasks/`, with one issue scope per milestone
+such as `M00-foundation` and `M14-audio-analysis`. Historical completed work
+is archived under each scope's `done/` directory.
 
-When completing a task, keep its frontmatter `status` and the milestone `PLAN.md` checkbox in sync. Those are the only two places status lives.
+When completing a task, use `./task close <task-id>` so Docket updates issue
+state, assignment state, rendered flow sections, and task-worktree commits
+atomically.
 
 Task and milestone IDs are zero-padded two digits, such as `M01-T04`.
 
